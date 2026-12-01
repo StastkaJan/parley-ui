@@ -1,0 +1,21 @@
+# E2E tests (Playwright)
+
+Real-browser checks for what jsdom can't do: real focus, `<dialog>`, `popover`, anchor positioning, `:focus-visible`, layout.
+
+- Run against the **built Storybook** (`storybook build` → served by `http-server` in `webServer`). Stories are opened via `iframe.html?id=<story-id>`.
+- Projects: `chromium`, `firefox`, `webkit`. CI runs all three.
+- Each test also runs `@axe-core/playwright` on the open state.
+- One file per component that lists e2e in its README: `e2e/<name>.spec.ts`.
+- Locators by role and name only (`getByRole`), never by CSS class.
+
+## Required specs
+
+| File | What it proves |
+|---|---|
+| `dialog.spec.ts` | Opens via trigger; focus is inside; Tab stays inside; Esc closes; focus returns to the trigger; background is inert |
+| `menu.spec.ts` | ↓ opens and focuses the first item; arrows/typeahead; Enter selects; Esc returns focus; clicking outside closes |
+| `tooltip.spec.ts` | Keyboard focus shows it instantly; it sits next to the trigger (bounding boxes) and flips near the viewport edge; Esc hides |
+| `combobox.spec.ts` | Typing filters; arrows move the active option; Enter selects; the listbox is positioned under the input |
+| `form.spec.ts` | Demo settings: an empty save shows the error summary with focus; links focus fields; a valid save shows the toast |
+| `theme.spec.ts` | Setting `--parley-color-primary` on a wrapper changes the Button background (computed style) |
+| `focus-visible.spec.ts` | Keyboard focus shows a ring (outline width > 0); mouse click on a Button doesn't |
