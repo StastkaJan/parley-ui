@@ -7,6 +7,7 @@ const EXPORTS = [
   "Button",
   "Field",
   "Input",
+  "NativeSelect",
   "ParleyProvider",
   "PasswordInput",
   "Textarea",
