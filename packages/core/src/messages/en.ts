@@ -9,6 +9,9 @@ export const en = {
   field: {
     requiredMark: "*",
   },
+  spinner: {
+    label: "Loading",
+  },
 }
 
 export type Messages = typeof en

@@ -11,6 +11,7 @@ const EXPORTS = [
   "Input",
   "ParleyProvider",
   "RadioGroup",
+  "Spinner",
   "Switch",
   "cs",
   "en",

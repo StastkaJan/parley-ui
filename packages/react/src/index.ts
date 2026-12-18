@@ -6,6 +6,7 @@ export { Field, useField, type FieldLabelProps, type FieldRootProps } from "./fi
 export { Input, type InputProps } from "./input"
 export { ParleyProvider, useLocale, useMessages, type ParleyProviderProps } from "./provider"
 export { RadioGroup, type RadioGroupItemProps, type RadioGroupRootProps } from "./radio-group"
+export { Spinner, type SpinnerProps } from "./spinner"
 export { Switch, type SwitchProps } from "./switch"
 export { useControllableState, type UseControllableStateProps } from "./utils"
 export { cs, en, type Messages, type PartialMessages } from "@parley-ui/core/messages"
