@@ -77,14 +77,15 @@ Split these into parts or slots.
   - CSS selects on those attributes, never on DOM depth.
 - **Three theming levels**, each overridable without touching our CSS:
   1. **Global tokens** in `tokens.css` on `:root` and on any `[data-parley-theme]` scope:
-     - colour: `--parley-color-bg|surface|surface-raised|text|text-muted|primary|primary-text|danger|success|border|ring`, in `oklch`, with `light-dark()`
+     - colour: `--parley-color-bg|surface|surface-raised|surface-sunken|text|text-muted|border|border-strong|ring|backdrop`, and `primary|danger|success|warning` each with a `-text` pair. All in `oklch`, with `light-dark()`
      - shape: `--parley-radius-sm|md|lg|full`
      - space: `--parley-space-1..8`
-     - type: `--parley-font-family`, `--parley-font-size-sm|md|lg`, `--parley-line-height`
-     - motion: `--parley-duration-fast|normal|slow`, `--parley-ease`, `--parley-ease-out`
-     - layer: `--parley-z-overlay|popover|toast|tooltip`, `--parley-shadow-overlay`
+     - type: `--parley-font-family|family-mono`, `--parley-font-size-xs|sm|md|lg|xl`, `--parley-font-weight-normal|medium|bold`, `--parley-line-height|line-height-tight`
+     - motion: `--parley-duration-fast|normal|slow`, `--parley-ease|ease-in|ease-out`
+     - layer: `--parley-z-overlay|popover|toast|tooltip`, `--parley-shadow-sm|overlay`
      - focus: `--parley-ring-width|offset`
      - size: `--parley-size-control-sm|md|lg` (control heights), `--parley-size-icon-sm|md|lg`, `--parley-size-target-min` (24px), `--parley-size-target-touch` (44px)
+  This list is complete and frozen at 1.0: removing or renaming a token is a major change.
   2. **Component variables:** `--parley-<component>-<property>`, with the global token as fallback.
   3. **Plain CSS:** our CSS sits in `@layer parley` (sub-layers `parley.base`, `parley.components`), so unlayered consumer CSS always wins. These layer names are public API.
 - **No raw values outside `tokens.css`:** no colour, px or z-index. Exceptions: 1px borders, 0, and px inside `@media` / `@container` conditions (custom properties don't work there). Hover and active shades use `color-mix(in oklch, …)` from the variable.
