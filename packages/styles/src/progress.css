@@ -1,0 +1,90 @@
+@layer parley.components {
+  .parley-progress {
+    --_h: var(--parley-progress-height, var(--parley-space-2));
+    --_track: var(--parley-progress-track, var(--parley-color-border));
+    --_fill: var(--parley-progress-fill, var(--parley-color-primary));
+
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--parley-space-1) var(--parley-space-2);
+    color: var(--parley-color-text);
+    font-size: var(--parley-font-size-sm);
+    line-height: var(--parley-line-height-tight);
+
+    & [data-part="value-text"] {
+      grid-column: 2;
+      color: var(--parley-color-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    & [data-part="track"] {
+      grid-column: 1 / -1;
+      box-sizing: border-box;
+      inline-size: 100%;
+      block-size: var(--_h);
+      overflow: hidden;
+      border: 1px solid transparent;
+      border-radius: var(--parley-progress-radius, var(--parley-radius-full));
+      color: var(--_fill);
+      background: var(--_track);
+      appearance: none;
+
+      &::-webkit-progress-bar {
+        background: transparent;
+      }
+
+      &::-webkit-progress-value {
+        border-radius: inherit;
+        background: var(--_fill);
+      }
+
+      &::-moz-progress-bar {
+        border-radius: inherit;
+        background: var(--_fill);
+      }
+
+      &:indeterminate {
+        background: color-mix(in oklch, var(--_fill) 35%, var(--_track));
+
+        &::-moz-progress-bar {
+          background: transparent;
+        }
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      & [data-part="track"]:indeterminate {
+        background: linear-gradient(var(--_fill), var(--_fill)) no-repeat var(--_track);
+        background-size: 40% 100%;
+        animation: parley-progress-slide 1.4s var(--parley-ease) infinite;
+
+        &:dir(rtl) {
+          animation-direction: reverse;
+        }
+      }
+
+      & [data-part="track"]::-webkit-progress-value {
+        transition: inline-size var(--parley-duration-normal) var(--parley-ease);
+      }
+    }
+
+    @media (forced-colors: active) {
+      & [data-part="track"] {
+        --_track: Canvas;
+        --_fill: Highlight;
+
+        border-color: CanvasText;
+      }
+    }
+  }
+
+  @keyframes parley-progress-slide {
+    from {
+      background-position-x: -70%;
+    }
+
+    to {
+      background-position-x: 170%;
+    }
+  }
+}

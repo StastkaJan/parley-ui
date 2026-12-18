@@ -10,6 +10,8 @@
 @import "./avatar.css";
 @import "./dialog.css";
 @import "./popover.css";
+@import "./combobox.css";
+@import "./select.css";
 @import "./drawer.css";
 @import "./toast.css";
 @import "./tooltip.css";
@@ -29,3 +31,15 @@
 @import "./skeleton.css";
 @import "./menu.css";
 @import "./context-menu.css";
+@import "./breadcrumb.css";
+@import "./table.css";
+@import "./pagination.css";
+@import "./form.css";
+@import "./tabs.css";
+@import "./accordion.css";
+@import "./collapsible.css";
+@import "./scroll-area.css";
+@import "./slider.css";
+@import "./meter.css";
+@import "./number-field.css";
+@import "./progress.css";

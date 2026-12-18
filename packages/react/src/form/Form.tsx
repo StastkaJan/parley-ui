@@ -1,0 +1,179 @@
+import { composeRefs, cx } from "@parley-ui/core/utils"
+import type { Messages } from "@parley-ui/core/messages"
+import {
+  use,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+} from "react"
+import { useMessages } from "../provider"
+import { FormContext, type FormContextValue, type FormError } from "./context"
+
+type FormHandler<K extends "onSubmit" | "onChange" | "onReset"> = NonNullable<ComponentProps<"form">[K]>
+type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+
+function labelText(control: Control): string {
+  const label = control.labels?.[0]?.cloneNode(true) as HTMLElement | undefined
+  label?.querySelectorAll("[aria-hidden='true']").forEach((n) => n.remove())
+  return label?.textContent.trim() || control.name
+}
+
+function validationMessage(control: Control, m: Messages["formValidation"]): string {
+  if (control.validity.customError) return control.validationMessage
+  const label = labelText(control)
+  return control.validity.valueMissing ? m.valueMissing(label) : m.invalid(label)
+}
+
+export interface FormProps extends ComponentProps<"form"> {
+  /** Overrides the `formValidation` messages used for native validation errors. */
+  messages?: Partial<Messages["formValidation"]>
+}
+
+/** A native `<form>` that runs the browser's constraint validation on submit and shows the errors through `Field.Error` and `ErrorSummary` instead of browser bubbles. `onSubmit` runs only when every control is valid. */
+export function Form({ messages, onSubmit, onChange, onReset, className, ...rest }: FormProps) {
+  const m = useMessages("formValidation", messages)
+  const [errors, setErrors] = useState<Record<string, string>>({})
+  const [registered, setRegistered] = useState<FormError[]>([])
+  const [submitted, setSubmitted] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const summaryRef = useRef(false)
+
+  const register = useCallback<FormContextValue["register"]>(
+    (id, error) =>
+      setRegistered((prev) => {
+        const old = prev.find((e) => e.id === id)
+        if (old?.message === error?.message && old?.node === error?.node) return prev
+        const next = prev.filter((e) => e.id !== id)
+        if (error) next.push({ id, ...error })
+        return next.sort((a, b) =>
+          a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
+        )
+      }),
+    [],
+  )
+
+  const handleSubmit: FormHandler<"onSubmit"> = (event) => {
+    const found: Record<string, string> = {}
+    let first: Control | undefined
+    for (const el of event.currentTarget.elements) {
+      const control = el as Control
+      if (!control.willValidate || control.checkValidity()) continue
+      first ??= control
+      if (control.id) found[control.id] = validationMessage(control, m)
+    }
+    setErrors(found)
+    setSubmitted(true)
+    if (!first) return onSubmit?.(event)
+    event.preventDefault()
+    setAttempt((n) => n + 1)
+    if (!summaryRef.current) first.focus()
+  }
+
+  const handleChange: FormHandler<"onChange"> = (event) => {
+    onChange?.(event)
+    const control = event.nativeEvent.target as Control
+    if (!(control.id in errors)) return
+    setErrors(({ [control.id]: _, ...others }) =>
+      control.validity.valid ? others : { ...others, [control.id]: validationMessage(control, m) },
+    )
+  }
+
+  const handleReset: FormHandler<"onReset"> = (event) => {
+    onReset?.(event)
+    setErrors({})
+    setSubmitted(false)
+  }
+
+  const value = useMemo<FormContextValue>(
+    () => ({ errors, register, shown: submitted ? registered : [], attempt, summaryRef }),
+    [errors, register, submitted, registered, attempt],
+  )
+
+  return (
+    <FormContext value={value}>
+      <form
+        data-scope="form"
+        data-part="root"
+        noValidate
+        className={cx("parley-form", className)}
+        onSubmit={handleSubmit}
+        onChange={handleChange}
+        onReset={handleReset}
+        {...rest}
+      />
+    </FormContext>
+  )
+}
+
+function focusControl(id: string) {
+  const control = document.getElementById(id) as Control | null
+  if (!control) return
+  const label = control.labels?.[0]
+  label?.scrollIntoView({ block: "center" })
+  control.focus({ preventScroll: !!label })
+}
+
+export interface ErrorSummaryProps extends ComponentProps<"div"> {
+  /** Overrides the `formValidation` messages. */
+  messages?: Partial<Messages["formValidation"]>
+}
+
+/** After a failed submit: a titled box that lists every `Field.Error` as a link to its control, and takes focus. Renders nothing while there are no errors. Place it at the top of `Form`. */
+export function ErrorSummary({ messages, className, ref, ...rest }: ErrorSummaryProps) {
+  const form = use(FormContext)
+  if (!form) throw new Error("ErrorSummary must be used inside Form")
+  const m = useMessages("formValidation", messages)
+  const node = useRef<HTMLDivElement>(null)
+  const { shown, attempt, summaryRef } = form
+  const visible = shown.length > 0
+
+  useLayoutEffect(() => {
+    summaryRef.current = true
+    return () => {
+      summaryRef.current = false
+    }
+  }, [summaryRef])
+
+  useEffect(() => {
+    if (visible) node.current?.focus()
+  }, [visible, attempt])
+
+  if (!visible) return null
+  return (
+    <div
+      data-scope="error-summary"
+      data-part="root"
+      tabIndex={-1}
+      className={cx("parley-error-summary", className)}
+      ref={composeRefs(node, ref)}
+      {...rest}
+    >
+      <div role="alert">
+        <h2 data-scope="error-summary" data-part="title" className="parley-error-summary-title">
+          {m.summaryTitle}
+        </h2>
+        <ul data-scope="error-summary" data-part="list">
+          {shown.map((error) => (
+            <li key={error.id}>
+              <a
+                data-scope="error-summary"
+                data-part="link"
+                href={`#${error.id}`}
+                onClick={(event) => {
+                  event.preventDefault()
+                  focusControl(error.id)
+                }}
+              >
+                {error.message}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}

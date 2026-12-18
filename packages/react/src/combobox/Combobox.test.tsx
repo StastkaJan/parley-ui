@@ -1,0 +1,249 @@
+import { render, screen } from "@testing-library/react"
+import { userEvent } from "@testing-library/user-event"
+import { createRef, useState } from "react"
+import { describe, expect, test, vi } from "vitest"
+import { Field } from "../field"
+import { ParleyProvider } from "../provider"
+import { expectNoAxeViolations } from "../test/axe"
+import { Combobox, type ComboboxRootProps } from "."
+
+const languages = [
+  { value: "cs", label: "Čeština", family: "Slavic" },
+  { value: "en", label: "English", family: "Germanic" },
+  { value: "de", label: "Deutsch", family: "Germanic", disabled: true },
+  { value: "pl", label: "Polski", family: "Slavic" },
+  { value: "sk", label: "Slovenčina", family: "Slavic" },
+]
+type Language = (typeof languages)[number]
+
+function Example({ invalid, ...props }: Partial<ComboboxRootProps<Language>> & { invalid?: boolean }) {
+  return (
+    <form data-testid="form">
+      <Field.Root invalid={!!invalid}>
+        <Field.Label>Language</Field.Label>
+        <Combobox.Root items={languages} {...props}>
+          <Combobox.Control>
+            <Combobox.Input placeholder="Type a language" />
+            <Combobox.ClearTrigger />
+            <Combobox.Trigger />
+          </Combobox.Control>
+          <Combobox.Content />
+        </Combobox.Root>
+        <Field.Description>The interface language.</Field.Description>
+        <Field.Error>Pick a language.</Field.Error>
+      </Field.Root>
+      <button type="button">After</button>
+    </form>
+  )
+}
+
+const input = () => screen.getByRole("combobox", { name: "Language" })
+const listbox = () => screen.getByRole("listbox", { name: "Language" })
+const option = (name: string) => screen.getByRole("option", { name })
+const activeOption = () => document.getElementById(input().getAttribute("aria-activedescendant") ?? "")
+const waitClosed = () => vi.waitFor(() => expect(screen.queryByRole("listbox")).toBeNull(), { timeout: 2000 })
+
+describe("Combobox", () => {
+  test("named and described by Field; closed at start", () => {
+    render(<Example />)
+    expect(input()).toHaveAccessibleDescription("The interface language.")
+    expect(input().getAttribute("aria-expanded")).toBe("false")
+    expect(input().getAttribute("aria-autocomplete")).toBe("list")
+    expect(screen.queryByRole("listbox")).toBeNull()
+  })
+
+  test("keyboard: ArrowDown opens and moves the active option, skipping disabled; Enter selects; focus stays in the input", async () => {
+    const onValueChange = vi.fn()
+    render(<Example onValueChange={onValueChange} />)
+    input().focus()
+    await userEvent.keyboard("{ArrowDown}")
+    expect(listbox()).toBeTruthy()
+    expect(input().getAttribute("aria-expanded")).toBe("true")
+    await vi.waitFor(() => expect(activeOption()).toBe(option("Čeština")))
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}")
+    expect(activeOption()).toBe(option("Polski"))
+    expect(document.activeElement).toBe(input())
+    await userEvent.keyboard("{ArrowUp}")
+    expect(activeOption()).toBe(option("English"))
+    await userEvent.keyboard("{Enter}")
+    await waitClosed()
+    expect(onValueChange).toHaveBeenLastCalledWith(["en"], [languages[1]])
+    expect(input()).toHaveValue("English")
+    expect(document.activeElement).toBe(input())
+  })
+
+  test("typing filters ignoring case and accents, shows the empty state, Escape closes", async () => {
+    render(<Example />)
+    await userEvent.type(input(), "slo")
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Slovenčina"])
+    await userEvent.clear(input())
+    await userEvent.type(input(), "CEST")
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Čeština"])
+    await userEvent.type(input(), "xyz")
+    expect(screen.queryAllByRole("option")).toHaveLength(0)
+    expect(screen.getByText("No results")).toBeVisible()
+    await userEvent.keyboard("{Escape}")
+    await waitClosed()
+    expect(input().getAttribute("aria-expanded")).toBe("false")
+    expect(document.activeElement).toBe(input())
+  })
+
+  test("click: the toggle opens the full list after a pick; clicking an option selects it; disabled can't be picked", async () => {
+    render(<Example defaultValue={["pl"]} />)
+    expect(input()).toHaveValue("Polski")
+    await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))
+    expect(screen.getAllByRole("option")).toHaveLength(5)
+    expect(option("Polski").getAttribute("aria-selected")).toBe("true")
+    expect(option("Deutsch").getAttribute("aria-disabled")).toBe("true")
+    await userEvent.click(option("Deutsch"))
+    expect(input()).toHaveValue("Polski")
+    await userEvent.click(option("Čeština"))
+    await waitClosed()
+    expect(input()).toHaveValue("Čeština")
+  })
+
+  test("after a filtered pick, reopening shows every item again", async () => {
+    render(<Example />)
+    await userEvent.type(input(), "slo")
+    await userEvent.click(option("Slovenčina"))
+    await waitClosed()
+    await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))
+    expect(screen.getAllByRole("option")).toHaveLength(5)
+  })
+
+  test("multiple: the list stays open, values add up, the clear button empties them and submits nothing", async () => {
+    const onValueChange = vi.fn()
+    render(<Example multiple name="lang" onValueChange={onValueChange} />)
+    expect(document.querySelector<HTMLElement>("[data-part=clear-trigger]")?.hidden).toBe(true)
+    input().focus()
+    await userEvent.keyboard("{ArrowDown}")
+    await vi.waitFor(() => expect(activeOption()).toBe(option("Čeština")))
+    await userEvent.keyboard("{Enter}{ArrowDown}{Enter}")
+    expect(listbox().getAttribute("aria-multiselectable")).toBe("true")
+    expect(onValueChange).toHaveBeenLastCalledWith(["cs", "en"], [languages[0], languages[1]])
+    expect(new FormData(screen.getByTestId("form") as HTMLFormElement).getAll("lang")).toEqual(["cs", "en"])
+    await userEvent.click(screen.getByRole("button", { name: "Clear value" }))
+    expect(onValueChange).toHaveBeenLastCalledWith([], [])
+    expect(new FormData(screen.getByTestId("form") as HTMLFormElement).getAll("lang")).toEqual([])
+  })
+
+  test("groups get their labels as names", async () => {
+    render(<Example groupBy={(item) => item.family} />)
+    await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))
+    const groups = screen.getAllByRole("group")
+    expect(groups.map((g) => g.getAttribute("aria-labelledby") && g)).toHaveLength(2)
+    expect(screen.getByRole("group", { name: "Slavic" })).toBeTruthy()
+    expect(screen.getByRole("group", { name: "Germanic" })).toBeTruthy()
+  })
+
+  test("controlled value, input value and open", async () => {
+    function Controlled() {
+      const [value, setValue] = useState<string[]>(["sk"])
+      const [open, setOpen] = useState(false)
+      const [text, setText] = useState("Slovenčina")
+      return (
+        <>
+          <Example
+            value={value}
+            onValueChange={setValue}
+            open={open}
+            onOpenChange={setOpen}
+            inputValue={text}
+            onInputValueChange={setText}
+          />
+          <output data-testid="out">{`${value.join()}|${open}|${text}`}</output>
+        </>
+      )
+    }
+    render(<Controlled />)
+    expect(input()).toHaveValue("Slovenčina")
+    await userEvent.clear(input())
+    await userEvent.type(input(), "eng")
+    expect(screen.getByTestId("out").textContent).toBe("sk|true|eng")
+    await userEvent.keyboard("{ArrowDown}{Enter}")
+    expect(screen.getByTestId("out").textContent).toBe("en|false|English")
+  })
+
+  test("invalid from Field; disabled from Field", () => {
+    const { rerender } = render(<Example invalid />)
+    expect(input().getAttribute("aria-invalid")).toBe("true")
+    expect(input()).toHaveAccessibleDescription("The interface language. Pick a language.")
+    rerender(
+      <Field.Root disabled>
+        <Field.Label>Language</Field.Label>
+        <Combobox.Root items={languages}>
+          <Combobox.Input />
+          <Combobox.Trigger />
+        </Combobox.Root>
+      </Field.Root>,
+    )
+    expect(input()).toBeDisabled()
+    expect(screen.getByRole("button", { name: "Show suggestions" })).toBeDisabled()
+  })
+
+  test("pass-through: className, rest props and ref on each part", async () => {
+    const inputRef = createRef<HTMLInputElement>()
+    const contentRef = createRef<HTMLDivElement>()
+    render(
+      <Combobox.Root items={languages} className="root" data-testid="root" defaultOpen>
+        <Combobox.Input aria-label="Language" className="mine" data-x="1" ref={inputRef} />
+        <Combobox.Content className="list" ref={contentRef}>
+          {(item) => (
+            <Combobox.Item item={item} className="opt">
+              {item.label.toUpperCase()}
+            </Combobox.Item>
+          )}
+        </Combobox.Content>
+      </Combobox.Root>,
+    )
+    expect(screen.getByTestId("root").className).toBe("parley-combobox root")
+    expect(input().className).toBe("parley-combobox-input mine")
+    expect(input().dataset.x).toBe("1")
+    expect(inputRef.current).toBe(input())
+    expect(contentRef.current?.className).toBe("parley-combobox-content list")
+    expect(option("ENGLISH").className).toBe("parley-combobox-item opt")
+    expect(option("ENGLISH").dataset.part).toBe("item")
+  })
+
+  test("messages: from the provider and from the prop", async () => {
+    const { rerender } = render(
+      <ParleyProvider messages={{ combobox: { toggle: "Zobrazit", empty: "Nic" } }}>
+        <Example defaultInputValue="zzz" defaultOpen />
+      </ParleyProvider>,
+    )
+    expect(screen.getByRole("button", { name: "Zobrazit" })).toBeTruthy()
+    rerender(<Example messages={{ toggle: "Open list", clear: "Remove" }} defaultValue={["cs"]} />)
+    expect(screen.getByRole("button", { name: "Open list" })).toBeTruthy()
+    expect(screen.getByRole("button", { name: "Remove" })).toBeTruthy()
+  })
+
+  test("empty-state message from the provider", async () => {
+    render(
+      <ParleyProvider messages={{ combobox: { empty: "Nic" } }}>
+        <Example />
+      </ParleyProvider>,
+    )
+    await userEvent.type(input(), "zzz")
+    expect(screen.getByText("Nic")).toBeTruthy()
+  })
+
+  test("parts outside Combobox.Root throw", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    expect(() => render(<Combobox.Input />)).toThrow("Combobox.Input must be used inside Combobox.Root")
+    error.mockRestore()
+  })
+
+  test("axe: closed, open with groups and a selection, empty, invalid", async () => {
+    const { rerender } = render(<Example />)
+    await expectNoAxeViolations()
+    rerender(<Example groupBy={(item) => item.family} defaultValue={["en"]} />)
+    await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))
+    await userEvent.keyboard("{ArrowDown}")
+    await expectNoAxeViolations()
+    await userEvent.clear(input())
+    await userEvent.type(input(), "zzz")
+    await expectNoAxeViolations()
+    rerender(<Example invalid />)
+    await expectNoAxeViolations()
+  })
+})
