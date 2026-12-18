@@ -1,0 +1,156 @@
+import { cx } from "@parley-ui/core/utils"
+import { createContext, use, useId, useMemo, type ComponentProps, type ReactNode } from "react"
+import { useControllableState } from "../utils"
+
+interface RadioGroupContextValue {
+  name: string
+  value: string
+  setValue: (value: string) => void
+  disabled: boolean
+  required: boolean
+  invalid: boolean
+}
+
+const RadioGroupContext = createContext<RadioGroupContextValue | null>(null)
+
+function useRadioGroupContext(part: string): RadioGroupContextValue {
+  const ctx = use(RadioGroupContext)
+  if (!ctx) throw new Error(`RadioGroup.${part} must be used inside RadioGroup.Root`)
+  return ctx
+}
+
+export interface RadioGroupRootProps extends Omit<ComponentProps<"fieldset">, "defaultValue" | "onChange"> {
+  /** Visible group name, rendered as the `<legend>`. */
+  legend: ReactNode
+  /** Controlled selected value. `""` means nothing is selected. */
+  value?: string
+  /** Starting value when uncontrolled. */
+  defaultValue?: string
+  /** Called with the newly selected value. */
+  onValueChange?: (value: string) => void
+  /** Form field name shared by the radios. Defaults to a generated one. */
+  name?: string
+  /** Layout direction. Arrow keys work in both directions either way. */
+  orientation?: "vertical" | "horizontal"
+  /** Disables every option. */
+  disabled?: boolean
+  /** One option must be chosen before the form submits (native validation). */
+  required?: boolean
+  /** Shows the invalid style. Link the error text with `aria-describedby` on the Root so it is announced. */
+  invalid?: boolean
+}
+
+/** Pick exactly one of a few visible options: native radios in a `<fieldset>`. */
+function Root({
+  legend,
+  value,
+  defaultValue = "",
+  onValueChange,
+  name,
+  orientation = "vertical",
+  disabled = false,
+  required = false,
+  invalid = false,
+  className,
+  children,
+  ...rest
+}: RadioGroupRootProps) {
+  const generatedName = useId()
+  const [current, setValue] = useControllableState({ value, defaultValue, onChange: onValueChange })
+  const context = useMemo<RadioGroupContextValue>(
+    () => ({ name: name ?? generatedName, value: current, setValue, disabled, required, invalid }),
+    [name, generatedName, current, setValue, disabled, required, invalid],
+  )
+  return (
+    <fieldset
+      data-scope="radio-group"
+      data-part="root"
+      data-orientation={orientation}
+      data-disabled={disabled || undefined}
+      data-invalid={invalid || undefined}
+      disabled={disabled || undefined}
+      className={cx("parley-radio-group", className)}
+      {...rest}
+    >
+      <legend data-scope="radio-group" data-part="legend">
+        {legend}
+      </legend>
+      <div data-scope="radio-group" data-part="items">
+        <RadioGroupContext value={context}>{children}</RadioGroupContext>
+      </div>
+    </fieldset>
+  )
+}
+
+export interface RadioGroupItemProps extends Omit<
+  ComponentProps<"input">,
+  "type" | "value" | "checked" | "defaultChecked" | "name" | "children"
+> {
+  /** The value this option selects. */
+  value: string
+  /** Visible label; names the radio. */
+  label: ReactNode
+  /** Hint under the label, linked with `aria-describedby`. */
+  description?: ReactNode
+  /** Disables this option only. */
+  disabled?: boolean
+}
+
+/** One option: a native radio inside its label. `className` goes on the label; rest props and `ref` on the `<input>`. */
+function Item({
+  value,
+  label,
+  description,
+  disabled = false,
+  className,
+  onChange,
+  ...rest
+}: RadioGroupItemProps) {
+  const ctx = useRadioGroupContext("Item")
+  const id = useId()
+  const labelId = `${id}-label`
+  const descriptionId = description ? `${id}-description` : undefined
+  const checked = ctx.value === value
+  const state = checked ? "checked" : "unchecked"
+  const isDisabled = disabled || ctx.disabled
+  return (
+    <label
+      data-scope="radio-group"
+      data-part="item"
+      data-state={state}
+      data-disabled={isDisabled || undefined}
+      data-invalid={ctx.invalid || undefined}
+      className={cx("parley-radio", className)}
+    >
+      <input
+        data-scope="radio-group"
+        data-part="control"
+        data-state={state}
+        type="radio"
+        name={ctx.name}
+        value={value}
+        checked={checked}
+        disabled={isDisabled || undefined}
+        required={ctx.required || undefined}
+        aria-labelledby={labelId}
+        aria-describedby={descriptionId}
+        onChange={(event) => {
+          onChange?.(event)
+          if (event.target.checked) ctx.setValue(value)
+        }}
+        {...rest}
+      />
+      <span data-scope="radio-group" data-part="label" id={labelId}>
+        {label}
+      </span>
+      {description && (
+        <span data-scope="radio-group" data-part="description" id={descriptionId}>
+          {description}
+        </span>
+      )}
+    </label>
+  )
+}
+
+/** A single choice from a few options: `RadioGroup.Root` and `RadioGroup.Item`. */
+export const RadioGroup = { Root, Item }

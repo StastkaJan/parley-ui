@@ -18,6 +18,9 @@ export const en = {
   passwordInput: {
     show: "Show password",
   },
+  spinner: {
+    label: "Loading",
+  },
 }
 
 export type Messages = typeof en

@@ -1,0 +1,46 @@
+@layer parley.components {
+  .parley-skeleton {
+    --_bg: var(--parley-skeleton-bg, color-mix(in oklch, var(--parley-color-text) 10%, transparent));
+    --_highlight: var(
+      --parley-skeleton-highlight,
+      color-mix(in oklch, var(--parley-color-text) 4%, transparent)
+    );
+
+    display: block;
+    inline-size: 100%;
+    block-size: var(--parley-skeleton-height, var(--parley-size-control-lg));
+    border-radius: var(--parley-skeleton-radius, var(--parley-radius-md));
+    background: var(--_bg);
+
+    &[data-shape="text"] {
+      block-size: var(--parley-skeleton-height, 1lh);
+      border-radius: var(--parley-skeleton-radius, var(--parley-radius-sm));
+    }
+
+    &[data-shape="circle"] {
+      inline-size: var(--parley-skeleton-height, var(--parley-size-control-md));
+      block-size: var(--parley-skeleton-height, var(--parley-size-control-md));
+      border-radius: var(--parley-radius-full);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      background: linear-gradient(90deg, var(--_bg) 40%, var(--_highlight) 50%, var(--_bg) 60%) 0 0 / 300%
+        100%;
+      animation: parley-skeleton-shimmer var(--parley-skeleton-duration, 1.6s) linear infinite;
+    }
+
+    @media (forced-colors: active) {
+      border: 1px solid GrayText;
+    }
+  }
+
+  @keyframes parley-skeleton-shimmer {
+    from {
+      background-position-x: 100%;
+    }
+
+    to {
+      background-position-x: 0%;
+    }
+  }
+}

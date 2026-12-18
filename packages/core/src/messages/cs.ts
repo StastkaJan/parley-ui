@@ -20,4 +20,7 @@ export const cs: Messages = {
   passwordInput: {
     show: "Zobrazit heslo",
   },
+  spinner: {
+    label: "Načítání",
+  },
 }

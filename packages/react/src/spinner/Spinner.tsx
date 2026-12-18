@@ -1,0 +1,30 @@
+import { cx } from "@parley-ui/core/utils"
+import type { Messages } from "@parley-ui/core/messages"
+import type { ComponentProps, ReactNode } from "react"
+import { useMessages } from "../provider"
+
+export interface SpinnerProps extends Omit<ComponentProps<"span">, "children"> {
+  /** Diameter, from `--parley-size-icon-*`. */
+  size?: "sm" | "md" | "lg"
+  /** Visually hidden text announced instead of `spinner.label`, e.g. "Loading results". */
+  label?: ReactNode
+  /** Overrides the `spinner` messages. */
+  messages?: Partial<Messages["spinner"]>
+}
+
+/** A standalone loading indicator: a `role="status"` region with a visually hidden label. */
+export function Spinner({ size = "md", label, messages, className, ...rest }: SpinnerProps) {
+  const m = useMessages("spinner", messages)
+  return (
+    <span
+      data-scope="spinner"
+      data-part="root"
+      data-size={size}
+      role="status"
+      className={cx("parley-spinner", className)}
+      {...rest}
+    >
+      <span className="parley-visually-hidden">{label ?? m.label}</span>
+    </span>
+  )
+}
