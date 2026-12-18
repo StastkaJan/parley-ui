@@ -82,9 +82,9 @@ test.describe("Tabs keyboard in a real browser", () => {
     await expect
       .poll(async () => {
         const [a, b] = await Promise.all([bar.boundingBox(), tab(page, "Voice and audio").boundingBox()])
-        return a && b ? Math.round(a.x - b.x) + Math.round(a.width - b.width) : NaN
+        return a && b ? Math.abs(a.x - b.x) < 1 && Math.abs(a.width - b.width) < 1 : false
       })
-      .toBe(0)
+      .toBe(true)
   })
 
   test("axe: vertical, indicator, disabled tab and dark stories", async ({ page }) => {
