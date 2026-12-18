@@ -61,5 +61,5 @@ From [Learn Accessibility](https://web.dev/learn/accessibility) and the web.dev 
 
 - **INP**: event handlers do the minimum and give visual feedback within the same frame. Heavy work (e.g. a long list) must not block input.
 - **CLS**: components reserve their size. Content doesn't jump when async data arrives, and toasts overlay content instead of pushing it.
-- **Small JS**: runtime dependencies are React (peer), `@floating-ui/dom`, and `@internationalized/date` from Tier D only; anything else needs an ADR. Behaviour is vendored Zag or native; each import stays inside its size budget (plan §5).
+- **Small JS**: runtime dependencies are React (peer) and the packages the vendored Zag code imports (plan ADR-5: `@floating-ui/dom`, `proxy-compare`, `@internationalized/number`; `@internationalized/date` from Tier D); anything else needs an ADR. Behaviour is vendored Zag or native; each import stays inside its size budget (plan §5).
 - **CSS ships separately** in one `@layer parley` stylesheet, so consumers can override it without fighting specificity.
