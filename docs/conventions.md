@@ -35,7 +35,8 @@ e2e/                            Playwright tests (see e2e/README.md)
 ## Component API
 
 - Render the semantic element (`<button>`, `<input>`, `<dialog>`…). Spread rest props onto it, merge `className` with `cx()` from `src/utils/cx.ts`, accept `ref` (React 19, no `forwardRef`).
-- Root class `parley-<name>`; every part has `data-slot="<part>"`. CSS selects on classes + `data-*` / `aria-*` state, never on DOM depth.
+- Inputs with a wrapper (Switch, Select, Slider, NumberField, Checkbox): `className` goes on the wrapper, rest props and `ref` on the native control. State it in the component README.
+- Root class `parley-<name>`; every part has `data-slot="<part>"`, set before `{...rest}` so a component built on it can override it. CSS selects on classes + `data-*` / `aria-*` state, never on DOM depth.
 - Stateful props come as a trio: `value` / `defaultValue` / `onValueChange` (or `open`/`defaultOpen`/`onOpenChange`, `checked`/…). Use `useControllableState`. `undefined` = uncontrolled.
 - Visual options are string enums (`variant`, `size`) with one default, never boolean piles.
 - Ids via `useId()`, overridable with an `id` prop.

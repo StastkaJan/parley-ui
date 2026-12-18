@@ -27,7 +27,8 @@ Rules: no DOM listeners at module scope; SSR-safe (no `window` access outside ef
 - Test: single letter, multi-letter buffer, reset after timeout (fake timers), cycling, Czech diacritics ("č" matches "c").
 
 ## useHoverIntent
-`useHoverIntent({ openDelay = 500, closeDelay = 100, onOpenChange }) → { triggerProps, floatingProps }`
+`useHoverIntent({ open, openDelay = 500, closeDelay = 100, onOpenChange }) → { triggerProps, floatingProps }`
+- Takes the current `open` value from the component. Its own copy would go stale when the overlay is closed elsewhere.
 - Hover opens after `openDelay`; **focus opens immediately**; leave/blur close after `closeDelay`; moving the pointer onto the floating element keeps it open; Esc closes.
 - Ignores focus that came from a pointer only if `:focus-visible` doesn't match.
 - Used by: Tooltip.

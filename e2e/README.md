@@ -8,6 +8,17 @@ Real-browser checks for what jsdom can't do: real focus, `<dialog>`, `popover`, 
 - One file per component that lists e2e in its README: `e2e/<name>.spec.ts`.
 - Locators by role and name only (`getByRole`), never by CSS class.
 
+## Gotchas
+
+jsdom tests can be all green while these fail, so run the e2e suite before saying done.
+
+- Install the browsers first (`npx playwright install`), otherwise the suite never runs.
+- `getByRole` still finds `inert` elements. Assert inertness with focus or `document.elementFromPoint`.
+- Press Tab only after the story has rendered.
+- Scope axe to WCAG tags. On a bare story iframe the page-level rules (`landmark-one-main`, `page-has-heading-one`, `region`) always fail.
+- A Tab-out test needs focusable elements around the trigger in its story.
+- Several agents fixing e2e at once: one Storybook dev server on the Playwright port with `reuseExistingServer`, not parallel builds.
+
 ## Required specs
 
 | File | What it proves |
