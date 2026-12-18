@@ -4,5 +4,6 @@ export { Field, useField, type FieldLabelProps, type FieldRootProps } from "./fi
 export { Input, type InputProps } from "./input"
 export { ParleyProvider, useLocale, useMessages, type ParleyProviderProps } from "./provider"
 export { Toggle, type ToggleProps } from "./toggle"
+export { ToggleGroup, type ToggleGroupItemProps, type ToggleGroupRootProps } from "./toggle-group"
 export { useControllableState, type UseControllableStateProps } from "./utils"
 export { cs, en, type Messages, type PartialMessages } from "@parley-ui/core/messages"

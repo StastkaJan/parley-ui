@@ -33,6 +33,7 @@ export default [
   component("Input", "3 kB"),
   component("Avatar", "8 kB"),
   component("Toggle", "3 kB"),
+  component("ToggleGroup", "8 kB"),
   fixture("button", "3 kB"),
   fixture("avatar", "8 kB"),
   fixture("dialog", "22 kB"),

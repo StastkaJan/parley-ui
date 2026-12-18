@@ -1,0 +1,13 @@
+@layer parley.components {
+  .parley-toggle-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--parley-toggle-group-gap, var(--parley-space-1));
+    align-items: center;
+
+    &[data-orientation="vertical"] {
+      flex-direction: column;
+      align-items: stretch;
+    }
+  }
+}
