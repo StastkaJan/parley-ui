@@ -6,6 +6,7 @@ const EXPORTS = [
   "Avatar",
   "Button",
   "Field",
+  "Fieldset",
   "Input",
   "NativeSelect",
   "ParleyProvider",

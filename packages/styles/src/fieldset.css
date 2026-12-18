@@ -1,0 +1,41 @@
+@layer parley.components {
+  .parley-fieldset {
+    display: grid;
+    gap: var(--parley-fieldset-gap, var(--parley-space-3));
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--parley-fieldset-padding, 0);
+    border: var(--parley-fieldset-border, 0);
+    border-radius: var(--parley-fieldset-radius, var(--parley-radius-md));
+  }
+
+  .parley-fieldset-legend {
+    float: inline-start;
+    inline-size: 100%;
+    padding: 0;
+    color: var(--parley-fieldset-legend-color, var(--parley-color-text));
+    font-size: var(--parley-font-size-md);
+    font-weight: var(--parley-fieldset-legend-weight, var(--parley-font-weight-bold));
+    line-height: var(--parley-line-height-tight);
+
+    .parley-fieldset:disabled > & {
+      opacity: 0.55;
+    }
+  }
+
+  .parley-fieldset-description,
+  .parley-fieldset-error {
+    margin: 0;
+    font-size: var(--parley-font-size-sm);
+    line-height: var(--parley-line-height);
+  }
+
+  .parley-fieldset-description {
+    color: var(--parley-fieldset-description-color, var(--parley-color-text-muted));
+  }
+
+  .parley-fieldset-error {
+    color: var(--parley-fieldset-error-color, var(--parley-color-danger));
+    font-weight: var(--parley-font-weight-medium);
+  }
+}
