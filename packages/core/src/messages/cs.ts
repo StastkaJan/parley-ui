@@ -45,4 +45,9 @@ export const cs: Messages = {
     next: "Další stránka",
     page: (page) => `Stránka ${page}`,
   },
+  formValidation: {
+    summaryTitle: "Vyskytl se problém",
+    valueMissing: (label) => `Pole ${label} je povinné`,
+    invalid: (label) => `Pole ${label} není platné`,
+  },
 }

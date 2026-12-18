@@ -1,4 +1,4 @@
-import { cx } from "@parley-ui/core/utils"
+import { composeRefs, cx } from "@parley-ui/core/utils"
 import type { Messages } from "@parley-ui/core/messages"
 import {
   createContext,
@@ -7,9 +7,11 @@ import {
   useId,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type ComponentProps,
 } from "react"
+import { FormContext } from "../form/context"
 import { useMessages } from "../provider"
 
 interface FieldContextValue {
@@ -18,6 +20,7 @@ interface FieldContextValue {
   descriptionId: string | undefined
   errorId: string | undefined
   invalid: boolean
+  formError: string | undefined
   required: boolean
   disabled: boolean
   register: (part: "description" | "error", present: boolean) => void
@@ -52,7 +55,7 @@ export function useField(): {
 }
 
 export interface FieldRootProps extends ComponentProps<"div"> {
-  /** Shows `Field.Error` and marks the control `aria-invalid`. */
+  /** Shows `Field.Error` and marks the control `aria-invalid`. Inside `Form`, a failed native check after submit does the same. */
   invalid?: boolean
   /** Marks the control `required` and shows the required mark after the label. */
   required?: boolean
@@ -72,6 +75,8 @@ function Root({
   ...rest
 }: FieldRootProps) {
   const base = useId()
+  const id = controlId ?? `${base}-control`
+  const formError = use(FormContext)?.errors[id]
   const [parts, setParts] = useState({ description: false, error: false })
   const register = useCallback(
     (part: "description" | "error", present: boolean) =>
@@ -80,23 +85,24 @@ function Root({
   )
   const value = useMemo<FieldContextValue>(
     () => ({
-      controlId: controlId ?? `${base}-control`,
+      controlId: id,
       labelId: `${base}-label`,
       descriptionId: parts.description ? `${base}-description` : undefined,
       errorId: parts.error ? `${base}-error` : undefined,
-      invalid,
+      invalid: invalid || formError !== undefined,
+      formError,
       required,
       disabled,
       register,
     }),
-    [base, controlId, parts, invalid, required, disabled, register],
+    [base, id, parts, invalid, formError, required, disabled, register],
   )
   return (
     <FieldContext value={value}>
       <div
         data-scope="field"
         data-part="root"
-        data-invalid={invalid || undefined}
+        data-invalid={value.invalid || undefined}
         data-required={required || undefined}
         data-disabled={disabled || undefined}
         className={cx("parley-field", className)}
@@ -159,9 +165,18 @@ function Description({ className, ...rest }: ComponentProps<"p">) {
   )
 }
 
-/** Error text. Rendered only while `Field.Root` is `invalid`; linked with `aria-describedby`. Not a live region. */
-function ErrorText({ className, ...rest }: ComponentProps<"p">) {
+/** Error text. Rendered only while `Field.Root` is `invalid`; linked with `aria-describedby`. Not a live region. Inside `Form`, empty children show the native validation message, and the text is listed in `ErrorSummary`. */
+function ErrorText({ className, children, ref, ...rest }: ComponentProps<"p">) {
   const ctx = usePart("error", use(FieldContext)?.invalid ?? false)
+  const form = use(FormContext)
+  const node = useRef<HTMLParagraphElement>(null)
+  const { controlId } = ctx
+  useLayoutEffect(() => {
+    const el = node.current
+    form?.register(controlId, el ? { message: el.textContent, node: el } : undefined)
+  })
+  const unregister = form?.register
+  useLayoutEffect(() => () => unregister?.(controlId, undefined), [unregister, controlId])
   if (!ctx.invalid) return null
   return (
     <p
@@ -169,8 +184,11 @@ function ErrorText({ className, ...rest }: ComponentProps<"p">) {
       data-part="error"
       id={ctx.errorId}
       className={cx("parley-field-error", className)}
+      ref={composeRefs(node, ref)}
       {...rest}
-    />
+    >
+      {children ?? ctx.formError}
+    </p>
   )
 }
 

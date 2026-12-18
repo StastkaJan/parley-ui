@@ -1,0 +1,73 @@
+@layer parley.components {
+  .parley-form {
+    display: grid;
+    gap: var(--parley-form-gap, var(--parley-space-5));
+    justify-items: start;
+
+    & > :is(.parley-field, .parley-error-summary) {
+      justify-self: stretch;
+    }
+  }
+
+  .parley-error-summary {
+    padding: var(--parley-error-summary-padding, var(--parley-space-4));
+    border: 1px solid var(--parley-error-summary-border, var(--parley-color-danger));
+    border-inline-start-width: var(--parley-space-1);
+    border-radius: var(--parley-error-summary-radius, var(--parley-radius-md));
+    color: var(--parley-color-text);
+    font-size: var(--parley-font-size-sm);
+    line-height: var(--parley-line-height);
+    background: var(--parley-error-summary-bg, var(--parley-color-surface));
+
+    &:focus-visible,
+    &:focus {
+      outline: var(--parley-ring-width) solid var(--parley-color-ring);
+      outline-offset: var(--parley-ring-offset);
+    }
+
+    & [data-part="list"] {
+      display: grid;
+      gap: var(--parley-space-1);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & [data-part="link"] {
+      display: inline-flex;
+      align-items: center;
+      min-block-size: var(--parley-size-target-min);
+      border-radius: var(--parley-radius-sm);
+      color: var(--parley-error-summary-link-color, var(--parley-color-danger));
+      font-weight: var(--parley-font-weight-medium);
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+
+      &:hover {
+        text-decoration-thickness: 0.125em;
+      }
+
+      &:focus-visible {
+        outline: var(--parley-ring-width) solid var(--parley-color-ring);
+        outline-offset: var(--parley-ring-offset);
+      }
+    }
+
+    @media (forced-colors: active) {
+      border-color: CanvasText;
+
+      &:focus,
+      & [data-part="link"]:focus-visible {
+        outline-color: Highlight;
+      }
+    }
+  }
+
+  .parley-error-summary-title {
+    margin-block: 0 var(--parley-space-2);
+    margin-inline: 0;
+    font-size: var(--parley-font-size-md);
+    font-weight: var(--parley-font-weight-bold);
+    line-height: var(--parley-line-height-tight);
+  }
+}

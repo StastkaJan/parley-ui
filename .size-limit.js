@@ -60,6 +60,7 @@ export default [
   component("Breadcrumb", "3 kB"),
   component("Table", "3 kB"),
   component("Pagination", "8 kB"),
+  component("Form, ErrorSummary", "3 kB"),
   fixture("button", "3 kB"),
   fixture("avatar", "8 kB"),
   fixture("dialog", "22 kB"),

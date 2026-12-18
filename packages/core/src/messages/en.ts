@@ -43,6 +43,11 @@ export const en = {
     next: "Next page",
     page: (page: number) => `Page ${page}`,
   },
+  formValidation: {
+    summaryTitle: "There is a problem",
+    valueMissing: (label: string) => `${label} is required`,
+    invalid: (label: string) => `${label} is not valid`,
+  },
 }
 
 export type Messages = typeof en
