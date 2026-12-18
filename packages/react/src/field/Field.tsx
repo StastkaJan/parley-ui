@@ -51,6 +51,11 @@ export function useField(): {
   }
 }
 
+/** The surrounding Field's label id, for controls a `<label for>` can't name (`role="slider"` on a `div`). */
+export function useFieldLabelId(): string | undefined {
+  return use(FieldContext)?.labelId
+}
+
 export interface FieldRootProps extends ComponentProps<"div"> {
   /** Shows `Field.Error` and marks the control `aria-invalid`. */
   invalid?: boolean

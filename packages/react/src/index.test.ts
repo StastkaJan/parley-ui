@@ -34,6 +34,7 @@ const EXPORTS = [
   "Textarea",
   "RadioGroup",
   "Skeleton",
+  "Slider",
   "Spinner",
   "Switch",
   "cs",
