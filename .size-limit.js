@@ -37,6 +37,8 @@ export default [
   component("Drawer", "36 kB"),
   component("Toaster", "22 kB"),
   component("Popover", "36 kB"),
+  component("Tooltip", "22 kB"),
+  component("HoverCard", "36 kB"),
   fixture("button", "3 kB"),
   fixture("avatar", "8 kB"),
   fixture("dialog", "22 kB"),
