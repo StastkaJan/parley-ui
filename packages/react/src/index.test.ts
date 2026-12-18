@@ -25,6 +25,7 @@ const EXPORTS = [
   "Toaster",
   "createToaster",
   "Tooltip",
+  "ScrollArea",
   "Separator",
   "Toggle",
   "ToggleGroup",
