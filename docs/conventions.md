@@ -1,91 +1,167 @@
 # Conventions (apply to every component)
 
-Each component README only lists what is specific to it. Everything here applies to all of them.
+Each component README lists only what is specific to it; everything here applies to all components. Workflow rules (branches, versioning, vendored code) are in [../CONTRIBUTING.md](../CONTRIBUTING.md).
 
-## Folder layout
+## 1. Folder layout
 
 ```
-src/
-  index.ts                      public exports (snapshot-tested)
-  styles/
+packages/
+  core/src/
+    vendor/zag/                 copied Zag.js machines + @zag-js/react binding, UPSTREAM.md, LICENSE
+    messages/                   Messages type, en.ts, cs.ts, resolve(component, override)
+    utils/                      cx (className join), composeRefs, safeUrl (protocol allowlist)
+  styles/src/
     tokens.css                  global tokens (--parley-*), light + dark
-    base.css                    @layer order, reset for our parts, .parley-visually-hidden
-    index.css                   imports tokens, base, every component CSS → dist/styles.css
-  provider/
-    ParleyProvider.tsx          messages + optional theme scope
-    messages.ts                 Messages type, en defaults, useMessages(component, override)
-    cs.ts                       Czech example set
-  hooks/                        shared behaviour (see hooks/README.md)
-  utils/
-    cx.ts                       className join (falsy-skipping), ~5 lines, no dependency
-    composeRefs.ts              merge a forwarded ref with an internal one
-    composeHandlers.ts          call the consumer handler, then ours unless defaultPrevented
-  components/<Name>/
-    README.md                   instructions for this component
-    <Name>.tsx                  component(s)
-    <Name>.css                  styles, inside @layer parley.components
-    <Name>.test.tsx             Jest + RTL + jest-axe
-    <Name>.stories.tsx          one story per variant and state
-    <Name>.mdx                  docs page
-    index.ts                    re-exports
-  demo/Assistant.stories.tsx
-e2e/                            Playwright tests (see e2e/README.md)
+    base.css                    declares `@layer parley.base, parley.components;`, .parley-visually-hidden
+    <name>.css                  one per component, inside `@layer parley.components`
+    index.css                   imports all → parley-ui/styles.css
+  react/src/
+    provider/                   ParleyProvider (messages, locale, dir, theme scope), useMessages
+    utils/                      useControllableState (exported for consumers)
+    <name>/                     <Name>.tsx, <Name>.test.tsx, <Name>.stories.tsx, README.md, index.ts
+    index.ts                    public exports (snapshot-tested)
+apps/docs/                      Storybook config, MDX docs pages, Theming / i18n / Accessibility pages
+e2e/                            Playwright specs
 ```
 
-## Component API
+- Folders and CSS files use kebab-case (`radio-group/`, `radio-group.css`). Components use PascalCase (`RadioGroup.tsx`).
+- Exports are named only. Each component folder has an `index.ts` that re-exports, and `src/index.ts` re-exports those.
 
-- Render the semantic element (`<button>`, `<input>`, `<dialog>`…). Spread rest props onto it, merge `className` with `cx()` from `src/utils/cx.ts`, accept `ref` (React 19, no `forwardRef`).
-- Inputs with a wrapper (Switch, Select, Slider, NumberField, Checkbox): `className` goes on the wrapper, rest props and `ref` on the native control. State it in the component README.
-- Root class `parley-<name>`; every part has `data-slot="<part>"`, set before `{...rest}` so a component built on it can override it. CSS selects on classes + `data-*` / `aria-*` state, never on DOM depth.
-- Stateful props come as a trio: `value` / `defaultValue` / `onValueChange` (or `open`/`defaultOpen`/`onOpenChange`, `checked`/…). Use `useControllableState`. `undefined` = uncontrolled.
-- Visual options are string enums (`variant`, `size`) with one default, never boolean piles.
-- Ids via `useId()`, overridable with an `id` prop.
-- Compound parts read context through a `use<Name>Context()` helper that throws `"<Part> must be used inside <Name>"`.
-- Every exported component and prop has a one-line JSDoc comment (Storybook shows it).
+## 2. Behaviour: machine or native
 
-## Theming: CSS variables
+| Use | When | Components |
+|---|---|---|
+| **Plain markup** | No interactive behaviour (may wire ids through React context) | Card, Badge, Kbd, Spinner, Skeleton, Alert, VisuallyHidden, Field (Label, Description, Error), Fieldset, Table, Breadcrumb |
+| **Native element** | The platform covers keyboard, focus and semantics | Button, Toggle (`aria-pressed`), Input, Textarea, PasswordInput, Checkbox, CheckboxGroup (`<fieldset>`), RadioGroup (native radios), Switch (`<input type="checkbox" role="switch">`), NativeSelect (`<select>`), Collapsible (`<details>`), Progress, Meter, Separator |
+| **Zag machine** | Exactly these | Avatar, ToggleGroup, Dialog, AlertDialog, Drawer, Popover, Tooltip, HoverCard, Menu, ContextMenu, Toast, Combobox, Select (custom listbox), Slider, NumberField, Tabs, Accordion, Pagination, ScrollArea; Tier D per plan §6 |
 
-Three levels, each overridable from outside without touching our CSS:
+A component not in this table needs its row added (owner OK) before work starts. `NativeSelect` and `Select` are two separate components on purpose: use `NativeSelect` for plain forms and mobile, `Select` when options need custom rendering.
 
-1. **Global tokens** in `tokens.css` on `:root` (and on any `[data-parley-theme]` scope):
-   - colour: `--parley-color-bg`, `-surface`, `-surface-raised`, `-text`, `-text-muted`, `-primary`, `-primary-text`, `-danger`, `-success`, `-border`, `-ring`. In `oklch`, light/dark via `light-dark()`, `color-scheme: light dark`.
-   - shape: `--parley-radius-sm|md|lg|full`; space: `--parley-space-1..8`; type: `--parley-font-family`, `--parley-font-size-sm|md|lg`, `--parley-line-height`; motion: `--parley-duration-fast|normal`, `--parley-ease`; layer: `--parley-shadow-overlay`; focus: `--parley-ring-width`, `--parley-ring-offset`.
-2. **Component variables**: each component reads `--parley-<component>-<property>` with the global token as fallback, e.g. `background: var(--parley-button-bg, var(--parley-color-primary));`. Each README lists its variables.
-3. **Plain CSS**: all our CSS lives in `@layer parley`, so any unlayered consumer CSS wins without `!important`.
+- **Using a machine:** `const service = useMachine(machine, props)` then `const api = connect(service, normalizeProps)`, and spread `api.get<Part>Props()` on each part. Our props are mapped onto the machine props; never expose Zag's API object directly.
+- **Native components** set the same anatomy attributes by hand (`data-scope`, `data-part`, `data-state`), so the CSS stays the same across frameworks.
+- **Overlays** use Zag's model (plan ADR-7): a portal, a focus trap, `aria-hidden` on siblings, scroll lock, and z-index from `--parley-z-*` tokens.
 
-Rules: no raw colours or px values outside `tokens.css` (exceptions: 1px borders, and 0); derive hover/active shades with `color-mix(in oklch, …)` from the variable so overrides carry through. The docs page for each component shows its variables table, and the "Theming" docs page shows a full custom theme written only with CSS variables.
+## 3. Component API
 
-## Text: messages
+- **Root:** render the semantic element. Spread rest props on the root and merge `className` with `cx()`. Accept `ref` as a prop (React 19, no `forwardRef`).
+- **Compound parts:** `Dialog.Trigger`, `Dialog.Content`… Each part accepts `className`, rest props and `ref`. Parts read context through `use<Name>Context()`, which throws `"<Part> must be used inside <Name>"`.
+- **Inputs with a wrapper** (Switch, Checkbox, Select, Slider, NumberField): `className` goes on the wrapper, rest props and `ref` on the native control. State it in the component README.
+- **Stateful props** come as a trio: `value` / `defaultValue` / `onValueChange`, or `open` / `defaultOpen` / `onOpenChange`, `checked` / …. `undefined` means uncontrolled.
+- **Events:**
+  - Change handlers are named `on<Thing>Change` and receive the value first: `(value, details)`.
+  - Other events are `on<Action>`.
+- **Visual options** are string enums (`variant`, `size`) with one default, never piles of booleans.
+  - Shared sizes: `sm | md | lg`.
+  - Shared variants: `solid | soft | outline | ghost`, plus `tone` = `neutral | primary | danger | success`.
+- **Ids** come from `useId()` and can be overridden with an `id` prop.
+- **JSDoc:** every exported component and prop gets one line of JSDoc (Storybook shows it).
+- **Source of truth for the API:** the README is the design until the code exists. After that, the TypeScript types + JSDoc are the truth, the MDX page renders them (`<ArgTypes>`), and the README keeps behaviour, keyboard and anatomy only.
 
-- **No string literals in JSX** that a user can see or hear (including visually hidden text, `aria-label`s and live-region announcements). Lint: `react/jsx-no-literals` on `src/components/**`.
-- Each component has a messages slice in `messages.ts`, e.g. `dialog: { close: 'Close' }`. Functions are allowed for dynamic text: `slider: { valueText: (v) => \`${v}\` }`.
-- Resolution order: component `messages` prop → `<ParleyProvider messages>` → English default. `useMessages('dialog', props.messages)` merges them.
-- Content text (labels, titles, placeholders, option labels) is a normal prop or children: the consumer always passes it.
-- Each README lists its message keys with the English default.
-- `cs.ts` translates every key; a test fails if a key is missing from `cs`.
+**Prop-explosion smells (fail review):**
+- booleans that contradict each other
+- an `options` object that bundles settings
+- a prop only one consumer needs
+- a mode prop that changes the DOM structure
 
-## Tests (Jest, `<Name>.test.tsx`)
+Split these into parts or slots.
 
-Per component, at minimum:
-1. **Renders** with the accessible name and role (`getByRole(role, { name })`).
-2. **Keyboard script** from the README: drive it with `user-event`, assert `document.activeElement` and `aria-*` after each key. Assert the start state first.
-3. **Controlled + uncontrolled** both work (for stateful components).
-4. **Passes through** `className`, rest props and `ref`.
-5. **Messages**: overriding one key via the prop and via the provider changes the output.
-6. **axe**: `expect(await axe(container)).toHaveNoViolations()` in each meaningful state (e.g. open).
-7. **Mutation check** when writing the test: break the behaviour in the source, see the test fail, revert.
+## 4. Anatomy and styling
 
-Also: `src/index.test.ts` snapshots the list of public exports. jsdom gaps (`showModal`, `popover`, anchor positioning) are polyfilled in `jest.setup.ts` and covered for real by Playwright.
+- **Root class:** `parley-<name>`.
+- **Parts and state:**
+  - Parts carry `data-scope="<name>"` and `data-part="<part>"`; machines produce these. Spread them before `{...rest}`, so a component built on top can override them.
+  - State is shown with `data-state`, `data-disabled`, `data-invalid`… and ARIA attributes.
+  - CSS selects on those attributes, never on DOM depth.
+- **Three theming levels**, each overridable without touching our CSS:
+  1. **Global tokens** in `tokens.css` on `:root` and on any `[data-parley-theme]` scope:
+     - colour: `--parley-color-bg|surface|surface-raised|text|text-muted|primary|primary-text|danger|success|border|ring`, in `oklch`, with `light-dark()`
+     - shape: `--parley-radius-sm|md|lg|full`
+     - space: `--parley-space-1..8`
+     - type: `--parley-font-family`, `--parley-font-size-sm|md|lg`, `--parley-line-height`
+     - motion: `--parley-duration-fast|normal|slow`, `--parley-ease`, `--parley-ease-out`
+     - layer: `--parley-z-overlay|toast`, `--parley-shadow-overlay`
+     - focus: `--parley-ring-width|offset`
+     - size: `--parley-size-control-sm|md|lg` (control heights), `--parley-size-icon-sm|md|lg`, `--parley-size-target-min` (24px), `--parley-size-target-touch` (44px)
+  2. **Component variables:** `--parley-<component>-<property>`, with the global token as fallback.
+  3. **Plain CSS:** our CSS sits in `@layer parley` (sub-layers `parley.base`, `parley.components`), so unlayered consumer CSS always wins. These layer names are public API.
+- **No raw values outside `tokens.css`:** no colour, px or z-index. Exceptions: 1px borders, 0, and px inside `@media` / `@container` conditions (custom properties don't work there). Hover and active shades use `color-mix(in oklch, …)` from the variable.
+- **Logical properties only:** `margin-inline-start`, not `margin-left`.
+- **Tap targets** are at least 24×24 CSS px. The focus ring is `--parley-ring-width` (≥ 2px) at ≥ 3:1 contrast.
 
-## Docs page (`<Name>.mdx`)
+## 5. Motion
 
-Sections in this order: **What it is** (one sentence) · **When to use / when not to** · **Example** (primary story) · **Props** (`<ArgTypes>`) · **Anatomy** (`data-slot` parts) · **Keyboard** (table) · **Screen readers** (what is announced) · **CSS variables** (table) · **Messages** (table) · **Known limits**.
+- **Opening and closing** (mount/unmount): CSS **keyframes** keyed on `[data-state="open"]` / `[data-state="closed"]`. Zag's `presence` waits for `animationend`, not `transitionend`.
+- **State changes on a mounted element** (hover, press, check): **transitions**, so they can be interrupted.
+- **Durations:** overlays ≤ 200 ms (`--parley-duration-normal`). Ease-out on enter. Popovers scale from the trigger (`transform-origin: var(--transform-origin)` from Zag's popper).
+- **Reduced motion:** every animation and transition sits inside `@media (prefers-reduced-motion: no-preference)`. Continuous motion (spinner, skeleton shimmer) has a still state.
 
-## Definition of done
+## 6. Text: messages
 
-- [ ] Follows web-guidance.md and this file; README instructions met.
-- [ ] Unit tests (all 7 points) pass; e2e added if the README lists one.
-- [ ] Stories: one per variant and state, including dark, rtl and cs.
-- [ ] Docs page complete.
-- [ ] Exported from `src/index.ts`; export snapshot updated.
-- [ ] `npm run check` (types + lint + tests), `npm run build` and `npm run size` are green.
+- **No string literals in JSX** that a user can see or hear. That includes `aria-label`s, visually hidden text and live-region announcements.
+- **Each component has a slice** in `packages/core/src/messages/en.ts`, e.g. `dialog: { close: 'Close' }`. Dynamic text uses functions: `pagination: { page: (n) => \`Page ${n}\` }`.
+- **Resolution order:** the component's `messages` prop, then `<ParleyProvider messages>`, then `en`.
+- **Content text** (labels, titles, option labels) is a normal prop or children; the consumer passes it.
+- **Machine `translations` props** are fed from `messages`. Hard-coded English in vendored code is replaced (CONTRIBUTING.md §5).
+- **Dates and numbers** use `Intl` with the provider's `locale`. Arrow keys follow `dir`.
+- **`cs` must have every key `en` has.** A test checks this.
+
+## 7. Tests
+
+**Unit tests** (Vitest browser mode + Testing Library + `user-event`, in `<Name>.test.tsx`). Each component, at minimum:
+1. **Renders** with its accessible name and role (`getByRole(role, { name })`).
+2. **Keyboard:** runs the README keyboard table with `user-event`, asserting `document.activeElement` and `aria-*` after each key. The start state is asserted first.
+3. **Controlled + uncontrolled:** both work (stateful components).
+4. **Pass-through:** `className`, rest props and `ref` reach their element.
+5. **Messages:** overriding a key through the prop and through the provider changes the output.
+6. **axe:** no violations in every state that changes the DOM or ARIA (closed, open, invalid, disabled, …).
+7. **Mutation check** when the test is written: break the behaviour in the source, watch the test fail, revert.
+
+**Also:**
+- `index.test.ts` snapshots the public export names.
+- Vendored Zag machine tests run as they are.
+- **Playwright** (`e2e/`) covers what needs a real layout: positioning, light dismiss, focus trap, the theme override, `:focus-visible`. It runs in Chromium, Firefox and WebKit.
+- **Visual diffs** run in Chromium (pinned Playwright image) for light, dark, RTL and 375 px.
+
+## 8. Docs page (`apps/docs/<name>.mdx`)
+
+Sections, in this order:
+1. What it is (one sentence)
+2. When to use, and when not to
+3. Example
+4. Props (`<ArgTypes>`)
+5. Anatomy (`data-part` list)
+6. Keyboard (table)
+7. Screen readers: what is announced, and known AT issues
+8. CSS variables (table)
+9. Messages (table)
+10. Changelog link
+
+**Stories:** one per variant and state, including dark, RTL and `cs`. Open states (open menus, expanded panels) get their own stories, so scanners can reach them.
+
+## 9. Definition of done
+
+- [ ] The README is final (API, anatomy, keyboard, messages, CSS variables, tests) and matches the code.
+- [ ] Unit tests (all 7 points) pass. Every e2e spec the README lists passes in 3 browsers.
+- [ ] Stories and the docs page are complete.
+- [ ] The size budget (plan §5) holds.
+- [ ] The component is exported, and the export snapshot is updated.
+- [ ] A changeset is present.
+- [ ] `pnpm check`, `pnpm build` and `pnpm size` are green.
+- [ ] Tested browser and screen-reader pairs are listed with the date.
+
+## 10. How the rules are enforced (set up in phase 0)
+
+| Rule | Enforced by |
+|---|---|
+| Semantic elements, labels, no `div onClick`, no positive tabindex | `eslint-plugin-jsx-a11y` (strict) |
+| No JSX string literals | `react/jsx-no-literals` with `{ noStrings: true, ignoreProps: true }` for text children, plus `no-restricted-syntax` banning string literals in `aria-label`, `aria-description`, `title`, `alt`, `placeholder` |
+| No default exports, no `any`, no `dangerouslySetInnerHTML` | `import/no-default-export`, `@typescript-eslint/no-explicit-any`, `react/no-danger` |
+| Hooks rules | `eslint-plugin-react-hooks` |
+| Tokens only, logical properties, no raw z-index or px | Stylelint: `scale-unlimited/declaration-strict-value` (colour, z-index), `unit-disallowed-list: ["px"]` (ignoring `@media`/`@container` and `border*: 1px`), `liberty/use-logical-spec`, `color-no-hex`; all off for `tokens.css` |
+| Baseline 2025 CSS | Stylelint `plugin/use-baseline`, with the documented enhancements allowed |
+| `en` / `cs` key parity | unit test |
+| Public API | export snapshot test, `attw --pack`, `publint` |
+| Vendored code is traceable | CI script: every `vendor/` file has an `UPSTREAM.md` row, and `LICENSE` + `THIRD_PARTY_NOTICES.md` are in `npm pack --dry-run` |
+| Changeset present | changesets bot / CI check |
+| Size | `size-limit`, with budgets from plan §5 |
+| Formatting | Prettier (excluding `vendor/`) |

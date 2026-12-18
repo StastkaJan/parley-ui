@@ -1,4 +1,6 @@
-# Hooks
+# Hooks (superseded)
+
+> Superseded on 2026-12-18. Behaviour now comes from vendored Zag.js machines (docs/plan.md ADR-1). Only `useControllableState` survives, as an export for consumers. The rest of this file is kept for its test ideas.
 
 Shared behaviour. Each hook lives in `src/hooks/<hookName>.ts` with `<hookName>.test.ts` next to it. Hooks are internal (not exported from `src/index.ts`) except `useControllableState`, so consumers can build their own components the same way.
 

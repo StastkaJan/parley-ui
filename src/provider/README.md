@@ -1,5 +1,7 @@
 # ParleyProvider and messages
 
+> Moves to `packages/react/src/provider/` and `packages/core/src/messages/` in phase 0 (docs/conventions.md §1). The provider also takes `locale` (used by `Intl`).
+
 Optional. Without it everything works with the English defaults.
 
 ## API
