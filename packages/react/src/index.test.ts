@@ -3,6 +3,7 @@ import * as api from "."
 
 // The public surface. Adding or removing a name here is an API change: it needs a changeset (CONTRIBUTING.md §3).
 const EXPORTS = [
+  "Accordion",
   "AlertDialog",
   "Alert",
   "Avatar",
@@ -20,6 +21,7 @@ const EXPORTS = [
   "HoverCard",
   "Card",
   "Checkbox",
+  "Collapsible",
   "CheckboxGroup",
   "Fieldset",
   "Input",
@@ -31,6 +33,7 @@ const EXPORTS = [
   "Toaster",
   "createToaster",
   "Tooltip",
+  "ScrollArea",
   "Separator",
   "Toggle",
   "ToggleGroup",
@@ -43,6 +46,7 @@ const EXPORTS = [
   "Spinner",
   "Switch",
   "Table",
+  "Tabs",
   "cs",
   "en",
   "useControllableState",

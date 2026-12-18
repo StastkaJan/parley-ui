@@ -120,7 +120,8 @@ C4Container
 
 **Size budgets.** Gzipped JS for a single named import, including the shared core it pulls in (paid once per page). Measured in phase 0 (2026-12-18, `.size-limit.js` probes on the vendored 1.49.4 code): a native component 0.3 kB, the smallest machine (Avatar) 5.7 kB, Dialog 18.5 kB, Combobox 32.6 kB (it includes `@floating-ui/dom`). The starting caps were 3 / 10 / 20 kB; machines alone exceed the last two, so the caps are set from the measurements plus about 15 % headroom:
 - native or plain-markup component (Button, Switch): ≤ 3 kB
-- simple machine (Avatar, ToggleGroup, Tabs): ≤ 8 kB
+- simple machine (Avatar, ToggleGroup, Accordion, Pagination): ≤ 8 kB
+- machine that tracks the DOM (Tabs: indicator and focus sync, ScrollArea: resize and scroll observers): ≤ 12 kB. Measured in phase 3: Tabs 10.1 kB, ScrollArea 10.9 kB
 - overlay without positioning (Dialog, AlertDialog, Toast): ≤ 22 kB
 - positioned or swipeable overlay (Popover, Menu, ContextMenu, Tooltip, HoverCard, Drawer): ≤ 36 kB. Measured in phase 2: Popover 31.7 kB (Floating UI, focus trap, scroll lock), Menu 34.3 kB, Drawer 29.9 kB (swipe and snap points), Tooltip 22.1 kB
 - the whole package, as a guard against accidental growth rather than a per-page cost: ≤ 100 kB after phase 2 (77.5 kB measured); raise it per phase with the measured value

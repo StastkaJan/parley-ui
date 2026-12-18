@@ -1,3 +1,4 @@
+export { Accordion, type AccordionItemProps, type AccordionRootProps } from "./accordion"
 export { Alert, type AlertRootProps } from "./alert"
 export { AlertDialog, type AlertDialogRootProps } from "./alert-dialog"
 export { Avatar, type AvatarImageProps, type AvatarRootProps } from "./avatar"
@@ -7,6 +8,7 @@ export { Button, type ButtonProps } from "./button"
 export { Card, type CardRootProps, type CardTitleProps } from "./card"
 export { Checkbox, type CheckboxProps, type CheckedState } from "./checkbox"
 export { CheckboxGroup, type CheckboxGroupProps } from "./checkbox-group"
+export { Collapsible, type CollapsibleRootProps } from "./collapsible"
 export {
   Combobox,
   type ComboboxContentProps,
@@ -18,8 +20,8 @@ export { ContextMenu } from "./context-menu"
 export { Dialog, type DialogCloseButtonProps, type DialogContentProps, type DialogRootProps } from "./dialog"
 export { Drawer, type DrawerCloseButtonProps, type DrawerRootProps, type DrawerSide } from "./drawer"
 export { Field, useField, type FieldLabelProps, type FieldRootProps } from "./field"
-export { ErrorSummary, Form, type ErrorSummaryProps, type FormProps } from "./form"
 export { Fieldset, type FieldsetRootProps } from "./fieldset"
+export { ErrorSummary, Form, type ErrorSummaryProps, type FormProps } from "./form"
 export { HoverCard, type HoverCardRootProps } from "./hover-card"
 export { Input, type InputProps } from "./input"
 export { Kbd, type KbdProps } from "./kbd"
@@ -36,6 +38,7 @@ export { Pagination, type PaginationProps } from "./pagination"
 export { PasswordInput, type PasswordInputProps } from "./password-input"
 export { Popover, type Placement, type PopoverRootProps } from "./popover"
 export { RadioGroup, type RadioGroupItemProps, type RadioGroupRootProps } from "./radio-group"
+export { ScrollArea, type ScrollAreaProps } from "./scroll-area"
 export {
   Select,
   type SelectContentProps,
@@ -48,6 +51,7 @@ export { Skeleton, type SkeletonProps } from "./skeleton"
 export { Spinner, type SpinnerProps } from "./spinner"
 export { Switch, type SwitchProps } from "./switch"
 export { Table, type TableCellProps, type TableHeaderCellProps, type TableRootProps } from "./table"
+export { Tabs, type TabsContentProps, type TabsRootProps, type TabsTriggerProps } from "./tabs"
 export { Textarea, type TextareaProps } from "./textarea"
 export {
   createToaster,

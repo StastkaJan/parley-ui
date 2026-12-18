@@ -35,3 +35,7 @@
 @import "./table.css";
 @import "./pagination.css";
 @import "./form.css";
+@import "./tabs.css";
+@import "./accordion.css";
+@import "./collapsible.css";
+@import "./scroll-area.css";
