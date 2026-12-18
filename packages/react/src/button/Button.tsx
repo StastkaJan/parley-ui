@@ -64,9 +64,11 @@ export function Button({
       onClick={handleClick}
       {...rest}
     >
-      <span data-part="label">{children}</span>
+      <span data-scope="button" data-part="label">
+        {children}
+      </span>
       {loading && (
-        <span data-part="spinner">
+        <span data-scope="button" data-part="spinner">
           <span className="parley-visually-hidden">{m.loading}</span>
         </span>
       )}

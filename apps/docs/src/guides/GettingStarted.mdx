@@ -1,0 +1,76 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+
+<Meta title="Guides/Getting started" />
+
+# Getting started
+
+## Install
+
+```sh
+pnpm add parley-ui
+```
+
+React 19 is a peer dependency. TypeScript users need 5.9 or newer.
+
+## Load the CSS once
+
+```ts
+import "parley-ui/styles.css"
+```
+
+That file holds the tokens, the base layer and every component. To ship less CSS, import the pieces you use instead:
+
+```ts
+import "parley-ui/css/tokens.css"
+import "parley-ui/css/base.css"
+import "parley-ui/css/button.css"
+import "parley-ui/css/dialog.css"
+```
+
+All parley CSS sits in the cascade layers `parley.base` and `parley.components`. Your own unlayered CSS always wins over it, so overrides need no `!important` and no extra specificity.
+
+## Use a component
+
+```tsx
+import { Button, Dialog } from "parley-ui"
+
+export function DeleteButton() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger tone="danger">Delete</Dialog.Trigger>
+      <Dialog.Content size="sm">
+        <Dialog.Title>Delete this project?</Dialog.Title>
+        <Dialog.Description>All files are removed.</Dialog.Description>
+        <Dialog.Footer>
+          <Dialog.CloseTrigger variant="outline" tone="neutral">
+            Cancel
+          </Dialog.CloseTrigger>
+          <Button tone="danger">Delete</Button>
+        </Dialog.Footer>
+      </Dialog.Content>
+    </Dialog.Root>
+  )
+}
+```
+
+Components with several parts are objects (`Dialog.Root`, `Dialog.Trigger` …). Every part accepts `className`, the native props of its element and `ref`.
+
+## Optional: the provider
+
+```tsx
+import { ParleyProvider, cs } from "parley-ui"
+
+;<ParleyProvider messages={cs} locale="cs-CZ">
+  <App />
+</ParleyProvider>
+```
+
+Without a provider, components use English and left-to-right. See **Guides/Internationalisation**.
+
+## Server rendering
+
+Components render on the server. Every file starts with `"use client"`, so React Server Components frameworks treat them as client components. Ids come from `useId`, so they match after hydration.
+
+## Bundle size
+
+Each component is its own module, and the package is marked side-effect free except for CSS. Importing `Button` does not pull in the overlay code. The budgets per kind of component are in `docs/plan.md` §5 and are checked in CI.

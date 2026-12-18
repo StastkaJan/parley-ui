@@ -127,7 +127,7 @@ function Label({ className, children, messages, ...rest }: FieldLabelProps) {
     >
       {children}
       {ctx.required && (
-        <span data-part="required-mark" aria-hidden="true">
+        <span data-scope="field" data-part="required-mark" aria-hidden="true">
           {m.requiredMark}
         </span>
       )}

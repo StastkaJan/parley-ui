@@ -6,34 +6,60 @@ import { useId, type ReactNode } from "react"
 import { Button } from "../button"
 import { useLocale, useMessages } from "../provider"
 
-/** A toast store: call `create`, `success`, `error`, `warning`, `info`, `loading`, `promise`, `update` or `dismiss` on it. */
-export type ToasterStore = toast.Store<ReactNode>
+/** Kind of toast; sets `data-type`. `loading` stays until updated. */
+export type ToastType = "info" | "success" | "warning" | "error" | "loading"
 
-/** Options for one toast: `title`, `description`, `type`, `duration`, `action: { label, onClick }`, `id`, `onStatusChange`. */
-export type ToastOptions = toast.Options<ReactNode>
+/** A button inside a toast. Clicking it runs `onClick` and dismisses the toast. */
+export interface ToastAction {
+  label: string
+  onClick: () => void
+}
 
-export type ToastPlacement = toast.Placement
+/** Options for one toast. */
+export interface ToastOptions {
+  /** Pass your own id to update or dismiss the toast later. */
+  id?: string | undefined
+  title?: ReactNode
+  description?: ReactNode
+  /** Default `"info"`. */
+  type?: ToastType | undefined
+  /** Time on screen in ms. `Infinity` keeps it until dismissed. */
+  duration?: number | undefined
+  action?: ToastAction | undefined
+}
+
+/** The store `createToaster` returns. Each call returns the toast's id. */
+export interface ToasterStore {
+  create(options: ToastOptions): string
+  success(options: Omit<ToastOptions, "type">): string
+  error(options: Omit<ToastOptions, "type">): string
+  warning(options: Omit<ToastOptions, "type">): string
+  info(options: Omit<ToastOptions, "type">): string
+  loading(options: Omit<ToastOptions, "type">): string
+  update(id: string, options: Omit<ToastOptions, "id">): void
+  /** Dismisses one toast, or all of them without an id. */
+  dismiss(id?: string): void
+}
+
+export type ToastPlacement = "top-start" | "top" | "top-end" | "bottom-start" | "bottom" | "bottom-end"
 
 export interface CreateToasterOptions {
   /** Corner or edge of the viewport. Default `"bottom-end"`. */
-  placement?: ToastPlacement
-  /** Most toasts shown at once; the rest wait. Default `24`. */
-  max?: number
-  /** Default time on screen in ms. Loading toasts stay until updated. */
-  duration?: number
-  /** Stack toasts on top of each other until hovered or focused. Default `true`. */
-  overlap?: boolean
-  /** Keys that move focus to the toasts. Default Alt+T. */
-  hotkey?: string[]
+  placement?: ToastPlacement | undefined
+  /** Default time on screen in ms. */
+  duration?: number | undefined
 }
 
 /** Creates a toast store. Make one per app, outside render, and pass it to `<Toaster>`. */
 export function createToaster({
   placement = "bottom-end",
-  overlap = true,
-  ...rest
-}: CreateToasterOptions = {}) {
-  return toast.createStore<ReactNode>({ placement, overlap, ...rest })
+  duration,
+}: CreateToasterOptions = {}): ToasterStore {
+  return toast.createStore<ReactNode>({
+    placement,
+    overlap: true,
+    ...(duration === undefined ? {} : { duration }),
+  }) as unknown as ToasterStore
 }
 
 export interface ToasterProps {
@@ -49,7 +75,11 @@ export interface ToasterProps {
 export function Toaster({ toaster, messages, className }: ToasterProps) {
   const { dir } = useLocale()
   const m = useMessages("toast", messages)
-  const service = useMachine(toast.group.machine, { id: useId(), store: toaster, dir })
+  const service = useMachine(toast.group.machine, {
+    id: useId(),
+    store: toaster as unknown as toast.Store<ReactNode>,
+    dir,
+  })
   const api = toast.group.connect(service, normalizeProps)
   return (
     <Portal>
@@ -63,7 +93,7 @@ export function Toaster({ toaster, messages, className }: ToasterProps) {
 }
 
 interface ToastItemProps {
-  actor: ToastOptions
+  actor: toast.Options<ReactNode>
   index: number
   parent: toast.GroupService
   close: string

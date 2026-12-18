@@ -12,7 +12,7 @@ A standalone loading indicator.
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Diameter from `--parley-size-icon-*` |
-| `label` | `ReactNode` | `spinner.label` | Visually hidden text with context, e.g. "Loading results" |
+| `label` | `ReactNode` | `spinner.loading` | Visually hidden text with context, e.g. "Loading results" |
 | `messages` | `Partial<Messages["spinner"]>` | | Overrides the `spinner` slice |
 
 Rest props, `className` and `ref` go to the root `<span>`.
@@ -39,7 +39,7 @@ None. It is not focusable.
 ## Messages
 | Key | en | Use |
 |---|---|---|
-| `spinner.label` | `Loading` | Visually hidden text in the status region, when no `label` is given |
+| `spinner.loading` | `Loading` | Visually hidden text in the status region, when no `label` is given |
 
 ## Tests
 - Status role with "Loading"; not a Tab stop; `label` replaces the text; messages through the prop and the provider.

@@ -6,7 +6,7 @@ import { useMessages } from "../provider"
 export interface SpinnerProps extends Omit<ComponentProps<"span">, "children"> {
   /** Diameter, from `--parley-size-icon-*`. */
   size?: "sm" | "md" | "lg"
-  /** Visually hidden text announced instead of `spinner.label`, e.g. "Loading results". */
+  /** Visually hidden text announced instead of `spinner.loading`, e.g. "Loading results". */
   label?: ReactNode
   /** Overrides the `spinner` messages. */
   messages?: Partial<Messages["spinner"]>
@@ -24,7 +24,7 @@ export function Spinner({ size = "md", label, messages, className, ...rest }: Sp
       className={cx("parley-spinner", className)}
       {...rest}
     >
-      <span className="parley-visually-hidden">{label ?? m.label}</span>
+      <span className="parley-visually-hidden">{label ?? m.loading}</span>
     </span>
   )
 }

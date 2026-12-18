@@ -3,8 +3,8 @@ import { describe, expect, test } from "vitest"
 import { ParleyProvider, useLocale, useMessages } from "."
 import type { Messages } from "@parley-ui/core/messages"
 
-function Close({ messages }: { messages?: Partial<Messages["common"]> }) {
-  const m = useMessages("common", messages)
+function Close({ messages }: { messages?: Partial<Messages["toast"]> }) {
+  const m = useMessages("toast", messages)
   return <button type="button">{m.close}</button>
 }
 
@@ -21,13 +21,13 @@ describe("ParleyProvider", () => {
 
   test("provider overrides English, the prop overrides the provider", () => {
     const { rerender } = render(
-      <ParleyProvider messages={{ common: { close: "Zavřít" } }}>
+      <ParleyProvider messages={{ toast: { close: "Zavřít" } }}>
         <Close />
       </ParleyProvider>,
     )
     expect(screen.getByRole("button", { name: "Zavřít" })).toBeTruthy()
     rerender(
-      <ParleyProvider messages={{ common: { close: "Zavřít" } }}>
+      <ParleyProvider messages={{ toast: { close: "Zavřít" } }}>
         <Close messages={{ close: "Pryč" }} />
       </ParleyProvider>,
     )
@@ -36,8 +36,8 @@ describe("ParleyProvider", () => {
 
   test("nested providers merge, inner wins", () => {
     render(
-      <ParleyProvider messages={{ common: { close: "Outer", loading: "Outer loading" } }} locale="cs-CZ">
-        <ParleyProvider messages={{ common: { close: "Inner" } }} dir="rtl">
+      <ParleyProvider messages={{ toast: { close: "Outer", region: "Outer region" } }} locale="cs-CZ">
+        <ParleyProvider messages={{ toast: { close: "Inner" } }} dir="rtl">
           <Close />
           <Locale />
         </ParleyProvider>

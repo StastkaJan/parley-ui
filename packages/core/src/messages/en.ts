@@ -1,8 +1,4 @@
 export const en = {
-  common: {
-    close: "Close",
-    loading: "Loading",
-  },
   alert: {
     info: "Note",
     success: "Success",
@@ -32,7 +28,7 @@ export const en = {
     show: "Show password",
   },
   spinner: {
-    label: "Loading",
+    loading: "Loading",
   },
 }
 

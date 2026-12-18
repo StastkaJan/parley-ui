@@ -11,13 +11,13 @@ Non-modal floating content anchored to a trigger: a small form, filters, details
 
 | Part | Props | Notes |
 |---|---|---|
-| `Popover.Root` | `open?`, `defaultOpen?`, `onOpenChange?(open)`, `modal = false`, `placement = "bottom"`, `gutter = 8`, `autoFocus = true`, `closeOnEscape = true`, `closeOnInteractOutside = true`, `messages?` | Renders nothing. `placement` flips when there is no room |
+| `Popover.Root` | `open?`, `defaultOpen?`, `onOpenChange?(open)`, `modal = false`, `placement = "bottom"`, `gutter = 8`, `autoFocus = true`, `closeOnEscape = true`, `closeOnInteractOutside = true` | Renders nothing. `placement` flips when there is no room |
 | `Popover.Trigger` | Button props | `aria-haspopup="dialog"`, `aria-expanded`, `aria-controls` |
 | `Popover.Anchor` | div props | Optional: position against this instead of the trigger |
 | `Popover.Content` | div props | Portal + positioner + panel, mounted while open or animating out |
 | `Popover.Arrow` | div props | Optional, first child of Content |
 | `Popover.Title`, `Popover.Description` | h2 / p props | Name and description |
-| `Popover.CloseButton` | button props | Corner "×", named from `popover.close` |
+| `Popover.CloseButton` | button props, `messages?` | Corner "×", named from `popover.close` |
 
 ## Anatomy
 `[data-scope="popover"]` with `data-part` = `trigger`, `anchor`, `positioner` (`.parley-popover-positioner`), `content` (`.parley-popover[data-state][data-placement]`), `arrow`, `arrow-tip`, `title`, `description`, `close-trigger`. The content scales from the trigger via `transform-origin: var(--transform-origin)`.
@@ -42,7 +42,7 @@ Non-modal floating content anchored to a trigger: a small form, filters, details
 ## Messages
 | Key | en | Use |
 |---|---|---|
-| `popover.close` | `Close` | Name of `Popover.CloseButton` (fed to the machine's `translations`) |
+| `popover.close` | `Close` | Name of `Popover.CloseButton`; override with its `messages` prop |
 
 ## Tests
 - Opens below the trigger with focus inside, name, description; Escape returns focus; Tab out closes; outside click closes; outside stays reachable.

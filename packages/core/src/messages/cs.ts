@@ -1,10 +1,6 @@
 import type { Messages } from "./en"
 
 export const cs: Messages = {
-  common: {
-    close: "Zavřít",
-    loading: "Načítání",
-  },
   alert: {
     info: "Poznámka",
     success: "Úspěch",
@@ -34,6 +30,6 @@ export const cs: Messages = {
     show: "Zobrazit heslo",
   },
   spinner: {
-    label: "Načítání",
+    loading: "Načítání",
   },
 }

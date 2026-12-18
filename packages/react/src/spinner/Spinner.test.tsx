@@ -49,14 +49,14 @@ describe("Spinner", () => {
 
   test("messages: the prop and the provider change the label", () => {
     const { rerender } = render(
-      <ParleyProvider messages={{ spinner: { label: "Načítání" } }}>
+      <ParleyProvider messages={{ spinner: { loading: "Načítání" } }}>
         <Spinner />
       </ParleyProvider>,
     )
     expect(screen.getByRole("status")).toHaveTextContent("Načítání")
     rerender(
-      <ParleyProvider messages={{ spinner: { label: "Načítání" } }}>
-        <Spinner messages={{ label: "Nahrávám" }} />
+      <ParleyProvider messages={{ spinner: { loading: "Načítání" } }}>
+        <Spinner messages={{ loading: "Nahrávám" }} />
       </ParleyProvider>,
     )
     expect(screen.getByRole("status")).toHaveTextContent("Nahrávám")

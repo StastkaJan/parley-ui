@@ -1,0 +1,21 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+
+<Meta title="Guides/Migration" />
+
+# Migration
+
+## To 1.0
+
+1.0 is the first published release, so there is nothing to migrate from. The `0.x` pre-releases built during phases 0–3 were not published to npm.
+
+## From the v0.1 drafts in this repository
+
+The v0.1 repository held component READMEs (`src/components/*`) but no published code. Each draft was replaced by a component folder in `packages/react/src/`. The behaviour now comes from Zag.js, so these parts of the drafts changed:
+
+- **Anatomy:** part names follow Zag (`Trigger`, `Content`, `Positioner`, `CloseTrigger`). Data attributes are `data-scope` / `data-part` / `data-state`.
+- **Overlays:** they render in a portal with a focus trap and `inert` on the outside, not in the native `<dialog>` or `popover` (plan ADR-7).
+- **Strings:** all of them moved into messages (see **Guides/Internationalisation**).
+
+## After 1.0
+
+Breaking changes follow `CONTRIBUTING.md` §3. The replacement comes first, then a `@deprecated` tag and a one-time dev warning, then a codemod in the same release. The old API is removed in the next major. Each major gets a section on this page.

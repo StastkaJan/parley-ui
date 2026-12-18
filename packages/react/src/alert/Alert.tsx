@@ -51,6 +51,7 @@ function Root({ tone = "info", messages, className, children, ...rest }: AlertRo
       {...rest}
     >
       <svg
+        data-scope="alert"
         data-part="icon"
         viewBox="0 0 16 16"
         aria-hidden="true"
@@ -63,7 +64,7 @@ function Root({ tone = "info", messages, className, children, ...rest }: AlertRo
       >
         {icons[tone]}
       </svg>
-      <div data-part="content">
+      <div data-scope="alert" data-part="content">
         <span className="parley-visually-hidden">{m[tone]}</span>
         {children}
       </div>

@@ -1,0 +1,57 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+
+<Meta title="Guides/Theming" />
+
+# Theming
+
+Everything visual comes from CSS custom properties. There is no theme object and no build step.
+
+## Global tokens
+
+Set the tokens on `:root` to restyle every component. The full list is in `parley-ui/css/tokens.css`.
+
+```css
+:root {
+  --parley-color-primary: light-dark(oklch(52% 0.2 150deg), oklch(76% 0.15 150deg));
+  --parley-radius-md: 0.25rem;
+  --parley-font-family: "Inter", system-ui, sans-serif;
+}
+```
+
+Colours are written with `light-dark()`, so one declaration covers both schemes.
+
+## Light and dark
+
+The tokens follow the user's system setting (`color-scheme: light dark`). To force one scheme, set an attribute on any ancestor:
+
+```html
+<html data-parley-color-scheme="dark"></html>
+```
+
+## Component variables
+
+Each component also reads its own variables, which are listed in its docs page under **CSS variables**. For example:
+
+```css
+.checkout .parley-button {
+  --parley-button-bg: var(--brand);
+}
+```
+
+## Scoped themes
+
+`<ParleyProvider theme="brand">` sets `data-parley-theme="brand"` on a wrapper. Tokens declared under that selector apply only inside it:
+
+```css
+[data-parley-theme="brand"] {
+  --parley-color-primary: oklch(55% 0.2 30deg);
+}
+```
+
+**Limit:** overlays (Dialog, Popover, Menu, Tooltip, Toast …) render in a portal at the end of `<body>`. That puts them outside the wrapper, so a scoped theme does not reach them. If your app uses overlays, put the theme attribute on `<html>`, or declare the tokens on `:root`.
+
+## Rules the components follow
+
+- Logical properties only (`margin-inline-start`, not `margin-left`), so right-to-left works without extra CSS.
+- State is styled from attributes (`[data-state="open"]`, `[aria-invalid="true"]`), never from JavaScript.
+- `prefers-reduced-motion: reduce` turns every animation off, and forced-colours mode keeps borders and focus rings visible.

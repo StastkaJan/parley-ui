@@ -19,15 +19,15 @@ describe("messages", () => {
   })
 
   test("resolve: later overrides win, missing keys fall back to en", () => {
-    expect(resolveMessages("common", { close: "Provider" }, { close: "Prop" })).toEqual({
-      ...en.common,
+    expect(resolveMessages("toast", { close: "Provider" }, { close: "Prop" })).toEqual({
+      ...en.toast,
       close: "Prop",
     })
-    expect(resolveMessages("common", undefined)).toEqual(en.common)
+    expect(resolveMessages("toast", undefined)).toEqual(en.toast)
   })
 
   test("merge: nested layers merge per slice", () => {
-    const merged = mergeMessages({ common: { close: "A" } }, { common: { loading: "B" } })
-    expect(merged.common).toEqual({ close: "A", loading: "B" })
+    const merged = mergeMessages({ toast: { close: "A" } }, { toast: { region: "B" } })
+    expect(merged.toast).toEqual({ close: "A", region: "B" })
   })
 })

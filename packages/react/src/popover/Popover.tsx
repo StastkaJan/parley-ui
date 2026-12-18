@@ -50,8 +50,6 @@ export interface PopoverRootProps {
   closeOnEscape?: boolean
   /** Close on a click or focus outside. Default `true`. */
   closeOnInteractOutside?: boolean
-  /** Overrides the `popover` messages. */
-  messages?: Partial<Messages["popover"]>
   children?: ReactNode
 }
 
@@ -66,11 +64,9 @@ function Root({
   autoFocus = true,
   closeOnEscape = true,
   closeOnInteractOutside = true,
-  messages,
   children,
 }: PopoverRootProps) {
   const { dir } = useLocale()
-  const m = useMessages("popover", messages)
   const service = useMachine(popover.machine, {
     id: useId(),
     open,
@@ -81,7 +77,6 @@ function Root({
     closeOnEscape,
     closeOnInteractOutside,
     positioning: { placement, gutter },
-    translations: { closeTriggerLabel: m.close },
     dir,
   })
   return <PopoverContext value={popover.connect(service, normalizeProps)}>{children}</PopoverContext>
@@ -155,23 +150,22 @@ function Description({ className, ...rest }: ComponentProps<"p">) {
   )
 }
 
+export interface PopoverCloseButtonProps extends Omit<ComponentProps<"button">, "children"> {
+  /** Overrides the `popover` messages. */
+  messages?: Partial<Messages["popover"]> | undefined
+}
+
 /** The corner "×" button, named from `popover.close`. */
-function CloseButton({ className, ...rest }: Omit<ComponentProps<"button">, "children">) {
+function CloseButton({ messages, className, ...rest }: PopoverCloseButtonProps) {
   const api = usePopoverContext("CloseButton")
+  const m = useMessages("popover", messages)
   const props = mergeProps(
     api.getCloseTriggerProps(),
     { className: cx("parley-popover-close", className) },
     rest,
   )
   return (
-    <Button
-      {...(props as object)}
-      iconOnly
-      aria-label={String(props["aria-label"])}
-      variant="ghost"
-      tone="neutral"
-      size="sm"
-    >
+    <Button {...(props as object)} iconOnly aria-label={m.close} variant="ghost" tone="neutral" size="sm">
       <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.75">
         <path d="M4 4l8 8M12 4l-8 8" />
       </svg>

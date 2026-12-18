@@ -2,7 +2,7 @@ import { ParleyProvider, useControllableState, useMessages, type Messages } from
 
 export function App() {
   const [open, setOpen] = useControllableState({ defaultValue: false })
-  const m: Messages["common"] = useMessages("common")
+  const m: Messages["dialog"] = useMessages("dialog")
   return (
     <ParleyProvider locale="cs-CZ">
       <button type="button" onClick={() => setOpen(!open)}>

@@ -1,0 +1,44 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+
+<Meta title="Guides/Internationalisation" />
+
+# Internationalisation
+
+## Messages
+
+Every built-in string (button labels, close buttons, live-region names) is a message. The English defaults ship as `en`, and a Czech set as `cs`. A message is resolved in this order:
+
+1. the component's `messages` prop;
+2. the nearest `ParleyProvider` (outer providers merge underneath inner ones);
+3. English.
+
+```tsx
+import { ParleyProvider, Dialog, cs } from "parley-ui"
+
+;<ParleyProvider messages={cs}>
+  <Dialog.CloseButton messages={{ close: "Zavřít okno" }} />
+</ParleyProvider>
+```
+
+## Adding a language
+
+Type it against `Messages`, so a missing key is a type error:
+
+```ts
+import type { Messages } from "parley-ui"
+
+export const de: Messages = {
+  common: { close: "Schließen", loading: "Wird geladen" },
+  // …every slice of `en`
+}
+```
+
+`PartialMessages` is for overriding only a few keys.
+
+## Locale
+
+`locale` (BCP 47, for example `cs-CZ`) drives `Intl` number formatting, for example in NumberField. It defaults to `en`.
+
+## Right to left
+
+Set `dir="rtl"` on the provider. The provider sets `dir` on its wrapper, and the state machines flip the arrow keys and placements. The machines do not read the page's `dir` attribute, so the provider prop is required on right-to-left pages. CSS uses logical properties and needs nothing else.

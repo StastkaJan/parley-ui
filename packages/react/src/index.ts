@@ -24,7 +24,7 @@ export {
 } from "./menu"
 export { NativeSelect, type NativeSelectProps } from "./native-select"
 export { PasswordInput, type PasswordInputProps } from "./password-input"
-export { Popover, type Placement, type PopoverRootProps } from "./popover"
+export { Popover, type Placement, type PopoverCloseButtonProps, type PopoverRootProps } from "./popover"
 export { RadioGroup, type RadioGroupItemProps, type RadioGroupRootProps } from "./radio-group"
 export { Separator, type SeparatorProps } from "./separator"
 export { Skeleton, type SkeletonProps } from "./skeleton"
@@ -36,9 +36,11 @@ export {
   Toaster,
   type CreateToasterOptions,
   type ToasterProps,
+  type ToastAction,
   type ToasterStore,
   type ToastOptions,
   type ToastPlacement,
+  type ToastType,
 } from "./toast"
 export { Toggle, type ToggleProps } from "./toggle"
 export { ToggleGroup, type ToggleGroupItemProps, type ToggleGroupRootProps } from "./toggle-group"

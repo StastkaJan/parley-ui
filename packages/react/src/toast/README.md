@@ -16,9 +16,9 @@ toaster.create({ title: "Message deleted", action: { label: "Undo", onClick: und
 
 | Item | Props | Notes |
 |---|---|---|
-| `createToaster(options?)` | `placement = "bottom-end"`, `max?`, `duration?`, `overlap = true`, `hotkey?` | Make one per app, outside render |
-| store methods | `create`, `success`, `error`, `warning`, `info`, `loading`, `promise`, `update(id, options)`, `dismiss(id?)`, `remove(id?)` | `create` returns the id; pass your own `id` to update or dismiss a toast later |
-| toast options | `title`, `description`, `type`, `duration`, `action: { label, onClick }`, `id`, `onStatusChange` | `loading` toasts stay until updated |
+| `createToaster(options?)` | `placement = "bottom-end"`, `duration?` | Make one per app, outside render. Toasts stack until hovered or focused; Alt+T moves focus to them |
+| store methods | `create`, `success`, `error`, `warning`, `info`, `loading`, `update(id, options)`, `dismiss(id?)` | `create` returns the id; pass your own `id` to update or dismiss a toast later |
+| toast options (`ToastOptions`) | `title`, `description`, `type: ToastType`, `duration`, `action: { label, onClick }`, `id` | `loading` toasts stay until updated |
 | `<Toaster>` | `toaster`, `messages?`, `className?` | Renders the region in a portal |
 
 ## Anatomy
@@ -27,7 +27,7 @@ toaster.create({ title: "Message deleted", action: { label: "Undo", onClick: und
 ## Keyboard
 | Key | Action |
 |---|---|
-| Alt+T (the `hotkey`) | Move focus to the toasts |
+| Alt+T | Move focus to the toasts |
 | Tab | Through toasts and their buttons |
 | Escape on a toast | Dismiss it |
 
