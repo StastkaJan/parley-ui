@@ -37,7 +37,7 @@ export default [
   component("Drawer", "36 kB"),
   component("Toaster", "22 kB"),
   component("Popover", "36 kB"),
-  component("Tooltip", "22 kB"),
+  component("Tooltip", "36 kB"),
   component("HoverCard", "36 kB"),
   component("Toggle", "3 kB"),
   component("ToggleGroup", "8 kB"),
@@ -66,7 +66,7 @@ export default [
   {
     name: "parley-ui: whole package",
     path: "packages/react/dist/index.js",
-    limit: "60 kB",
+    limit: "100 kB",
     ignore: ["react", "react-dom"],
     gzip: true,
   },

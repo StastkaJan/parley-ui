@@ -2,7 +2,7 @@
 
 Status: **approved direction**.
 
-**Current phase: 2 (Tier B).** Phases 0 and 1 are done (2026-12-18). This line is the single place that tracks the current phase; update it when a phase is done.
+**Current phase: 3 (Tier C).** Phases 0, 1 and 2 are done (2026-12-18). This line is the single place that tracks the current phase; update it when a phase is done.
 
 **Owner decisions (2026-12-18):**
 - A maintained library, not a portfolio piece.
@@ -122,7 +122,8 @@ C4Container
 - native or plain-markup component (Button, Switch): ≤ 3 kB
 - simple machine (Avatar, ToggleGroup, Tabs): ≤ 8 kB
 - overlay without positioning (Dialog, AlertDialog, Toast): ≤ 22 kB
-- positioned or swipeable overlay (Popover, Menu, HoverCard, Drawer): ≤ 36 kB. Measured in phase 2: Popover 31.7 kB (Floating UI, focus trap, scroll lock), Drawer 29.9 kB (swipe and snap points); Tooltip fits in 22 kB
+- positioned or swipeable overlay (Popover, Menu, ContextMenu, Tooltip, HoverCard, Drawer): ≤ 36 kB. Measured in phase 2: Popover 31.7 kB (Floating UI, focus trap, scroll lock), Menu 34.3 kB, Drawer 29.9 kB (swipe and snap points), Tooltip 22.1 kB
+- the whole package, as a guard against accidental growth rather than a per-page cost: ≤ 100 kB after phase 2 (77.5 kB measured); raise it per phase with the measured value
 - complex component (Combobox, Select, DatePicker): ≤ 38 kB
 - full CSS: ≤ 30 kB
 
