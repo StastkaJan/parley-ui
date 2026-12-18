@@ -1,6 +1,7 @@
 export { Avatar, type AvatarImageProps, type AvatarRootProps } from "./avatar"
 export { Button, type ButtonProps } from "./button"
 export { Checkbox, type CheckboxProps, type CheckedState } from "./checkbox"
+export { CheckboxGroup, type CheckboxGroupProps } from "./checkbox-group"
 export { Field, useField, type FieldLabelProps, type FieldRootProps } from "./field"
 export { Input, type InputProps } from "./input"
 export { ParleyProvider, useLocale, useMessages, type ParleyProviderProps } from "./provider"

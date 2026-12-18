@@ -33,6 +33,7 @@ export default [
   component("Input", "3 kB"),
   component("Avatar", "8 kB"),
   component("Checkbox", "3 kB"),
+  component("CheckboxGroup", "3 kB"),
   fixture("button", "3 kB"),
   fixture("avatar", "8 kB"),
   fixture("dialog", "22 kB"),

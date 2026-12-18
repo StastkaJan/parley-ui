@@ -6,6 +6,7 @@ const EXPORTS = [
   "Avatar",
   "Button",
   "Checkbox",
+  "CheckboxGroup",
   "Field",
   "Input",
   "ParleyProvider",
