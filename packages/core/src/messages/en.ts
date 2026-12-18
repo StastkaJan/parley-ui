@@ -34,6 +34,9 @@ export const en = {
   spinner: {
     label: "Loading",
   },
+  breadcrumb: {
+    label: "Breadcrumb",
+  },
 }
 
 export type Messages = typeof en

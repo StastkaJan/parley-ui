@@ -7,6 +7,7 @@ const EXPORTS = [
   "Alert",
   "Avatar",
   "Badge",
+  "Breadcrumb",
   "Button",
   "Dialog",
   "Drawer",

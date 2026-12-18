@@ -36,4 +36,7 @@ export const cs: Messages = {
   spinner: {
     label: "Načítání",
   },
+  breadcrumb: {
+    label: "Drobečková navigace",
+  },
 }
