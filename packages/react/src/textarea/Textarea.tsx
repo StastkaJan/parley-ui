@@ -1,0 +1,26 @@
+import { cx } from "@parley-ui/core/utils"
+import type { ComponentProps } from "react"
+import { useField } from "../field"
+
+export interface TextareaProps extends ComponentProps<"textarea"> {
+  /** Text size and padding. */
+  size?: "sm" | "md" | "lg"
+  /** Whether the user can drag the height. */
+  resize?: "none" | "vertical"
+}
+
+/** A multi-line text input. Inside `Field.Root` it takes its id, description, invalid, required and disabled state; explicit props win. */
+export function Textarea({ size = "md", resize = "vertical", className, ...rest }: TextareaProps) {
+  const field = useField()
+  return (
+    <textarea
+      data-scope="textarea"
+      data-part="root"
+      data-size={size}
+      data-resize={resize}
+      {...field}
+      className={cx("parley-textarea", className)}
+      {...rest}
+    />
+  )
+}

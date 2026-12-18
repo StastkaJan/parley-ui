@@ -8,6 +8,7 @@ const EXPORTS = [
   "Field",
   "Input",
   "ParleyProvider",
+  "Textarea",
   "cs",
   "en",
   "useControllableState",
