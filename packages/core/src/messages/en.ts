@@ -34,6 +34,16 @@ export const en = {
   spinner: {
     label: "Loading",
   },
+  combobox: {
+    toggle: "Show suggestions",
+    clear: "Clear value",
+    empty: "No results",
+    results: (count: number) => (count === 1 ? "1 result" : `${count} results`),
+    highlighted: (label: string, selected: boolean) => (selected ? `${label}, selected` : label),
+  },
+  select: {
+    placeholder: "Select an option",
+  },
 }
 
 export type Messages = typeof en

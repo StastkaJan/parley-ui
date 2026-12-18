@@ -1,0 +1,332 @@
+import { composeRefs, cx } from "@parley-ui/core/utils"
+import type { Messages } from "@parley-ui/core/messages"
+import * as combobox from "@zag-js/combobox"
+import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
+import {
+  createContext,
+  Fragment,
+  use,
+  useId,
+  useMemo,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react"
+import { useField, useFieldLabelId } from "../field"
+import { useLocale, useMessages } from "../provider"
+import { usePresence } from "../utils/usePresence"
+
+/** The item shape read when no `itemToString` / `itemToValue` / `isItemDisabled` is given. */
+export interface ComboboxItem {
+  value: string
+  label: string
+  disabled?: boolean
+}
+
+interface ComboboxContextValue {
+  api: combobox.Api
+  messages: Messages["combobox"]
+}
+
+const ComboboxContext = createContext<ComboboxContextValue | null>(null)
+
+function useComboboxContext(part: string): ComboboxContextValue {
+  const ctx = use(ComboboxContext)
+  if (!ctx) throw new Error(`Combobox.${part} must be used inside Combobox.Root`)
+  return ctx
+}
+
+const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase()
+const contains = (text: string, query: string) => fold(text).includes(fold(query))
+
+export interface ComboboxRootProps<T = ComboboxItem> extends Omit<ComponentProps<"div">, "defaultValue"> {
+  /** All options. Filtered against the typed text by `filter`. */
+  items: readonly T[]
+  /** Text shown and matched for an item. Default `item.label`. */
+  itemToString?: (item: T) => string
+  /** Value stored for an item. Default `item.value`. */
+  itemToValue?: (item: T) => string
+  /** Whether an item can't be picked. Default `item.disabled`. */
+  isItemDisabled?: (item: T) => boolean
+  /** Group key (shown as the group's label) for an item. Items then render in groups. */
+  groupBy?: (item: T) => string
+  /** Keeps an item when it matches the typed text. Default: contains, ignoring case and accents. `null` shows `items` as given (filter them yourself). */
+  filter?: ((itemText: string, query: string) => boolean) | null
+  /** Controlled selected values. */
+  value?: string[]
+  /** Starting selected values when uncontrolled. */
+  defaultValue?: string[]
+  /** Called with the new selected values and their items. */
+  onValueChange?: (value: string[], items: T[]) => void
+  /** Controlled text in the input. */
+  inputValue?: string
+  /** Starting text when uncontrolled. */
+  defaultInputValue?: string
+  /** Called when the text in the input changes. */
+  onInputValueChange?: (inputValue: string) => void
+  /** Controlled open state of the list. */
+  open?: boolean
+  /** Starting open state when uncontrolled. */
+  defaultOpen?: boolean
+  /** Called when the list asks to open or close. */
+  onOpenChange?: (open: boolean) => void
+  /** Allows more than one value; the list stays open after a pick and the input clears. */
+  multiple?: boolean
+  /** Disables the input and triggers. Defaults to the surrounding `Field`. */
+  disabled?: boolean
+  /** Shows the value but blocks changes. */
+  readOnly?: boolean
+  /** Marks the input `aria-invalid`. Defaults to the surrounding `Field`. */
+  invalid?: boolean
+  /** Marks the input `required`. Defaults to the surrounding `Field`. */
+  required?: boolean
+  /** Submits each selected value as a hidden input with this name. */
+  name?: string
+  /** Overrides the `combobox` messages. */
+  messages?: Partial<Messages["combobox"]>
+}
+
+/** Holds the combobox state and renders its wrapper `<div>`. */
+function Root<T = ComboboxItem>({
+  items,
+  itemToString,
+  itemToValue,
+  isItemDisabled,
+  groupBy,
+  filter = contains,
+  value,
+  defaultValue,
+  onValueChange,
+  inputValue,
+  defaultInputValue,
+  onInputValueChange,
+  open,
+  defaultOpen,
+  onOpenChange,
+  multiple = false,
+  disabled,
+  readOnly = false,
+  invalid,
+  required,
+  name,
+  messages,
+  className,
+  children,
+  ...rest
+}: ComboboxRootProps<T>) {
+  const { dir } = useLocale()
+  const m = useMessages("combobox", messages)
+  const field = useField()
+  const labelId = useFieldLabelId()
+  const [query, setQuery] = useState("")
+  const collection = useMemo(() => {
+    const all = combobox.collection<T>({
+      items,
+      ...(itemToString && { itemToString }),
+      ...(itemToValue && { itemToValue }),
+      ...(isItemDisabled && { isItemDisabled }),
+      ...(groupBy && { groupBy }),
+    })
+    return filter && query ? all.filter((text) => filter(text, query)) : all
+  }, [items, itemToString, itemToValue, isItemDisabled, groupBy, filter, query])
+
+  const service = useMachine(
+    combobox.machine as combobox.Machine<T>,
+    {
+      id: useId(),
+      ids: { ...(field.id && { input: field.id }), ...(labelId && { label: labelId }) },
+      collection,
+      value,
+      defaultValue,
+      onValueChange: (details: combobox.ValueChangeDetails<T>) =>
+        onValueChange?.(details.value, details.items),
+      inputValue,
+      defaultInputValue,
+      onInputValueChange: (details: combobox.InputValueChangeDetails) => {
+        if (details.reason === "input-change") setQuery(details.inputValue)
+        onInputValueChange?.(details.inputValue)
+      },
+      open,
+      defaultOpen,
+      onOpenChange: (details: combobox.OpenChangeDetails) => {
+        if (!details.open) setQuery("")
+        onOpenChange?.(details.open)
+      },
+      multiple,
+      disabled: disabled ?? !!field.disabled,
+      readOnly,
+      invalid: invalid ?? !!field["aria-invalid"],
+      required: required ?? !!field.required,
+      positioning: { gutter: 4 },
+      translations: {
+        triggerLabel: m.toggle,
+        clearTriggerLabel: m.clear,
+        noResults: m.empty,
+        resultsCount: m.results,
+        highlightedItem: ({ label, selected }: combobox.HighlightedItemDetails) =>
+          m.highlighted(label, selected),
+      },
+      dir,
+    } as Parameters<typeof useMachine<combobox.Machine<T>>>[1],
+  )
+  const api = combobox.connect(service, normalizeProps) as combobox.Api
+
+  return (
+    <ComboboxContext value={{ api, messages: m }}>
+      <div {...mergeProps(api.getRootProps(), { className: cx("parley-combobox", className) }, rest)}>
+        {children}
+        {name && api.value.map((v) => <input key={v} type="hidden" name={name} value={v} />)}
+      </div>
+    </ComboboxContext>
+  )
+}
+
+/** Lays out the input and its trigger buttons as one box. */
+function Control({ className, ...rest }: ComponentProps<"div">) {
+  const { api } = useComboboxContext("Control")
+  return (
+    <div
+      {...mergeProps(api.getControlProps(), { className: cx("parley-combobox-control", className) }, rest)}
+    />
+  )
+}
+
+/** The editable text input (`role="combobox"`). Focus stays here; the list uses `aria-activedescendant`. */
+function Input({ className, ...rest }: Omit<ComponentProps<"input">, "value" | "defaultValue">) {
+  const { api } = useComboboxContext("Input")
+  const describedBy = useField()["aria-describedby"]
+  return (
+    <input
+      {...mergeProps(
+        api.getInputProps(),
+        describedBy ? { "aria-describedby": describedBy } : {},
+        { className: cx("parley-combobox-input", className) },
+        rest,
+      )}
+    />
+  )
+}
+
+/** Opens and closes the list. Named from `combobox.toggle`; not in the Tab order. */
+function Trigger({ className, ...rest }: Omit<ComponentProps<"button">, "children">) {
+  const { api } = useComboboxContext("Trigger")
+  return (
+    <button
+      {...mergeProps(api.getTriggerProps(), { className: cx("parley-combobox-trigger", className) }, rest)}
+    >
+      <svg
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        focusable="false"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+      >
+        <path d="M4 6l4 4 4-4" />
+      </svg>
+    </button>
+  )
+}
+
+/** Clears the value. Named from `combobox.clear`; hidden while nothing is selected; not in the Tab order. */
+function ClearTrigger({ className, ...rest }: Omit<ComponentProps<"button">, "children">) {
+  const { api } = useComboboxContext("ClearTrigger")
+  return (
+    <button
+      {...mergeProps(api.getClearTriggerProps(), { className: cx("parley-combobox-clear", className) }, rest)}
+    >
+      <svg
+        viewBox="0 0 16 16"
+        aria-hidden="true"
+        focusable="false"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+      >
+        <path d="M4 4l8 8M12 4l-8 8" />
+      </svg>
+    </button>
+  )
+}
+
+export interface ComboboxContentProps<T = ComboboxItem> extends Omit<ComponentProps<"div">, "children"> {
+  /** Renders one option; return a `Combobox.Item`. Default: `<Combobox.Item item={item} />`. */
+  children?: (item: T) => ReactNode
+}
+
+/** The listbox popup, in a portal under the input. Renders the filtered items, their groups, and the empty state. */
+function Content<T = ComboboxItem>({ className, children, ref, ...rest }: ComboboxContentProps<T>) {
+  const { api, messages } = useComboboxContext("Content")
+  const presence = usePresence({ present: api.open })
+  if (!presence.mounted) return null
+  const renderItem = (item: T) => (
+    <Fragment key={api.collection.getItemValue(item)}>
+      {children ? children(item) : <Item item={item} />}
+    </Fragment>
+  )
+  return (
+    <Portal>
+      <div {...api.getPositionerProps()} className="parley-combobox-positioner">
+        <div
+          {...mergeProps(
+            api.getContentProps(),
+            presence.props,
+            { className: cx("parley-combobox-content", className) },
+            rest,
+          )}
+          ref={composeRefs(presence.props.ref, ref)}
+        >
+          {api.collection.group().map(([group, items], index) =>
+            group ? (
+              <div key={group} {...api.getItemGroupProps({ id: String(index) })}>
+                <div {...api.getItemGroupLabelProps({ htmlFor: String(index) })}>{group}</div>
+                {items.map(renderItem)}
+              </div>
+            ) : (
+              items.map(renderItem)
+            ),
+          )}
+        </div>
+        {api.collection.size === 0 && (
+          <div data-scope="combobox" data-part="empty" className="parley-combobox-empty">
+            {messages.empty}
+          </div>
+        )}
+      </div>
+    </Portal>
+  )
+}
+
+export interface ComboboxItemProps<T = ComboboxItem> extends ComponentProps<"div"> {
+  /** The item this option stands for. */
+  item: T
+  /** Option content. Default: the item's text. */
+  children?: ReactNode
+}
+
+/** One option (`role="option"`), with a check mark while selected. */
+function Item<T = ComboboxItem>({ item, className, children, ...rest }: ComboboxItemProps<T>) {
+  const { api } = useComboboxContext("Item")
+  return (
+    <div
+      {...mergeProps(api.getItemProps({ item }), { className: cx("parley-combobox-item", className) }, rest)}
+    >
+      <span {...api.getItemTextProps({ item })}>{children ?? api.collection.stringifyItem(item)}</span>
+      <span {...api.getItemIndicatorProps({ item })}>
+        <svg
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+          focusable="false"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
+          <path d="M3 8.5l3.5 3.5L13 5" />
+        </svg>
+      </span>
+    </div>
+  )
+}
+
+/** An editable input with a filtered list of options: `Root`, `Control`, `Input`, `Trigger`, `ClearTrigger`, `Content`, `Item`. */
+export const Combobox = { Root, Control, Input, Trigger, ClearTrigger, Content, Item }

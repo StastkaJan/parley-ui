@@ -10,6 +10,8 @@
 @import "./avatar.css";
 @import "./dialog.css";
 @import "./popover.css";
+@import "./combobox.css";
+@import "./select.css";
 @import "./drawer.css";
 @import "./toast.css";
 @import "./tooltip.css";

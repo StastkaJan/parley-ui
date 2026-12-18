@@ -36,4 +36,15 @@ export const cs: Messages = {
   spinner: {
     label: "Načítání",
   },
+  combobox: {
+    toggle: "Zobrazit návrhy",
+    clear: "Vymazat hodnotu",
+    empty: "Žádné výsledky",
+    results: (count) =>
+      count === 1 ? "1 výsledek" : count >= 2 && count <= 4 ? `${count} výsledky` : `${count} výsledků`,
+    highlighted: (label, selected) => (selected ? `${label}, vybráno` : label),
+  },
+  select: {
+    placeholder: "Vyberte možnost",
+  },
 }

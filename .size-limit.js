@@ -59,6 +59,8 @@ export default [
   component("Skeleton", "3 kB"),
   component("Menu", "36 kB"),
   component("ContextMenu", "36 kB"),
+  component("Combobox", "38 kB"),
+  component("Select", "38 kB"),
   fixture("button", "3 kB"),
   fixture("avatar", "8 kB"),
   fixture("dialog", "22 kB"),

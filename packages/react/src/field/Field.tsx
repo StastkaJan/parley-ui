@@ -51,6 +51,11 @@ export function useField(): {
   }
 }
 
+/** The id of the surrounding `Field.Label`, for controls that name a popup or a non-labelable element with it. */
+export function useFieldLabelId(): string | undefined {
+  return use(FieldContext)?.labelId
+}
+
 export interface FieldRootProps extends ComponentProps<"div"> {
   /** Shows `Field.Error` and marks the control `aria-invalid`. */
   invalid?: boolean

@@ -6,6 +6,13 @@ export { Button, type ButtonProps } from "./button"
 export { Card, type CardRootProps, type CardTitleProps } from "./card"
 export { Checkbox, type CheckboxProps, type CheckedState } from "./checkbox"
 export { CheckboxGroup, type CheckboxGroupProps } from "./checkbox-group"
+export {
+  Combobox,
+  type ComboboxContentProps,
+  type ComboboxItem,
+  type ComboboxItemProps,
+  type ComboboxRootProps,
+} from "./combobox"
 export { ContextMenu } from "./context-menu"
 export { Dialog, type DialogCloseButtonProps, type DialogContentProps, type DialogRootProps } from "./dialog"
 export { Drawer, type DrawerCloseButtonProps, type DrawerRootProps, type DrawerSide } from "./drawer"
@@ -26,6 +33,13 @@ export { NativeSelect, type NativeSelectProps } from "./native-select"
 export { PasswordInput, type PasswordInputProps } from "./password-input"
 export { Popover, type Placement, type PopoverRootProps } from "./popover"
 export { RadioGroup, type RadioGroupItemProps, type RadioGroupRootProps } from "./radio-group"
+export {
+  Select,
+  type SelectContentProps,
+  type SelectItem,
+  type SelectItemProps,
+  type SelectRootProps,
+} from "./select"
 export { Separator, type SeparatorProps } from "./separator"
 export { Skeleton, type SkeletonProps } from "./skeleton"
 export { Spinner, type SpinnerProps } from "./spinner"

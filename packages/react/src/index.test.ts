@@ -9,6 +9,8 @@ const EXPORTS = [
   "Badge",
   "Button",
   "ContextMenu",
+  "Combobox",
+  "Select",
   "Dialog",
   "Drawer",
   "Field",
