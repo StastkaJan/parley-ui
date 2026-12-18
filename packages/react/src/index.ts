@@ -6,6 +6,7 @@ export { Field, useField, type FieldLabelProps, type FieldRootProps } from "./fi
 export { Input, type InputProps } from "./input"
 export { ParleyProvider, useLocale, useMessages, type ParleyProviderProps } from "./provider"
 export { RadioGroup, type RadioGroupItemProps, type RadioGroupRootProps } from "./radio-group"
+export { Skeleton, type SkeletonProps } from "./skeleton"
 export { Spinner, type SpinnerProps } from "./spinner"
 export { Switch, type SwitchProps } from "./switch"
 export { useControllableState, type UseControllableStateProps } from "./utils"

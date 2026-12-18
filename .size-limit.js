@@ -37,6 +37,7 @@ export default [
   component("RadioGroup", "3 kB"),
   component("Switch", "3 kB"),
   component("Spinner", "3 kB"),
+  component("Skeleton", "3 kB"),
   fixture("button", "3 kB"),
   fixture("avatar", "8 kB"),
   fixture("dialog", "22 kB"),
