@@ -12,7 +12,7 @@ export default defineConfig({
   outDir: "dist",
   clean: true,
   sourcemap: true,
-  unbundle: false,
+  unbundle: true,
   tsconfig: "../../tsconfig.json",
   dts: { tsconfig: "../../tsconfig.json" },
   external: [

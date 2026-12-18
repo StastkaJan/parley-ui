@@ -18,7 +18,20 @@ const fixture = (name, limit) => ({
   modifyEsbuildConfig: (config) => ({ ...config, alias, jsx: "automatic" }),
 })
 
+const component = (name, limit) => ({
+  name: `parley-ui: { ${name} }`,
+  path: "packages/react/dist/index.js",
+  import: `{ ${name} }`,
+  limit,
+  gzip: true,
+  ignore: ["react", "react-dom", "react/jsx-runtime"],
+})
+
 export default [
+  component("Button", "3 kB"),
+  component("Field", "3 kB"),
+  component("Input", "3 kB"),
+  component("Avatar", "8 kB"),
   fixture("button", "3 kB"),
   fixture("avatar", "8 kB"),
   fixture("dialog", "22 kB"),

@@ -8,6 +8,7 @@ const config = {
   ],
   rules: {
     "color-no-hex": true,
+    "import-notation": "string",
     "color-named": "never",
     "unit-disallowed-list": [
       ["px"],

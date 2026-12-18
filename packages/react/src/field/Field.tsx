@@ -1,0 +1,178 @@
+import { cx } from "@parley-ui/core/utils"
+import type { Messages } from "@parley-ui/core/messages"
+import {
+  createContext,
+  use,
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useState,
+  type ComponentProps,
+} from "react"
+import { useMessages } from "../provider"
+
+interface FieldContextValue {
+  controlId: string
+  labelId: string
+  descriptionId: string | undefined
+  errorId: string | undefined
+  invalid: boolean
+  required: boolean
+  disabled: boolean
+  register: (part: "description" | "error", present: boolean) => void
+}
+
+const FieldContext = createContext<FieldContextValue | null>(null)
+
+function useFieldContext(part: string): FieldContextValue {
+  const ctx = use(FieldContext)
+  if (!ctx) throw new Error(`Field.${part} must be used inside Field.Root`)
+  return ctx
+}
+
+/** Props a form control spreads to join the surrounding `Field`: id, description, invalid, required, disabled. Returns `{}` outside a Field. */
+export function useField(): {
+  id?: string
+  "aria-describedby"?: string
+  "aria-invalid"?: true
+  required?: true
+  disabled?: true
+} {
+  const ctx = use(FieldContext)
+  if (!ctx) return {}
+  const describedBy = [ctx.descriptionId, ctx.errorId].filter(Boolean).join(" ")
+  return {
+    id: ctx.controlId,
+    ...(describedBy ? { "aria-describedby": describedBy } : {}),
+    ...(ctx.invalid ? { "aria-invalid": true as const } : {}),
+    ...(ctx.required ? { required: true as const } : {}),
+    ...(ctx.disabled ? { disabled: true as const } : {}),
+  }
+}
+
+export interface FieldRootProps extends ComponentProps<"div"> {
+  /** Shows `Field.Error` and marks the control `aria-invalid`. */
+  invalid?: boolean
+  /** Marks the control `required` and shows the required mark after the label. */
+  required?: boolean
+  /** Disables the control. */
+  disabled?: boolean
+  /** Id for the control. Defaults to a generated one. */
+  controlId?: string
+}
+
+/** Wraps one form control with its label, description and error, and wires their ids. */
+function Root({
+  invalid = false,
+  required = false,
+  disabled = false,
+  controlId,
+  className,
+  ...rest
+}: FieldRootProps) {
+  const base = useId()
+  const [parts, setParts] = useState({ description: false, error: false })
+  const register = useCallback(
+    (part: "description" | "error", present: boolean) =>
+      setParts((prev) => (prev[part] === present ? prev : { ...prev, [part]: present })),
+    [],
+  )
+  const value = useMemo<FieldContextValue>(
+    () => ({
+      controlId: controlId ?? `${base}-control`,
+      labelId: `${base}-label`,
+      descriptionId: parts.description ? `${base}-description` : undefined,
+      errorId: parts.error ? `${base}-error` : undefined,
+      invalid,
+      required,
+      disabled,
+      register,
+    }),
+    [base, controlId, parts, invalid, required, disabled, register],
+  )
+  return (
+    <FieldContext value={value}>
+      <div
+        data-scope="field"
+        data-part="root"
+        data-invalid={invalid || undefined}
+        data-required={required || undefined}
+        data-disabled={disabled || undefined}
+        className={cx("parley-field", className)}
+        {...rest}
+      />
+    </FieldContext>
+  )
+}
+
+export interface FieldLabelProps extends ComponentProps<"label"> {
+  /** Overrides the `field` messages. */
+  messages?: Partial<Messages["field"]>
+}
+
+/** The control's label: a real `<label for>`. Shows the required mark (hidden from screen readers; the control says "required"). */
+function Label({ className, children, messages, ...rest }: FieldLabelProps) {
+  const ctx = useFieldContext("Label")
+  const m = useMessages("field", messages)
+  return (
+    <label
+      data-scope="field"
+      data-part="label"
+      data-disabled={ctx.disabled || undefined}
+      id={ctx.labelId}
+      htmlFor={ctx.controlId}
+      className={cx("parley-field-label", className)}
+      {...rest}
+    >
+      {children}
+      {ctx.required && (
+        <span data-part="required-mark" aria-hidden="true">
+          {m.requiredMark}
+        </span>
+      )}
+    </label>
+  )
+}
+
+function usePart(part: "description" | "error", present: boolean) {
+  const ctx = useFieldContext(part === "description" ? "Description" : "Error")
+  const { register } = ctx
+  useLayoutEffect(() => {
+    register(part, present)
+    return () => register(part, false)
+  }, [register, part, present])
+  return ctx
+}
+
+/** Hint text, linked to the control with `aria-describedby`. */
+function Description({ className, ...rest }: ComponentProps<"p">) {
+  const ctx = usePart("description", true)
+  return (
+    <p
+      data-scope="field"
+      data-part="description"
+      id={ctx.descriptionId}
+      className={cx("parley-field-description", className)}
+      {...rest}
+    />
+  )
+}
+
+/** Error text. Rendered only while `Field.Root` is `invalid`; linked with `aria-describedby`. Not a live region. */
+function ErrorText({ className, ...rest }: ComponentProps<"p">) {
+  const ctx = usePart("error", use(FieldContext)?.invalid ?? false)
+  if (!ctx.invalid) return null
+  return (
+    <p
+      data-scope="field"
+      data-part="error"
+      id={ctx.errorId}
+      className={cx("parley-field-error", className)}
+      {...rest}
+    />
+  )
+}
+
+/** A labelled form control: `Field.Root`, `Field.Label`, `Field.Description`, `Field.Error`. */
+export const Field = { Root, Label, Description, Error: ErrorText }

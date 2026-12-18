@@ -1,0 +1,81 @@
+import { render, screen } from "@testing-library/react"
+import { createRef } from "react"
+import { describe, expect, test, vi } from "vitest"
+import { expectNoAxeViolations } from "../test/axe"
+import { Avatar } from "."
+
+const ok =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>')
+const broken = "/does-not-exist.png"
+
+describe("Avatar", () => {
+  test("shows the fallback while loading, then the image with its alt", async () => {
+    const onStatusChange = vi.fn()
+    render(
+      <Avatar.Root onStatusChange={onStatusChange}>
+        <Avatar.Image src={ok} alt="Jana Nováková" />
+        <Avatar.Fallback>JN</Avatar.Fallback>
+      </Avatar.Root>,
+    )
+    await vi.waitFor(() => expect(screen.getByRole("img", { name: "Jana Nováková" })).toBeVisible())
+    expect(screen.getByText("JN")).not.toBeVisible()
+    expect(onStatusChange).toHaveBeenLastCalledWith("loaded")
+  })
+
+  test("keeps the fallback when the image fails", async () => {
+    const onStatusChange = vi.fn()
+    render(
+      <Avatar.Root onStatusChange={onStatusChange}>
+        <Avatar.Image src={broken} alt="Jana" />
+        <Avatar.Fallback>JN</Avatar.Fallback>
+      </Avatar.Root>,
+    )
+    await vi.waitFor(() => expect(onStatusChange).toHaveBeenLastCalledWith("error"))
+    expect(screen.getByText("JN")).toBeVisible()
+    expect(screen.queryByRole("img", { name: "Jana" })).toBeNull()
+  })
+
+  test("anatomy and pass-through", () => {
+    const ref = createRef<HTMLSpanElement>()
+    render(
+      <Avatar.Root ref={ref} className="mine" size="lg" shape="square" data-testid="root">
+        <Avatar.Fallback className="fb">AB</Avatar.Fallback>
+      </Avatar.Root>,
+    )
+    const root = screen.getByTestId("root")
+    expect(ref.current).toBe(root)
+    expect(root.className).toBe("parley-avatar mine")
+    expect(root.dataset.scope).toBe("avatar")
+    expect(root.dataset.part).toBe("root")
+    expect(root.dataset.size).toBe("lg")
+    expect(root.dataset.shape).toBe("square")
+    expect(screen.getByText("AB").className).toBe("fb")
+  })
+
+  test("parts outside Avatar.Root throw", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    expect(() => render(<Avatar.Fallback>x</Avatar.Fallback>)).toThrow(
+      "Avatar.Fallback must be used inside Avatar.Root",
+    )
+    error.mockRestore()
+  })
+
+  test("axe: loading, loaded, error", async () => {
+    render(
+      <div>
+        <Avatar.Root>
+          <Avatar.Image src={ok} alt="Loaded" />
+          <Avatar.Fallback>LO</Avatar.Fallback>
+        </Avatar.Root>
+        <Avatar.Root>
+          <Avatar.Image src={broken} alt="Failed" />
+          <Avatar.Fallback>FA</Avatar.Fallback>
+        </Avatar.Root>
+      </div>,
+    )
+    await expectNoAxeViolations()
+    await vi.waitFor(() => expect(screen.getByRole("img", { name: "Loaded" })).toBeVisible())
+    await expectNoAxeViolations()
+  })
+})

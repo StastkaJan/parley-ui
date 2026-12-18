@@ -1,0 +1,47 @@
+# Field
+
+Wraps one form control with its label, description and error, and wires their ids.
+
+## When to use
+- **Use** around a single control: Input, Textarea, PasswordInput, NativeSelect, and later Select, Combobox, Slider, NumberField.
+- **Don't use** for Checkbox, Switch or a radio: they carry their own label. Group several of them with Fieldset, CheckboxGroup or RadioGroup.
+
+## API
+`<Field.Root invalid? required? disabled? controlId?>` > `<Field.Label messages?>`, the control, `<Field.Description>`, `<Field.Error>`
+
+| Part | Props | Notes |
+|---|---|---|
+| `Field.Root` | `invalid`, `required`, `disabled` (all `boolean`, default `false`), `controlId?: string` | `div`. Shares ids and state with the parts and the control |
+| `Field.Label` | `messages?: Partial<Messages["field"]>` | A real `<label for>`. Adds the required mark when `required` |
+| `Field.Description` | | `p`, linked with `aria-describedby` |
+| `Field.Error` | | `p`, rendered only while `invalid`, linked with `aria-describedby` |
+
+`useField()` returns the props a control spreads to join the Field: `id`, `aria-describedby` (only parts that exist), `aria-invalid`, `required`, `disabled`. Explicit props on the control win. Outside a Field it returns `{}`. Every part accepts `className`, rest props and `ref`; a part outside `Field.Root` throws "Field.<Part> must be used inside Field.Root".
+
+## Anatomy
+`div.parley-field[data-scope="field"][data-part="root"][data-invalid][data-required][data-disabled]` > `label.parley-field-label[data-part="label"]` (> `span[data-part="required-mark"]`), control, `p.parley-field-description[data-part="description"]`, `p.parley-field-error[data-part="error"]`
+
+## Keyboard
+None of its own. Clicking the label focuses the control (native).
+
+## Accessibility
+- The label is the control's accessible name; description and error are its description.
+- The required mark is `aria-hidden`; the control has `required`, so screen readers say "required" once.
+- The error is not a live region: it is read when the control is focused. Form-level announcement is ErrorSummary's job (Tier C).
+
+## Screen readers
+- Focusing the control: "<label>, edit text, required, invalid entry, <description> <error>".
+- Known AT issues: not tested with a screen reader yet.
+
+## CSS variables
+`--parley-field-gap`, `--parley-field-label-color`, `--parley-field-label-weight`, `--parley-field-description-color`, `--parley-field-error-color`
+
+## Messages
+| Key | en | Use |
+|---|---|---|
+| `field.requiredMark` | `*` | Visible mark after a required label, hidden from screen readers |
+
+## Tests
+- Name from the label, description from description + error, `aria-describedby` lists only existing parts.
+- `invalid`, `required`, `disabled` reach the control; explicit control props and `controlId` win.
+- Label click focuses the control; parts outside the root throw; pass-through on every part; messages; axe in default, invalid + required, disabled.

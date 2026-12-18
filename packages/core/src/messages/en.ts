@@ -3,6 +3,12 @@ export const en = {
     close: "Close",
     loading: "Loading",
   },
+  button: {
+    loading: "Loading",
+  },
+  field: {
+    requiredMark: "*",
+  },
 }
 
 export type Messages = typeof en

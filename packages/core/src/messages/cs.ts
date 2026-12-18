@@ -5,4 +5,10 @@ export const cs: Messages = {
     close: "Zavřít",
     loading: "Načítání",
   },
+  button: {
+    loading: "Načítání",
+  },
+  field: {
+    requiredMark: "*",
+  },
 }

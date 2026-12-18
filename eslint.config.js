@@ -79,6 +79,7 @@ export default tseslint.config(
     files: [
       "*.config.{js,ts}",
       ".size-limit.js",
+      "**/*.d.ts",
       "**/.storybook/**",
       "**/*.stories.tsx",
       "**/tsdown.config.ts",
