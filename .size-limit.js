@@ -37,6 +37,7 @@ export default [
   component("Separator", "3 kB"),
   component("Kbd", "3 kB"),
   component("VisuallyHidden", "3 kB"),
+  component("Badge", "3 kB"),
   fixture("button", "3 kB"),
   fixture("avatar", "8 kB"),
   fixture("dialog", "22 kB"),

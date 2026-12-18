@@ -1,4 +1,5 @@
 export { Avatar, type AvatarImageProps, type AvatarRootProps } from "./avatar"
+export { Badge, type BadgeProps } from "./badge"
 export { Button, type ButtonProps } from "./button"
 export { Field, useField, type FieldLabelProps, type FieldRootProps } from "./field"
 export { Input, type InputProps } from "./input"
