@@ -1,4 +1,4 @@
-import { cx } from "@parley-ui/core/utils"
+import { composeRefs, cx } from "@parley-ui/core/utils"
 import type { Messages } from "@parley-ui/core/messages"
 import * as dialog from "@zag-js/dialog"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
@@ -80,7 +80,7 @@ export interface DialogContentProps extends ComponentProps<"div"> {
 }
 
 /** The dialog panel with its backdrop, rendered in a portal and animated in and out. */
-function Content({ size = "md", className, ...rest }: DialogContentProps) {
+function Content({ size = "md", className, ref, ...rest }: DialogContentProps) {
   const api = useDialogContext("Content")
   const backdrop = usePresence({ present: api.open })
   const content = usePresence({ present: api.open })
@@ -100,6 +100,7 @@ function Content({ size = "md", className, ...rest }: DialogContentProps) {
               { className: cx("parley-dialog", className) },
               rest,
             )}
+            ref={composeRefs(content.props.ref, ref)}
           />
         </div>
       )}

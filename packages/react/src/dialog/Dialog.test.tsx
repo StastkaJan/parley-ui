@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
-import { useState } from "react"
+import { createRef, useState } from "react"
 import { describe, expect, test, vi } from "vitest"
 import { ParleyProvider } from "../provider"
 import { expectNoAxeViolations } from "../test/axe"
@@ -135,6 +135,23 @@ describe("Dialog", () => {
     expect(screen.getByRole("alertdialog", { name: "Edit profile" })).toBeTruthy()
     await userEvent.setup({ pointerEventsCheck: 0 }).click(document.body)
     expect(screen.getByRole("alertdialog")).toBeTruthy()
+  })
+
+  test("a ref on the content keeps the exit animation", async () => {
+    const ref = createRef<HTMLDivElement>()
+    render(
+      <Dialog.Root defaultOpen>
+        <Dialog.Content ref={ref}>
+          <Dialog.Title>Edit profile</Dialog.Title>
+          <Dialog.CloseButton />
+        </Dialog.Content>
+      </Dialog.Root>,
+    )
+    await vi.waitFor(() => expect(ref.current?.contains(document.activeElement)).toBe(true))
+    await userEvent.keyboard("{Escape}")
+    expect(ref.current?.dataset.state).toBe("closed")
+    await waitClosed()
+    expect(ref.current).toBeNull()
   })
 
   test("pass-through: className and rest props on the content", () => {

@@ -1,4 +1,4 @@
-import { cx, safeUrl } from "@parley-ui/core/utils"
+import { composeRefs, cx, safeUrl } from "@parley-ui/core/utils"
 import * as hoverCard from "@zag-js/hover-card"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, use, useId, type ComponentProps, type ReactNode } from "react"
@@ -66,7 +66,7 @@ function Trigger({ href, children, ...rest }: ComponentProps<"a">) {
 }
 
 /** The preview panel, rendered in a portal, positioned and animated. */
-function Content({ className, ...rest }: ComponentProps<"div">) {
+function Content({ className, ref, ...rest }: ComponentProps<"div">) {
   const api = useHoverCardContext("Content")
   const presence = usePresence({ present: api.open })
   if (!presence.mounted) return null
@@ -80,6 +80,7 @@ function Content({ className, ...rest }: ComponentProps<"div">) {
             { className: cx("parley-hover-card", className) },
             rest,
           )}
+          ref={composeRefs(presence.props.ref, ref)}
         />
       </div>
     </Portal>

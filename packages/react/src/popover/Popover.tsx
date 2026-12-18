@@ -1,4 +1,4 @@
-import { cx } from "@parley-ui/core/utils"
+import { composeRefs, cx } from "@parley-ui/core/utils"
 import type { Messages } from "@parley-ui/core/messages"
 import * as popover from "@zag-js/popover"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
@@ -100,7 +100,7 @@ function Anchor({ className, ...rest }: ComponentProps<"div">) {
 }
 
 /** The floating panel, rendered in a portal, positioned and animated. */
-function Content({ className, ...rest }: ComponentProps<"div">) {
+function Content({ className, ref, ...rest }: ComponentProps<"div">) {
   const api = usePopoverContext("Content")
   const presence = usePresence({ present: api.open })
   if (!presence.mounted) return null
@@ -114,6 +114,7 @@ function Content({ className, ...rest }: ComponentProps<"div">) {
             { className: cx("parley-popover", className) },
             rest,
           )}
+          ref={composeRefs(presence.props.ref, ref)}
         />
       </div>
     </Portal>

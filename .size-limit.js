@@ -57,6 +57,8 @@ export default [
   component("Switch", "3 kB"),
   component("Spinner", "3 kB"),
   component("Skeleton", "3 kB"),
+  component("Menu", "36 kB"),
+  component("ContextMenu", "36 kB"),
   fixture("button", "3 kB"),
   fixture("avatar", "8 kB"),
   fixture("dialog", "22 kB"),

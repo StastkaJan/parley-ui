@@ -1,4 +1,4 @@
-import { cx } from "@parley-ui/core/utils"
+import { composeRefs, cx } from "@parley-ui/core/utils"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import * as tooltip from "@zag-js/tooltip"
 import { createContext, use, useId, type ComponentProps, type ReactNode } from "react"
@@ -68,7 +68,7 @@ function Trigger(props: ButtonProps) {
 }
 
 /** The text bubble, rendered in a portal, positioned and animated. Text only, no interactive content. */
-function Content({ className, ...rest }: ComponentProps<"div">) {
+function Content({ className, ref, ...rest }: ComponentProps<"div">) {
   const api = useTooltipContext("Content")
   const presence = usePresence({ present: api.open })
   if (!presence.mounted) return null
@@ -82,6 +82,7 @@ function Content({ className, ...rest }: ComponentProps<"div">) {
             { className: cx("parley-tooltip", className) },
             rest,
           )}
+          ref={composeRefs(presence.props.ref, ref)}
         />
       </div>
     </Portal>
