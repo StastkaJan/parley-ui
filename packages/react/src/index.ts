@@ -21,6 +21,7 @@ export { Separator, type SeparatorProps } from "./separator"
 export { Skeleton, type SkeletonProps } from "./skeleton"
 export { Spinner, type SpinnerProps } from "./spinner"
 export { Switch, type SwitchProps } from "./switch"
+export { Tabs, type TabsContentProps, type TabsRootProps, type TabsTriggerProps } from "./tabs"
 export { Textarea, type TextareaProps } from "./textarea"
 export {
   createToaster,

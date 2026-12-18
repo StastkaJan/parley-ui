@@ -34,6 +34,7 @@ const EXPORTS = [
   "Skeleton",
   "Spinner",
   "Switch",
+  "Tabs",
   "cs",
   "en",
   "useControllableState",
