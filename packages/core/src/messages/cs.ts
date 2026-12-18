@@ -5,10 +5,19 @@ export const cs: Messages = {
     close: "Zavřít",
     loading: "Načítání",
   },
+  alert: {
+    info: "Poznámka",
+    success: "Úspěch",
+    warning: "Upozornění",
+    danger: "Chyba",
+  },
   button: {
     loading: "Načítání",
   },
   field: {
     requiredMark: "*",
+  },
+  passwordInput: {
+    show: "Zobrazit heslo",
   },
 }
