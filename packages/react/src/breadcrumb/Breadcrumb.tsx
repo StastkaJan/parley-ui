@@ -11,7 +11,7 @@ function useBreadcrumbContext(part: string) {
 
 export interface BreadcrumbRootProps extends ComponentProps<"nav"> {
   /** Overrides the `breadcrumb` messages. */
-  messages?: Partial<Messages["breadcrumb"]>
+  messages?: Partial<Messages["breadcrumb"]> | undefined
 }
 
 /** The trail of links to the current page: a `<nav>` named from messages around an ordered list. */
@@ -49,7 +49,7 @@ function Item({ className, ...rest }: ComponentProps<"li">) {
 
 export interface BreadcrumbLinkProps extends ComponentProps<"a"> {
   /** Marks the link as the current page (`aria-current="page"`). Set it on the last item. */
-  current?: boolean
+  current?: boolean | undefined
 }
 
 /** A link in the trail. `href` must be http, https, mailto or relative. */

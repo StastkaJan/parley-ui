@@ -3,7 +3,7 @@ import type { ComponentProps } from "react"
 
 export interface CardRootProps extends ComponentProps<"div"> {
   /** Surface style. */
-  variant?: "outline" | "elevated" | "filled"
+  variant?: "outline" | "elevated" | "filled" | undefined
 }
 
 /** A surface that groups content about one subject. Not interactive. */
@@ -28,7 +28,7 @@ function Header({ className, ...rest }: ComponentProps<"div">) {
 
 export interface CardTitleProps extends ComponentProps<"h3"> {
   /** Heading level, to fit the page outline. */
-  level?: 2 | 3 | 4 | 5 | 6
+  level?: 2 | 3 | 4 | 5 | 6 | undefined
 }
 
 /** The card's heading, `h3` by default. */

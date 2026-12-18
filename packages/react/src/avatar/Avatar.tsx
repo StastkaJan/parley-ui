@@ -14,11 +14,11 @@ function useAvatarContext(part: string): AvatarApi {
 
 export interface AvatarRootProps extends ComponentProps<"span"> {
   /** Diameter, from `--parley-size-control-*`. */
-  size?: "sm" | "md" | "lg"
+  size?: "sm" | "md" | "lg" | undefined
   /** Shape. */
-  shape?: "circle" | "square"
+  shape?: "circle" | "square" | undefined
   /** Called when the image starts loading, loads or fails. */
-  onStatusChange?: (status: "loading" | "loaded" | "error") => void
+  onStatusChange?: ((status: "loading" | "loaded" | "error") => void) | undefined
 }
 
 /** A user image with a fallback shown while it loads or when it fails. */

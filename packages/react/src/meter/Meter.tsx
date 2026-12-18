@@ -6,21 +6,21 @@ export interface MeterProps extends Omit<ComponentProps<"meter">, "value" | "min
   /** The measured value. */
   value: number
   /** Lower end of the range. */
-  min?: number
+  min?: number | undefined
   /** Upper end of the range. */
-  max?: number
+  max?: number | undefined
   /** Values at or below this are "low". */
-  low?: number
+  low?: number | undefined
   /** Values at or above this are "high". */
-  high?: number
+  high?: number | undefined
   /** The best value. With `low` and `high` it decides the tone: success, warning or danger. */
-  optimum?: number
+  optimum?: number | undefined
   /** Visible label; names the meter. Required. */
   label: ReactNode
   /** Shows the value next to the label: a percent of the range in the provider locale, or the `formatValue` text. */
-  showValue?: boolean
+  showValue?: boolean | undefined
   /** Text for the value, e.g. "7 of 10 GB". Also read by screen readers as `aria-valuetext`. */
-  formatValue?: (value: number, min: number, max: number) => string
+  formatValue?: ((value: number, min: number, max: number) => string) | undefined
 }
 
 type Tone = "success" | "warning" | "danger"

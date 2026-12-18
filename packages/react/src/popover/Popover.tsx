@@ -33,24 +33,24 @@ export type Placement =
 
 export interface PopoverRootProps {
   /** Controlled open state. */
-  open?: boolean
+  open?: boolean | undefined
   /** Starting open state when uncontrolled. */
-  defaultOpen?: boolean
+  defaultOpen?: boolean | undefined
   /** Called when the popover asks to open or close. */
-  onOpenChange?: (open: boolean) => void
+  onOpenChange?: ((open: boolean) => void) | undefined
   /** Modal: traps focus and makes the outside inert. Default `false`. */
-  modal?: boolean
+  modal?: boolean | undefined
   /** Placement next to the trigger. Default `"bottom"`. */
-  placement?: Placement
+  placement?: Placement | undefined
   /** Gap between trigger and content, in px. Default `8`. */
-  gutter?: number
+  gutter?: number | undefined
   /** Move focus into the content on open. Default `true`. */
-  autoFocus?: boolean
+  autoFocus?: boolean | undefined
   /** Close on Escape. Default `true`. */
-  closeOnEscape?: boolean
+  closeOnEscape?: boolean | undefined
   /** Close on a click or focus outside. Default `true`. */
-  closeOnInteractOutside?: boolean
-  children?: ReactNode
+  closeOnInteractOutside?: boolean | undefined
+  children?: ReactNode | undefined
 }
 
 /** State holder for a popover. Renders no element. */

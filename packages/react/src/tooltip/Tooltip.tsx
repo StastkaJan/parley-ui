@@ -18,20 +18,20 @@ function useTooltipContext(part: string): TooltipApi {
 
 export interface TooltipRootProps {
   /** Controlled open state. */
-  open?: boolean
+  open?: boolean | undefined
   /** Starting open state when uncontrolled. */
-  defaultOpen?: boolean
+  defaultOpen?: boolean | undefined
   /** Called when the tooltip asks to open or close. */
-  onOpenChange?: (open: boolean) => void
+  onOpenChange?: ((open: boolean) => void) | undefined
   /** Wait before showing on hover, in ms. Keyboard focus shows it at once. Default `500`. */
-  openDelay?: number
+  openDelay?: number | undefined
   /** Wait before hiding after the pointer leaves, in ms. Default `100`. */
-  closeDelay?: number
+  closeDelay?: number | undefined
   /** Placement next to the trigger. Default `"top"`. */
-  placement?: Placement
+  placement?: Placement | undefined
   /** Never show the tooltip. Default `false`. */
-  disabled?: boolean
-  children?: ReactNode
+  disabled?: boolean | undefined
+  children?: ReactNode | undefined
 }
 
 /** State holder for a tooltip. Renders no element. */

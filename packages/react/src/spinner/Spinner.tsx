@@ -5,11 +5,11 @@ import { useMessages } from "../provider"
 
 export interface SpinnerProps extends Omit<ComponentProps<"span">, "children"> {
   /** Diameter, from `--parley-size-icon-*`. */
-  size?: "sm" | "md" | "lg"
+  size?: "sm" | "md" | "lg" | undefined
   /** Visually hidden text announced instead of `spinner.loading`, e.g. "Loading results". */
-  label?: ReactNode
+  label?: ReactNode | undefined
   /** Overrides the `spinner` messages. */
-  messages?: Partial<Messages["spinner"]>
+  messages?: Partial<Messages["spinner"]> | undefined
 }
 
 /** A standalone loading indicator: a `role="status"` region with a visually hidden label. */

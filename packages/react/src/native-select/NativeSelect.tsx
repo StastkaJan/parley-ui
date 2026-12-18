@@ -4,7 +4,7 @@ import { useField } from "../field"
 
 export interface NativeSelectProps extends Omit<ComponentProps<"select">, "size"> {
   /** Control height. */
-  size?: "sm" | "md" | "lg"
+  size?: "sm" | "md" | "lg" | undefined
 }
 
 /** A styled native `<select>` with `<option>` / `<optgroup>` children. `className` goes on the wrapper; rest props and `ref` go to the `<select>`. Joins `Field` like `Input`. */

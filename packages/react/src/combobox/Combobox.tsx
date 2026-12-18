@@ -20,7 +20,7 @@ import { usePresence } from "../utils/usePresence"
 export interface ComboboxItem {
   value: string
   label: string
-  disabled?: boolean
+  disabled?: boolean | undefined
 }
 
 interface ComboboxContextValue {
@@ -43,47 +43,47 @@ export interface ComboboxRootProps<T = ComboboxItem> extends Omit<ComponentProps
   /** All options. Filtered against the typed text by `filter`. */
   items: readonly T[]
   /** Text shown and matched for an item. Default `item.label`. */
-  itemToString?: (item: T) => string
+  itemToString?: ((item: T) => string) | undefined
   /** Value stored for an item. Default `item.value`. */
-  itemToValue?: (item: T) => string
+  itemToValue?: ((item: T) => string) | undefined
   /** Whether an item can't be picked. Default `item.disabled`. */
-  isItemDisabled?: (item: T) => boolean
+  isItemDisabled?: ((item: T) => boolean) | undefined
   /** Group key (shown as the group's label) for an item. Items then render in groups. */
-  groupBy?: (item: T) => string
+  groupBy?: ((item: T) => string) | undefined
   /** Keeps an item when it matches the typed text. Default: contains, ignoring case and accents. `null` shows `items` as given (filter them yourself). */
-  filter?: ((itemText: string, query: string) => boolean) | null
+  filter?: (((itemText: string, query: string) => boolean) | null) | undefined
   /** Controlled selected values. */
-  value?: string[]
+  value?: string[] | undefined
   /** Starting selected values when uncontrolled. */
-  defaultValue?: string[]
+  defaultValue?: string[] | undefined
   /** Called with the new selected values and their items. */
-  onValueChange?: (value: string[], items: T[]) => void
+  onValueChange?: ((value: string[], items: T[]) => void) | undefined
   /** Controlled text in the input. */
-  inputValue?: string
+  inputValue?: string | undefined
   /** Starting text when uncontrolled. */
-  defaultInputValue?: string
+  defaultInputValue?: string | undefined
   /** Called when the text in the input changes. */
-  onInputValueChange?: (inputValue: string) => void
+  onInputValueChange?: ((inputValue: string) => void) | undefined
   /** Controlled open state of the list. */
-  open?: boolean
+  open?: boolean | undefined
   /** Starting open state when uncontrolled. */
-  defaultOpen?: boolean
+  defaultOpen?: boolean | undefined
   /** Called when the list asks to open or close. */
-  onOpenChange?: (open: boolean) => void
+  onOpenChange?: ((open: boolean) => void) | undefined
   /** Allows more than one value; the list stays open after a pick and the input clears. */
-  multiple?: boolean
+  multiple?: boolean | undefined
   /** Disables the input and triggers. Defaults to the surrounding `Field`. */
-  disabled?: boolean
+  disabled?: boolean | undefined
   /** Shows the value but blocks changes. */
-  readOnly?: boolean
+  readOnly?: boolean | undefined
   /** Marks the input `aria-invalid`. Defaults to the surrounding `Field`. */
-  invalid?: boolean
+  invalid?: boolean | undefined
   /** Marks the input `required`. Defaults to the surrounding `Field`. */
-  required?: boolean
+  required?: boolean | undefined
   /** Submits each selected value as a hidden input with this name. */
-  name?: string
+  name?: string | undefined
   /** Overrides the `combobox` messages. */
-  messages?: Partial<Messages["combobox"]>
+  messages?: Partial<Messages["combobox"]> | undefined
 }
 
 /** Holds the combobox state and renders its wrapper `<div>`. */
@@ -251,7 +251,7 @@ function ClearTrigger({ className, ...rest }: Omit<ComponentProps<"button">, "ch
 
 export interface ComboboxContentProps<T = ComboboxItem> extends Omit<ComponentProps<"div">, "children"> {
   /** Renders one option; return a `Combobox.Item`. Default: `<Combobox.Item item={item} />`. */
-  children?: (item: T) => ReactNode
+  children?: ((item: T) => ReactNode) | undefined
 }
 
 /** The listbox popup, in a portal under the input. Renders the filtered items, their groups, and the empty state. */
@@ -301,7 +301,7 @@ export interface ComboboxItemProps<T = ComboboxItem> extends ComponentProps<"div
   /** The item this option stands for. */
   item: T
   /** Option content. Default: the item's text. */
-  children?: ReactNode
+  children?: ReactNode | undefined
 }
 
 /** One option (`role="option"`), with a check mark while selected. */

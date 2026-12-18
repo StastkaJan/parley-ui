@@ -7,17 +7,17 @@ export interface SwitchProps extends Omit<
   "type" | "role" | "checked" | "defaultChecked" | "size" | "children"
 > {
   /** Controlled state. */
-  checked?: boolean
+  checked?: boolean | undefined
   /** Starting state when uncontrolled. */
-  defaultChecked?: boolean
+  defaultChecked?: boolean | undefined
   /** Called with the new state after a click or Space. */
-  onCheckedChange?: (checked: boolean) => void
+  onCheckedChange?: ((checked: boolean) => void) | undefined
   /** Visible label; names the switch. */
   label: ReactNode
   /** Hint under the label, linked with `aria-describedby`. */
-  description?: ReactNode
+  description?: ReactNode | undefined
   /** Track size. */
-  size?: "sm" | "md"
+  size?: "sm" | "md" | undefined
 }
 
 /** An on/off setting that applies at once: a native checkbox with `role="switch"` inside its label. */

@@ -6,9 +6,9 @@ import { useLocale } from "../provider"
 
 interface ScrollAreaBaseProps extends Omit<ComponentProps<"div">, "dir" | "aria-label" | "aria-labelledby"> {
   /** Names the scrollable region for screen readers when its content overflows. */
-  "aria-label"?: string
+  "aria-label"?: string | undefined
   /** Id of the element that names the scrollable region. */
-  "aria-labelledby"?: string
+  "aria-labelledby"?: string | undefined
 }
 
 /** Props of `ScrollArea`. Give it a size (for example `max-block-size`) and a name: `aria-label` or `aria-labelledby`. */

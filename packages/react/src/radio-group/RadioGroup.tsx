@@ -23,21 +23,21 @@ export interface RadioGroupRootProps extends Omit<ComponentProps<"fieldset">, "d
   /** Visible group name, rendered as the `<legend>`. */
   legend: ReactNode
   /** Controlled selected value. `""` means nothing is selected. */
-  value?: string
+  value?: string | undefined
   /** Starting value when uncontrolled. */
-  defaultValue?: string
+  defaultValue?: string | undefined
   /** Called with the newly selected value. */
-  onValueChange?: (value: string) => void
+  onValueChange?: ((value: string) => void) | undefined
   /** Form field name shared by the radios. Defaults to a generated one. */
-  name?: string
+  name?: string | undefined
   /** Layout direction. Arrow keys work in both directions either way. */
-  orientation?: "vertical" | "horizontal"
+  orientation?: "vertical" | "horizontal" | undefined
   /** Disables every option. */
-  disabled?: boolean
+  disabled?: boolean | undefined
   /** One option must be chosen before the form submits (native validation). */
-  required?: boolean
+  required?: boolean | undefined
   /** Shows the invalid style. Link the error text with `aria-describedby` on the Root so it is announced. */
-  invalid?: boolean
+  invalid?: boolean | undefined
 }
 
 /** Pick exactly one of a few visible options: native radios in a `<fieldset>`. */
@@ -91,9 +91,9 @@ export interface RadioGroupItemProps extends Omit<
   /** Visible label; names the radio. */
   label: ReactNode
   /** Hint under the label, linked with `aria-describedby`. */
-  description?: ReactNode
+  description?: ReactNode | undefined
   /** Disables this option only. */
-  disabled?: boolean
+  disabled?: boolean | undefined
 }
 
 /** One option: a native radio inside its label. `className` goes on the label; rest props and `ref` on the `<input>`. */

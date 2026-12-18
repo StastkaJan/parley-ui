@@ -4,9 +4,9 @@ import { useField } from "../field"
 
 export interface InputProps extends Omit<ComponentProps<"input">, "type" | "size"> {
   /** Text-like input types. For numbers use NumberField. */
-  type?: "text" | "email" | "tel" | "url" | "password" | "search"
+  type?: "text" | "email" | "tel" | "url" | "password" | "search" | undefined
   /** Control height. */
-  size?: "sm" | "md" | "lg"
+  size?: "sm" | "md" | "lg" | undefined
 }
 
 /** A single-line text input. Inside `Field.Root` it takes its id, description, invalid, required and disabled state; explicit props win. */

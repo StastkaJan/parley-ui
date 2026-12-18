@@ -12,23 +12,23 @@ export interface NumberFieldProps extends Omit<
   "value" | "defaultValue" | "type" | "size" | "min" | "max" | "step" | "dir" | "children"
 > {
   /** Controlled value; `null` is empty. `undefined` means uncontrolled. */
-  value?: number | null
+  value?: number | null | undefined
   /** Starting value when uncontrolled. */
-  defaultValue?: number | null
+  defaultValue?: number | null | undefined
   /** Called with the parsed number (`null` when empty) as the user types, steps or blurs. */
-  onValueChange?: (value: number | null) => void
+  onValueChange?: ((value: number | null) => void) | undefined
   /** Lowest allowed value; the value is clamped to it on blur. */
-  min?: number
+  min?: number | undefined
   /** Highest allowed value; the value is clamped to it on blur. */
-  max?: number
+  max?: number | undefined
   /** Arrow keys and the buttons move by one step; Page Up/Down by ten. */
-  step?: number
+  step?: number | undefined
   /** `Intl.NumberFormat` options for the shown text, e.g. `{ style: "currency", currency: "CZK" }`. */
-  formatOptions?: Intl.NumberFormatOptions
+  formatOptions?: Intl.NumberFormatOptions | undefined
   /** Control height. */
-  size?: "sm" | "md" | "lg"
+  size?: "sm" | "md" | "lg" | undefined
   /** Overrides the `numberField` messages. */
-  messages?: Partial<Messages["numberField"]>
+  messages?: Partial<Messages["numberField"]> | undefined
 }
 
 const localeFormat: Intl.NumberFormatOptions = {}

@@ -3,7 +3,7 @@ import type { ComponentProps } from "react"
 
 export interface KbdProps extends ComponentProps<"kbd"> {
   /** Text size. */
-  size?: "sm" | "md"
+  size?: "sm" | "md" | undefined
 }
 
 /** A key or shortcut the user presses, styled as a key cap: `<kbd>`. */

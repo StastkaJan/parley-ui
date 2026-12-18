@@ -30,7 +30,7 @@ function validationMessage(control: Control, m: Messages["formValidation"]): str
 
 export interface FormProps extends ComponentProps<"form"> {
   /** Overrides the `formValidation` messages used for native validation errors. */
-  messages?: Partial<Messages["formValidation"]>
+  messages?: Partial<Messages["formValidation"]> | undefined
 }
 
 /** A native `<form>` that runs the browser's constraint validation on submit and shows the errors through `Field.Error` and `ErrorSummary` instead of browser bubbles. `onSubmit` runs only when every control is valid. */
@@ -119,7 +119,7 @@ function focusControl(id: string) {
 
 export interface ErrorSummaryProps extends ComponentProps<"div"> {
   /** Overrides the `formValidation` messages. */
-  messages?: Partial<Messages["formValidation"]>
+  messages?: Partial<Messages["formValidation"]> | undefined
 }
 
 /** After a failed submit: a titled box that lists every `Field.Error` as a link to its control, and takes focus. Renders nothing while there are no errors. Place it at the top of `Form`. */

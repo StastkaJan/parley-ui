@@ -7,15 +7,15 @@ import { useControllableState } from "../utils"
 
 export interface PasswordInputProps extends Omit<ComponentProps<"input">, "type" | "size"> {
   /** Control height. */
-  size?: "sm" | "md" | "lg"
+  size?: "sm" | "md" | "lg" | undefined
   /** Whether the password is shown as plain text (controlled). */
-  visible?: boolean
+  visible?: boolean | undefined
   /** Whether the password starts shown (uncontrolled). */
-  defaultVisible?: boolean
+  defaultVisible?: boolean | undefined
   /** Called when the toggle shows or hides the password. */
-  onVisibleChange?: (visible: boolean) => void
+  onVisibleChange?: ((visible: boolean) => void) | undefined
   /** Overrides the `passwordInput` messages. */
-  messages?: Partial<Messages["passwordInput"]>
+  messages?: Partial<Messages["passwordInput"]> | undefined
 }
 
 /** A password input with a show/hide toggle. `className` goes on the wrapper; rest props and `ref` go to the `<input>`. Joins `Field` like `Input`. */

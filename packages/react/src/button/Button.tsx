@@ -5,17 +5,17 @@ import { useMessages } from "../provider"
 
 interface ButtonBaseProps extends Omit<ComponentProps<"button">, "type"> {
   /** Visual weight. */
-  variant?: "solid" | "soft" | "outline" | "ghost"
+  variant?: "solid" | "soft" | "outline" | "ghost" | undefined
   /** Colour role. */
-  tone?: "primary" | "neutral" | "danger" | "success"
+  tone?: "primary" | "neutral" | "danger" | "success" | undefined
   /** Control height. */
-  size?: "sm" | "md" | "lg"
+  size?: "sm" | "md" | "lg" | undefined
   /** Shows a spinner and ignores clicks; stays focusable and announces "Loading". */
-  loading?: boolean
+  loading?: boolean | undefined
   /** Native button type. */
-  type?: "button" | "submit" | "reset"
+  type?: "button" | "submit" | "reset" | undefined
   /** Overrides the `button` messages. */
-  messages?: Partial<Messages["button"]>
+  messages?: Partial<Messages["button"]> | undefined
 }
 
 type IconOnlyProps =

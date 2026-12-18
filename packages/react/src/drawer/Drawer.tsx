@@ -28,20 +28,20 @@ const SWIPE: Record<DrawerSide, "down" | "up" | "start" | "end"> = {
 
 export interface DrawerRootProps {
   /** Controlled open state. */
-  open?: boolean
+  open?: boolean | undefined
   /** Starting open state when uncontrolled. */
-  defaultOpen?: boolean
+  defaultOpen?: boolean | undefined
   /** Called when the drawer asks to open or close. */
-  onOpenChange?: (open: boolean) => void
+  onOpenChange?: ((open: boolean) => void) | undefined
   /** Edge it slides in from; it can be swiped back towards it. Default `"end"`. */
-  side?: DrawerSide
+  side?: DrawerSide | undefined
   /** Modal: traps focus, makes the outside inert, locks scroll. Default `true`. */
-  modal?: boolean
+  modal?: boolean | undefined
   /** Close on Escape. Default `true`. */
-  closeOnEscape?: boolean
+  closeOnEscape?: boolean | undefined
   /** Close on a click outside. Default `true`. */
-  closeOnInteractOutside?: boolean
-  children?: ReactNode
+  closeOnInteractOutside?: boolean | undefined
+  children?: ReactNode | undefined
 }
 
 /** State holder for a drawer. Renders no element. */
@@ -164,7 +164,7 @@ function CloseTrigger(props: ButtonProps) {
 
 export interface DrawerCloseButtonProps extends Omit<ComponentProps<"button">, "children"> {
   /** Overrides the `drawer` messages. */
-  messages?: Partial<Messages["drawer"]>
+  messages?: Partial<Messages["drawer"]> | undefined
 }
 
 /** The corner "×" button, named from `drawer.close`. */

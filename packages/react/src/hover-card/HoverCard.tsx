@@ -17,18 +17,18 @@ function useHoverCardContext(part: string): HoverCardApi {
 
 export interface HoverCardRootProps {
   /** Controlled open state. */
-  open?: boolean
+  open?: boolean | undefined
   /** Starting open state when uncontrolled. */
-  defaultOpen?: boolean
+  defaultOpen?: boolean | undefined
   /** Called when the card asks to open or close. */
-  onOpenChange?: (open: boolean) => void
+  onOpenChange?: ((open: boolean) => void) | undefined
   /** Wait before showing on hover or focus, in ms. Default `700`. */
-  openDelay?: number
+  openDelay?: number | undefined
   /** Wait before hiding after the pointer leaves, in ms. Default `300`. */
-  closeDelay?: number
+  closeDelay?: number | undefined
   /** Placement next to the trigger. Default `"bottom"`. */
-  placement?: Placement
-  children?: ReactNode
+  placement?: Placement | undefined
+  children?: ReactNode | undefined
 }
 
 /** State holder for a hover card. Renders no element. */

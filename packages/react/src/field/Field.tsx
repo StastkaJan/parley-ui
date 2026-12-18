@@ -36,11 +36,11 @@ function useFieldContext(part: string): FieldContextValue {
 
 /** Props a form control spreads to join the surrounding `Field`: id, description, invalid, required, disabled. Returns `{}` outside a Field. */
 export function useField(): {
-  id?: string
-  "aria-describedby"?: string
-  "aria-invalid"?: true
-  required?: true
-  disabled?: true
+  id?: string | undefined
+  "aria-describedby"?: string | undefined
+  "aria-invalid"?: true | undefined
+  required?: true | undefined
+  disabled?: true | undefined
 } {
   const ctx = use(FieldContext)
   if (!ctx) return {}
@@ -61,13 +61,13 @@ export function useFieldLabelId(): string | undefined {
 
 export interface FieldRootProps extends ComponentProps<"div"> {
   /** Shows `Field.Error` and marks the control `aria-invalid`. Inside `Form`, a failed native check after submit does the same. */
-  invalid?: boolean
+  invalid?: boolean | undefined
   /** Marks the control `required` and shows the required mark after the label. */
-  required?: boolean
+  required?: boolean | undefined
   /** Disables the control. */
-  disabled?: boolean
+  disabled?: boolean | undefined
   /** Id for the control. Defaults to a generated one. */
-  controlId?: string
+  controlId?: string | undefined
 }
 
 /** Wraps one form control with its label, description and error, and wires their ids. */
@@ -119,7 +119,7 @@ function Root({
 
 export interface FieldLabelProps extends ComponentProps<"label"> {
   /** Overrides the `field` messages. */
-  messages?: Partial<Messages["field"]>
+  messages?: Partial<Messages["field"]> | undefined
 }
 
 /** The control's label: a real `<label for>`. Shows the required mark (hidden from screen readers; the control says "required"). */

@@ -5,15 +5,15 @@ import { useLocale } from "../provider"
 
 export interface ProgressProps extends Omit<ComponentProps<"progress">, "value" | "max" | "children"> {
   /** Current value. `null` or `undefined` shows an indeterminate bar. */
-  value?: number | null
+  value?: number | null | undefined
   /** The value at which the task is done. */
-  max?: number
+  max?: number | undefined
   /** Visible label; names the bar. Inside `Field.Root` use `Field.Label` instead. */
-  label?: ReactNode
+  label?: ReactNode | undefined
   /** Shows the value next to the label: a percent in the provider locale, or the `formatValue` text. */
-  showValue?: boolean
+  showValue?: boolean | undefined
   /** Text for the value, e.g. "3 of 10 files". Also read by screen readers as `aria-valuetext`. */
-  formatValue?: (value: number, max: number) => string
+  formatValue?: ((value: number, max: number) => string) | undefined
 }
 
 /** Shows how far a task has got: a native `<progress>` with a label and an optional value. */

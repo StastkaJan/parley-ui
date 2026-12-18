@@ -4,9 +4,9 @@ import { useField } from "../field"
 
 export interface TextareaProps extends ComponentProps<"textarea"> {
   /** Text size and padding. */
-  size?: "sm" | "md" | "lg"
+  size?: "sm" | "md" | "lg" | undefined
   /** Whether the user can drag the height. */
-  resize?: "none" | "vertical"
+  resize?: "none" | "vertical" | undefined
 }
 
 /** A multi-line text input. Inside `Field.Root` it takes its id, description, invalid, required and disabled state; explicit props win. */

@@ -19,8 +19,8 @@ export interface ToastAction {
 export interface ToastOptions {
   /** Pass your own id to update or dismiss the toast later. */
   id?: string | undefined
-  title?: ReactNode
-  description?: ReactNode
+  title?: ReactNode | undefined
+  description?: ReactNode | undefined
   /** Default `"info"`. */
   type?: ToastType | undefined
   /** Time on screen in ms. `Infinity` keeps it until dismissed. */
@@ -66,9 +66,9 @@ export interface ToasterProps {
   /** The store from `createToaster`. */
   toaster: ToasterStore
   /** Overrides the `toast` messages. */
-  messages?: Partial<Messages["toast"]>
+  messages?: Partial<Messages["toast"]> | undefined
   /** Class on the region. */
-  className?: string
+  className?: string | undefined
 }
 
 /** Renders the toasts of a store in a live region. Put one near the root of the app. */

@@ -34,9 +34,9 @@ const icons: Record<Tone, ReactNode> = {
 
 export interface AlertRootProps extends ComponentProps<"div"> {
   /** Kind of message; sets the colour, the icon and the hidden tone name. */
-  tone?: Tone
+  tone?: Tone | undefined
   /** Overrides the `alert` messages. */
-  messages?: Partial<Messages["alert"]>
+  messages?: Partial<Messages["alert"]> | undefined
 }
 
 /** A static message box. No live region by default; pass `role="alert"` or `role="status"` when you insert it dynamically. */

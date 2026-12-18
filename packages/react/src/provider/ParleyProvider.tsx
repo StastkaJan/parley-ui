@@ -11,14 +11,14 @@ const ParleyContext = createContext<ParleyContextValue>({ messages: {}, locale: 
 
 export interface ParleyProviderProps {
   /** Translations merged over the English defaults (and over any outer provider). */
-  messages?: PartialMessages
+  messages?: PartialMessages | undefined
   /** BCP 47 locale for `Intl` formatting, e.g. `cs-CZ`. Inherits from an outer provider, default `en`. */
-  locale?: string
+  locale?: string | undefined
   /** Text direction for arrow keys and placement. Inherits from an outer provider. Machines do not read the page's `dir` attribute, so set this for right-to-left pages. */
-  dir?: "ltr" | "rtl"
+  dir?: "ltr" | "rtl" | undefined
   /** Sets `data-parley-theme` on a `display: contents` wrapper, so a CSS theme applies only inside. */
-  theme?: string
-  children?: ReactNode
+  theme?: string | undefined
+  children?: ReactNode | undefined
 }
 
 /** Optional. Supplies translations, locale, direction and a theme scope to every parley component inside. */

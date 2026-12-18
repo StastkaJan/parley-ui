@@ -15,7 +15,7 @@ const countries = [
 ]
 type Country = (typeof countries)[number]
 
-function Example({ invalid, ...args }: SelectRootProps<Country> & { invalid?: boolean }) {
+function Example({ invalid, ...args }: SelectRootProps<Country> & { invalid?: boolean | undefined }) {
   return (
     <form style={{ display: "grid", gap: "1rem", maxInlineSize: "22rem", paddingBlockEnd: "20rem" }}>
       <Field.Root invalid={!!invalid}>

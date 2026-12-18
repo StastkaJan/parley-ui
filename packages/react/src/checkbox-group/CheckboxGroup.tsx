@@ -7,17 +7,17 @@ export interface CheckboxGroupProps extends Omit<ComponentProps<"fieldset">, "de
   /** Visible group name, rendered as the `<legend>`. */
   legend: ReactNode
   /** Controlled list of checked values. */
-  value?: string[]
+  value?: string[] | undefined
   /** Starting list when uncontrolled. */
-  defaultValue?: string[]
+  defaultValue?: string[] | undefined
   /** Called with the new list after any item or "select all" changes. */
-  onValueChange?: (value: string[]) => void
+  onValueChange?: ((value: string[]) => void) | undefined
   /** Form field name given to every item. */
-  name?: string
+  name?: string | undefined
   /** Disables the whole group, "select all" included. */
-  disabled?: boolean
+  disabled?: boolean | undefined
   /** Label of a parent checkbox rendered first: checked when all items are, mixed when some are; it selects or clears every enabled item. */
-  selectAll?: ReactNode
+  selectAll?: ReactNode | undefined
 }
 
 /** Several related on/off choices in a `<fieldset>`, optionally with a "select all" parent. */

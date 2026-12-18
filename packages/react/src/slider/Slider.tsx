@@ -11,7 +11,7 @@ export interface SliderMark {
   /** Where the mark sits. */
   value: number
   /** Text under the mark. */
-  label?: ReactNode
+  label?: ReactNode | undefined
 }
 
 export interface SliderProps extends Omit<
@@ -19,31 +19,31 @@ export interface SliderProps extends Omit<
   "defaultValue" | "dir" | "onChange" | "aria-label" | "children"
 > {
   /** Controlled values, one per thumb; two values make a range. `undefined` means uncontrolled. */
-  value?: number[]
+  value?: number[] | undefined
   /** Starting values when uncontrolled. Defaults to `[min]`. */
-  defaultValue?: number[]
+  defaultValue?: number[] | undefined
   /** Called with the new values while the user drags or presses keys. */
-  onValueChange?: (value: number[]) => void
+  onValueChange?: ((value: number[]) => void) | undefined
   /** Lowest value. */
-  min?: number
+  min?: number | undefined
   /** Highest value. */
-  max?: number
+  max?: number | undefined
   /** Distance between allowed values; arrow keys move by one step. */
-  step?: number
+  step?: number | undefined
   /** Which way the track runs. */
-  orientation?: "horizontal" | "vertical"
+  orientation?: "horizontal" | "vertical" | undefined
   /** Ticks with optional text along the track. Hidden from screen readers. */
-  marks?: SliderMark[]
+  marks?: SliderMark[] | undefined
   /** Text for a thumb's value, read by screen readers as `aria-valuetext`, e.g. `(v) => \`${v} %\``. */
-  formatValue?: (value: number, index: number) => string
+  formatValue?: ((value: number, index: number) => string) | undefined
   /** Visible label; names the thumbs. Inside `Field.Root` use `Field.Label` instead. */
-  label?: ReactNode
+  label?: ReactNode | undefined
   /** Form field name; each thumb submits its value through a hidden input (`name[]` for a range). */
-  name?: string
+  name?: string | undefined
   /** Disables every thumb. */
-  disabled?: boolean
+  disabled?: boolean | undefined
   /** Overrides the `slider` messages. */
-  messages?: Partial<Messages["slider"]>
+  messages?: Partial<Messages["slider"]> | undefined
 }
 
 /** Pick one value, or a range, by dragging a thumb or with the arrow keys. Built on the Zag `slider` machine. */
