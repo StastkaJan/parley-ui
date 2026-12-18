@@ -24,6 +24,13 @@ export { NativeSelect, type NativeSelectProps } from "./native-select"
 export { PasswordInput, type PasswordInputProps } from "./password-input"
 export { Popover, type Placement, type PopoverRootProps } from "./popover"
 export { RadioGroup, type RadioGroupItemProps, type RadioGroupRootProps } from "./radio-group"
+export {
+  Select,
+  type SelectContentProps,
+  type SelectItem,
+  type SelectItemProps,
+  type SelectRootProps,
+} from "./select"
 export { Separator, type SeparatorProps } from "./separator"
 export { Skeleton, type SkeletonProps } from "./skeleton"
 export { Spinner, type SpinnerProps } from "./spinner"
