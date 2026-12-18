@@ -10,6 +10,7 @@ const EXPORTS = [
   "Input",
   "ParleyProvider",
   "Popover",
+  "Tooltip",
   "cs",
   "en",
   "useControllableState",

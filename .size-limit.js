@@ -34,6 +34,7 @@ export default [
   component("Avatar", "8 kB"),
   component("Dialog", "22 kB"),
   component("Popover", "22 kB"),
+  component("Tooltip", "22 kB"),
   fixture("button", "3 kB"),
   fixture("avatar", "8 kB"),
   fixture("dialog", "22 kB"),
