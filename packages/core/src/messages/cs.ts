@@ -37,6 +37,10 @@ export const cs: Messages = {
     start: "Minimum",
     end: "Maximum",
   },
+  numberField: {
+    increment: "Zvýšit",
+    decrement: "Snížit",
+  },
   spinner: {
     label: "Načítání",
   },

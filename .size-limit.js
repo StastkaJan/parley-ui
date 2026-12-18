@@ -60,6 +60,7 @@ export default [
   component("Progress", "3 kB"),
   component("Meter", "3 kB"),
   component("Slider", "8 kB"),
+  component("NumberField", "8 kB"),
   fixture("button", "3 kB"),
   fixture("avatar", "8 kB"),
   fixture("dialog", "22 kB"),

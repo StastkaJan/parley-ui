@@ -30,6 +30,7 @@ const EXPORTS = [
   "ToggleGroup",
   "VisuallyHidden",
   "NativeSelect",
+  "NumberField",
   "PasswordInput",
   "Textarea",
   "RadioGroup",

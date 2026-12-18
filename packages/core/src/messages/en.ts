@@ -35,6 +35,10 @@ export const en = {
     start: "Minimum",
     end: "Maximum",
   },
+  numberField: {
+    increment: "Increase",
+    decrement: "Decrease",
+  },
   spinner: {
     label: "Loading",
   },
