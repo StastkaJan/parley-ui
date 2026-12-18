@@ -8,6 +8,7 @@ const EXPORTS = [
   "Field",
   "Input",
   "ParleyProvider",
+  "Toggle",
   "cs",
   "en",
   "useControllableState",
