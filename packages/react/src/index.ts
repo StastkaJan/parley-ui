@@ -1,3 +1,4 @@
+export { Alert, type AlertRootProps } from "./alert"
 export { Avatar, type AvatarImageProps, type AvatarRootProps } from "./avatar"
 export { Button, type ButtonProps } from "./button"
 export { Card, type CardRootProps, type CardTitleProps } from "./card"
