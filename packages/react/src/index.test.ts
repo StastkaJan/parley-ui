@@ -5,6 +5,7 @@ import * as api from "."
 const EXPORTS = [
   "Avatar",
   "Button",
+  "ContextMenu",
   "Dialog",
   "Field",
   "Input",

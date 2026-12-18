@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test"
-import { expectNoAxeViolations, gotoStory } from "./helpers"
+import { expectNoAxeViolations, focused, gotoStory } from "./helpers"
 
 const highlighted = (page: Page) => page.getByRole("menu").first().getAttribute("aria-activedescendant")
 const idOf = (page: Page, name: string) =>
@@ -125,5 +125,42 @@ test.describe("Menu", () => {
     await expect(trigger).toBeFocused()
     await page.keyboard.press("Escape")
     await expect(dialog).toHaveCount(0)
+  })
+})
+
+test.describe("ContextMenu", () => {
+  test("right-click opens at the pointer; Escape returns focus; axe open", async ({ page }) => {
+    await gotoStory(page, "components-contextmenu--default")
+    const area = page.getByRole("group")
+    const box = (await area.boundingBox())!
+    await area.focus()
+    await page.mouse.click(box.x + 40, box.y + 30, { button: "right" })
+    const menu = page.getByRole("menu")
+    await expect(menu).toBeFocused()
+    const m = (await menu.boundingBox())!
+    expect(Math.abs(m.x - (box.x + 40))).toBeLessThanOrEqual(10)
+    expect(m.y - (box.y + 30)).toBeGreaterThanOrEqual(0)
+    expect(m.y - (box.y + 30)).toBeLessThanOrEqual(12)
+    await page.keyboard.press("ArrowDown")
+    await expect.poll(() => highlighted(page)).toBe(await idOf(page, "Cut"))
+    await expectNoAxeViolations(page)
+    await page.keyboard.press("Escape")
+    await expect(menu).toHaveCount(0)
+    await expect(area).toBeFocused()
+  })
+
+  test("Shift+F10 on the focused area opens it", async ({ page, browserName }) => {
+    test.skip(
+      browserName !== "chromium",
+      "Playwright does not fire contextmenu from the keyboard in Firefox or WebKit",
+    )
+    await gotoStory(page, "components-contextmenu--default")
+    const area = page.getByRole("group")
+    await area.focus()
+    await page.keyboard.press("Shift+F10")
+    await expect(page.getByRole("menu")).toBeFocused()
+    await expect(focused(page)).toHaveAttribute("role", "menu")
+    await page.keyboard.press("Escape")
+    await expect(area).toBeFocused()
   })
 })
