@@ -1,0 +1,94 @@
+import { render, screen } from "@testing-library/react"
+import { userEvent } from "@testing-library/user-event"
+import { useState } from "react"
+import { describe, expect, test, vi } from "vitest"
+import { expectNoAxeViolations } from "../test/axe"
+import { AlertDialog } from "."
+
+function Example({ onDelete }: { onDelete?: () => void }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <AlertDialog.Root open={open} onOpenChange={setOpen}>
+      <AlertDialog.Trigger tone="danger">Delete project</AlertDialog.Trigger>
+      <AlertDialog.Content data-testid="content">
+        <AlertDialog.Title>Delete this project?</AlertDialog.Title>
+        <AlertDialog.Description>All files are removed.</AlertDialog.Description>
+        <AlertDialog.Footer>
+          <AlertDialog.Cancel>Cancel</AlertDialog.Cancel>
+          <AlertDialog.Action
+            onClick={() => {
+              onDelete?.()
+              setOpen(false)
+            }}
+          >
+            Delete
+          </AlertDialog.Action>
+        </AlertDialog.Footer>
+      </AlertDialog.Content>
+    </AlertDialog.Root>
+  )
+}
+
+const waitClosed = () =>
+  vi.waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull(), { timeout: 2000 })
+
+describe("AlertDialog", () => {
+  test("opens as an alertdialog with focus on Cancel", async () => {
+    render(<Example />)
+    expect(screen.queryByRole("alertdialog")).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: "Delete project" }))
+    const dialog = screen.getByRole("alertdialog", { name: "Delete this project?" })
+    expect(dialog).toHaveAccessibleDescription("All files are removed.")
+    expect(dialog.getAttribute("aria-modal")).toBe("true")
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Cancel" })),
+    )
+  })
+
+  test("keyboard: Tab to Delete, Enter confirms; Escape cancels and returns focus", async () => {
+    const onDelete = vi.fn()
+    render(<Example onDelete={onDelete} />)
+    const trigger = screen.getByRole("button", { name: "Delete project" })
+    trigger.focus()
+    await userEvent.keyboard("{Enter}")
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Cancel" })),
+    )
+    await userEvent.keyboard("{Escape}")
+    await waitClosed()
+    await vi.waitFor(() => expect(document.activeElement).toBe(trigger))
+    expect(onDelete).not.toHaveBeenCalled()
+    await userEvent.keyboard("{Enter}")
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Cancel" })),
+    )
+    await userEvent.tab()
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Delete" }))
+    await userEvent.keyboard("{Enter}")
+    expect(onDelete).toHaveBeenCalledOnce()
+    await waitClosed()
+  })
+
+  test("an outside click does not close it", async () => {
+    render(<Example />)
+    await userEvent.click(screen.getByRole("button", { name: "Delete project" }))
+    await vi.waitFor(() => expect(document.querySelector("[inert]")).not.toBeNull())
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(document.body)
+    expect(screen.getByRole("alertdialog")).toBeTruthy()
+  })
+
+  test("anatomy: Cancel and Action carry their parts; content defaults to small", async () => {
+    render(<Example />)
+    await userEvent.click(screen.getByRole("button", { name: "Delete project" }))
+    expect(screen.getByRole("button", { name: "Cancel" }).dataset.part).toBe("cancel")
+    expect(screen.getByRole("button", { name: "Delete" }).dataset.tone).toBe("danger")
+    expect(screen.getByTestId("content").dataset.size).toBe("sm")
+  })
+
+  test("axe: open", async () => {
+    render(<Example />)
+    await userEvent.click(screen.getByRole("button", { name: "Delete project" }))
+    await vi.waitFor(() => expect(document.querySelector("[inert]")).not.toBeNull())
+    await expectNoAxeViolations()
+  })
+})

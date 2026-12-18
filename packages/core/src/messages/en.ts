@@ -15,6 +15,9 @@ export const en = {
   popover: {
     close: "Close",
   },
+  drawer: {
+    close: "Close",
+  },
 }
 
 export type Messages = typeof en

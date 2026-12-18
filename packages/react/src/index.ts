@@ -1,6 +1,8 @@
+export { AlertDialog, type AlertDialogRootProps } from "./alert-dialog"
 export { Avatar, type AvatarImageProps, type AvatarRootProps } from "./avatar"
 export { Button, type ButtonProps } from "./button"
 export { Dialog, type DialogCloseButtonProps, type DialogContentProps, type DialogRootProps } from "./dialog"
+export { Drawer, type DrawerCloseButtonProps, type DrawerRootProps, type DrawerSide } from "./drawer"
 export { Field, useField, type FieldLabelProps, type FieldRootProps } from "./field"
 export { Input, type InputProps } from "./input"
 export { Popover, type Placement, type PopoverRootProps } from "./popover"

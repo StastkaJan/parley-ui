@@ -1,0 +1,188 @@
+@layer parley.components {
+  .parley-drawer-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--parley-z-overlay);
+    background: var(--parley-drawer-backdrop, var(--parley-color-backdrop));
+  }
+
+  .parley-drawer-positioner {
+    position: fixed;
+    inset: 0;
+    z-index: var(--parley-z-overlay);
+    display: flex;
+
+    &[data-side="bottom"] {
+      align-items: flex-end;
+    }
+
+    &[data-side="top"] {
+      align-items: flex-start;
+    }
+
+    &[data-side="start"] {
+      justify-content: flex-start;
+    }
+
+    &[data-side="end"] {
+      justify-content: flex-end;
+    }
+  }
+
+  .parley-drawer {
+    --_dir: 1;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--parley-space-3);
+    box-sizing: border-box;
+    padding: var(--parley-drawer-padding, var(--parley-space-6));
+    border: 0 solid var(--parley-color-border);
+    color: var(--parley-color-text);
+    background: var(--parley-drawer-bg, var(--parley-color-surface-raised));
+    box-shadow: var(--parley-shadow-overlay);
+    outline: none;
+    overflow: auto;
+
+    &:dir(rtl) {
+      --_dir: -1;
+    }
+
+    &[data-side="start"],
+    &[data-side="end"] {
+      inline-size: min(var(--parley-drawer-size, 24rem), 100%);
+      block-size: 100%;
+    }
+
+    &[data-side="bottom"],
+    &[data-side="top"] {
+      inline-size: 100%;
+      max-block-size: min(var(--parley-drawer-size, 85dvb), 100%);
+    }
+
+    &[data-side="start"] {
+      border-inline-end-width: 1px;
+    }
+
+    &[data-side="end"] {
+      border-inline-start-width: 1px;
+    }
+
+    &[data-side="bottom"] {
+      border-block-start-width: 1px;
+      border-start-start-radius: var(--parley-radius-lg);
+      border-start-end-radius: var(--parley-radius-lg);
+    }
+
+    &[data-side="top"] {
+      border-block-end-width: 1px;
+      border-end-start-radius: var(--parley-radius-lg);
+      border-end-end-radius: var(--parley-radius-lg);
+    }
+
+    &:focus-visible {
+      outline: var(--parley-ring-width) solid var(--parley-color-ring);
+      outline-offset: calc(var(--parley-ring-width) * -1);
+    }
+
+    @media (forced-colors: active) {
+      border-color: CanvasText;
+    }
+  }
+
+  .parley-drawer-grabber {
+    display: grid;
+    place-items: center;
+    block-size: var(--parley-size-target-min);
+    margin-block: calc(var(--parley-space-4) * -1) calc(var(--parley-space-2) * -1);
+    cursor: grab;
+
+    & [data-part="grabber-indicator"] {
+      inline-size: var(--parley-space-8);
+      block-size: var(--parley-space-1);
+      border-radius: var(--parley-radius-full);
+      background: var(--parley-color-border-strong);
+    }
+  }
+
+  .parley-drawer-title {
+    margin: 0;
+    padding-inline-end: var(--parley-space-7);
+    font-size: var(--parley-font-size-lg);
+    font-weight: var(--parley-font-weight-bold);
+    line-height: var(--parley-line-height-tight);
+  }
+
+  .parley-drawer-description {
+    margin: 0;
+    color: var(--parley-color-text-muted);
+    font-size: var(--parley-font-size-sm);
+  }
+
+  .parley-drawer-body {
+    flex: 1;
+    min-block-size: 0;
+    overflow: auto;
+  }
+
+  .parley-drawer-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--parley-space-2);
+    justify-content: flex-end;
+  }
+
+  .parley-drawer-close {
+    position: absolute;
+    inset-block-start: var(--parley-space-3);
+    inset-inline-end: var(--parley-space-3);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .parley-drawer-backdrop[data-state="open"] {
+      animation: parley-fade-in var(--parley-duration-slow) var(--parley-ease-out);
+    }
+
+    .parley-drawer-backdrop[data-state="closed"] {
+      animation: parley-fade-out var(--parley-duration-normal) var(--parley-ease-in) forwards;
+    }
+
+    .parley-drawer {
+      &[data-side="bottom"] {
+        --_from: 0 100%;
+      }
+
+      &[data-side="top"] {
+        --_from: 0 -100%;
+      }
+
+      &[data-side="start"] {
+        --_from: calc(-100% * var(--_dir)) 0;
+      }
+
+      &[data-side="end"] {
+        --_from: calc(100% * var(--_dir)) 0;
+      }
+
+      &[data-state="open"] {
+        animation: parley-drawer-in var(--parley-duration-slow) var(--parley-ease-out);
+      }
+
+      &[data-state="closed"] {
+        animation: parley-drawer-out var(--parley-duration-normal) var(--parley-ease-in) forwards;
+      }
+    }
+  }
+
+  @keyframes parley-drawer-in {
+    from {
+      translate: var(--_from);
+    }
+  }
+
+  @keyframes parley-drawer-out {
+    to {
+      translate: var(--_from);
+    }
+  }
+}

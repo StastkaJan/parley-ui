@@ -1,0 +1,154 @@
+import { render, screen } from "@testing-library/react"
+import { userEvent } from "@testing-library/user-event"
+import { useState } from "react"
+import { describe, expect, test, vi } from "vitest"
+import { ParleyProvider } from "../provider"
+import { expectNoAxeViolations } from "../test/axe"
+import { Drawer, type DrawerRootProps } from "."
+
+function Example(props: DrawerRootProps & { messages?: { close?: string } }) {
+  const { messages, ...root } = props
+  return (
+    <>
+      <button type="button">Before</button>
+      <Drawer.Root {...root}>
+        <Drawer.Trigger>Filters</Drawer.Trigger>
+        <Drawer.Content className="mine" data-testid="content">
+          <Drawer.Title>Filters</Drawer.Title>
+          <Drawer.Description>Narrow down the list.</Drawer.Description>
+          <Drawer.CloseButton {...(messages ? { messages } : {})} />
+          <Drawer.Body>
+            <label>
+              Search <input />
+            </label>
+          </Drawer.Body>
+          <Drawer.Footer>
+            <Drawer.CloseTrigger variant="outline">Done</Drawer.CloseTrigger>
+          </Drawer.Footer>
+        </Drawer.Content>
+      </Drawer.Root>
+    </>
+  )
+}
+
+const drawer = () => screen.getByRole("dialog", { name: "Filters" })
+const waitOpen = () =>
+  vi.waitFor(() => {
+    expect(drawer().contains(document.activeElement)).toBe(true)
+    expect(document.querySelector("[inert]")).not.toBeNull()
+  })
+const waitClosed = () => vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), { timeout: 2000 })
+
+describe("Drawer", () => {
+  test("closed at start; the trigger opens it with name, description and focus inside", async () => {
+    render(<Example />)
+    expect(screen.queryByRole("dialog")).toBeNull()
+    const trigger = screen.getByRole("button", { name: "Filters" })
+    expect(trigger.getAttribute("aria-expanded")).toBe("false")
+    await userEvent.click(trigger)
+    expect(drawer()).toHaveAccessibleDescription("Narrow down the list.")
+    expect(drawer().getAttribute("aria-modal")).toBe("true")
+    expect(trigger.getAttribute("aria-expanded")).toBe("true")
+    await waitOpen()
+  })
+
+  test("keyboard: Enter opens, Escape closes, the panel unmounts and focus returns to the trigger", async () => {
+    render(<Example />)
+    const trigger = screen.getByRole("button", { name: "Filters" })
+    trigger.focus()
+    await userEvent.keyboard("{Enter}")
+    await waitOpen()
+    await userEvent.keyboard("{Escape}")
+    await waitClosed()
+    expect(screen.queryByTestId("content")).toBeNull()
+    await vi.waitFor(() => expect(document.activeElement).toBe(trigger))
+    await vi.waitFor(() => expect(document.querySelector("[inert]")).toBeNull())
+  })
+
+  test("a click outside, Done and the × button close it", async () => {
+    render(<Example defaultOpen />)
+    await waitOpen()
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(document.body)
+    await waitClosed()
+    await userEvent.click(screen.getByRole("button", { name: "Filters" }))
+    await userEvent.click(screen.getByRole("button", { name: "Done" }))
+    await waitClosed()
+    await userEvent.click(screen.getByRole("button", { name: "Filters" }))
+    await userEvent.click(screen.getByRole("button", { name: "Close" }))
+    await waitClosed()
+  })
+
+  test("controlled: shows the prop and reports requests", async () => {
+    const onOpenChange = vi.fn()
+    function Controlled() {
+      const [open, setOpen] = useState(false)
+      return (
+        <Example
+          open={open}
+          onOpenChange={(next) => {
+            onOpenChange(next)
+            setOpen(next)
+          }}
+        />
+      )
+    }
+    render(<Controlled />)
+    await userEvent.click(screen.getByRole("button", { name: "Filters" }))
+    expect(onOpenChange).toHaveBeenLastCalledWith(true)
+    await waitOpen()
+    await userEvent.keyboard("{Escape}")
+    await waitClosed()
+    expect(onOpenChange).toHaveBeenLastCalledWith(false)
+  })
+
+  test("side: data-side on positioner and panel; grabber only for top and bottom", () => {
+    const { unmount } = render(<Example defaultOpen side="bottom" />)
+    const content = screen.getByTestId("content")
+    expect(content.dataset.side).toBe("bottom")
+    expect(content.parentElement?.dataset.side).toBe("bottom")
+    expect(content.querySelector('[data-part="grabber"]')).not.toBeNull()
+    unmount()
+    render(<Example defaultOpen />)
+    expect(screen.getByTestId("content").dataset.side).toBe("end")
+    expect(screen.getByTestId("content").querySelector('[data-part="grabber"]')).toBeNull()
+  })
+
+  test("pass-through: className and rest props on the panel", () => {
+    render(<Example defaultOpen />)
+    const content = screen.getByTestId("content")
+    expect(content.className).toBe("parley-drawer mine")
+    expect(content.dataset.scope).toBe("drawer")
+    expect(content.dataset.part).toBe("content")
+  })
+
+  test("messages: the close label from the prop and the provider", () => {
+    const { rerender } = render(
+      <ParleyProvider messages={{ drawer: { close: "Zavřít" } }}>
+        <Example defaultOpen />
+      </ParleyProvider>,
+    )
+    expect(screen.getByRole("button", { name: "Zavřít" })).toBeTruthy()
+    rerender(
+      <ParleyProvider messages={{ drawer: { close: "Zavřít" } }}>
+        <Example defaultOpen messages={{ close: "Pryč" }} />
+      </ParleyProvider>,
+    )
+    expect(screen.getByRole("button", { name: "Pryč" })).toBeTruthy()
+  })
+
+  test("parts outside Drawer.Root throw", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    expect(() => render(<Drawer.Title>x</Drawer.Title>)).toThrow(
+      "Drawer.Title must be used inside Drawer.Root",
+    )
+    error.mockRestore()
+  })
+
+  test("axe: closed and open", async () => {
+    render(<Example />)
+    await expectNoAxeViolations()
+    await userEvent.click(screen.getByRole("button", { name: "Filters" }))
+    await waitOpen()
+    await expectNoAxeViolations()
+  })
+})

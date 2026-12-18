@@ -17,4 +17,7 @@ export const cs: Messages = {
   popover: {
     close: "Zavřít",
   },
+  drawer: {
+    close: "Zavřít",
+  },
 }
