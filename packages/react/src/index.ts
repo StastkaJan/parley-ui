@@ -33,10 +33,13 @@ export {
   type MenuRadioItemProps,
   type MenuRootProps,
 } from "./menu"
+export { Meter, type MeterProps } from "./meter"
 export { NativeSelect, type NativeSelectProps } from "./native-select"
+export { NumberField, type NumberFieldProps } from "./number-field"
 export { Pagination, type PaginationProps } from "./pagination"
 export { PasswordInput, type PasswordInputProps } from "./password-input"
 export { Popover, type Placement, type PopoverRootProps } from "./popover"
+export { Progress, type ProgressProps } from "./progress"
 export { RadioGroup, type RadioGroupItemProps, type RadioGroupRootProps } from "./radio-group"
 export { ScrollArea, type ScrollAreaProps } from "./scroll-area"
 export {
@@ -48,6 +51,7 @@ export {
 } from "./select"
 export { Separator, type SeparatorProps } from "./separator"
 export { Skeleton, type SkeletonProps } from "./skeleton"
+export { Slider, type SliderMark, type SliderProps } from "./slider"
 export { Spinner, type SpinnerProps } from "./spinner"
 export { Switch, type SwitchProps } from "./switch"
 export { Table, type TableCellProps, type TableHeaderCellProps, type TableRootProps } from "./table"

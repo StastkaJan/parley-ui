@@ -33,6 +33,14 @@ export const cs: Messages = {
   passwordInput: {
     show: "Zobrazit heslo",
   },
+  slider: {
+    start: "Minimum",
+    end: "Maximum",
+  },
+  numberField: {
+    increment: "Zvýšit",
+    decrement: "Snížit",
+  },
   spinner: {
     label: "Načítání",
   },

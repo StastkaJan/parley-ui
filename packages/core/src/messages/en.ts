@@ -31,6 +31,14 @@ export const en = {
   passwordInput: {
     show: "Show password",
   },
+  slider: {
+    start: "Minimum",
+    end: "Maximum",
+  },
+  numberField: {
+    increment: "Increase",
+    decrement: "Decrease",
+  },
   spinner: {
     label: "Loading",
   },
