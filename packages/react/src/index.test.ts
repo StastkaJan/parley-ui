@@ -8,6 +8,7 @@ const EXPORTS = [
   "Field",
   "Input",
   "ParleyProvider",
+  "Separator",
   "Toggle",
   "ToggleGroup",
   "cs",

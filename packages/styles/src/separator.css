@@ -1,0 +1,15 @@
+@layer parley.components {
+  .parley-separator {
+    flex-shrink: 0;
+    box-sizing: border-box;
+    margin: 0;
+    border: 0;
+    border-block-start: 1px solid var(--parley-separator-color, var(--parley-color-border));
+
+    &[data-orientation="vertical"] {
+      align-self: stretch;
+      border-block-start: 0;
+      border-inline-start: 1px solid var(--parley-separator-color, var(--parley-color-border));
+    }
+  }
+}
