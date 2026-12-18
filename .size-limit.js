@@ -36,6 +36,7 @@ export default [
   component("PasswordInput", "3 kB"),
   component("NativeSelect", "3 kB"),
   component("Fieldset", "3 kB"),
+  component("Card", "3 kB"),
   fixture("button", "3 kB"),
   fixture("avatar", "8 kB"),
   fixture("dialog", "22 kB"),
