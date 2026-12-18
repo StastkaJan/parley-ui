@@ -15,6 +15,7 @@ const EXPORTS = [
   "HoverCard",
   "Card",
   "Checkbox",
+  "Collapsible",
   "CheckboxGroup",
   "Fieldset",
   "Input",

@@ -59,6 +59,7 @@ export default [
   component("Skeleton", "3 kB"),
   component("Tabs", "8 kB"),
   component("Accordion", "8 kB"),
+  component("Collapsible", "3 kB"),
   fixture("button", "3 kB"),
   fixture("avatar", "8 kB"),
   fixture("dialog", "22 kB"),
