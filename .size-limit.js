@@ -58,6 +58,7 @@ export default [
   component("Spinner", "3 kB"),
   component("Skeleton", "3 kB"),
   component("Progress", "3 kB"),
+  component("Meter", "3 kB"),
   fixture("button", "3 kB"),
   fixture("avatar", "8 kB"),
   fixture("dialog", "22 kB"),
