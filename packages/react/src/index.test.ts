@@ -12,6 +12,7 @@ const EXPORTS = [
   "Separator",
   "Toggle",
   "ToggleGroup",
+  "VisuallyHidden",
   "cs",
   "en",
   "useControllableState",

@@ -7,5 +7,6 @@ export { ParleyProvider, useLocale, useMessages, type ParleyProviderProps } from
 export { Separator, type SeparatorProps } from "./separator"
 export { Toggle, type ToggleProps } from "./toggle"
 export { ToggleGroup, type ToggleGroupItemProps, type ToggleGroupRootProps } from "./toggle-group"
+export { VisuallyHidden, type VisuallyHiddenProps } from "./visually-hidden"
 export { useControllableState, type UseControllableStateProps } from "./utils"
 export { cs, en, type Messages, type PartialMessages } from "@parley-ui/core/messages"
