@@ -29,6 +29,11 @@ function Example(props: PopoverRootProps) {
 }
 
 const panel = () => screen.getByRole("dialog", { name: "Filters" })
+const settle = async () => {
+  await new Promise(requestAnimationFrame)
+  await new Promise(requestAnimationFrame)
+  await new Promise((resolve) => setTimeout(resolve))
+}
 const waitClosed = () => vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), { timeout: 2000 })
 
 describe("Popover", () => {
@@ -61,9 +66,10 @@ describe("Popover", () => {
     expect(document.activeElement).toBe(trigger)
     await userEvent.keyboard("{Enter}")
     await vi.waitFor(() => expect(panel().contains(document.activeElement)).toBe(true))
-    await userEvent.tab()
-    await userEvent.tab()
-    await userEvent.tab()
+    for (let i = 0; i < 3; i++) {
+      await userEvent.tab()
+      await new Promise(requestAnimationFrame)
+    }
     await waitClosed()
   })
 
@@ -71,6 +77,7 @@ describe("Popover", () => {
     render(<Example defaultOpen />)
     await screen.findByRole("dialog", { name: "Filters" })
     expect(document.querySelector("[inert]")).toBeNull()
+    await settle()
     await userEvent.click(screen.getByRole("button", { name: "After" }))
     await waitClosed()
   })

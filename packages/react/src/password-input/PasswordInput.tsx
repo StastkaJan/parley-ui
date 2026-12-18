@@ -1,0 +1,91 @@
+import { cx } from "@parley-ui/core/utils"
+import type { Messages } from "@parley-ui/core/messages"
+import { useId, type ComponentProps, type MouseEvent } from "react"
+import { useField } from "../field"
+import { useMessages } from "../provider"
+import { useControllableState } from "../utils"
+
+export interface PasswordInputProps extends Omit<ComponentProps<"input">, "type" | "size"> {
+  /** Control height. */
+  size?: "sm" | "md" | "lg"
+  /** Whether the password is shown as plain text (controlled). */
+  visible?: boolean
+  /** Whether the password starts shown (uncontrolled). */
+  defaultVisible?: boolean
+  /** Called when the toggle shows or hides the password. */
+  onVisibleChange?: (visible: boolean) => void
+  /** Overrides the `passwordInput` messages. */
+  messages?: Partial<Messages["passwordInput"]>
+}
+
+/** A password input with a show/hide toggle. `className` goes on the wrapper; rest props and `ref` go to the `<input>`. Joins `Field` like `Input`. */
+export function PasswordInput({
+  size = "md",
+  visible,
+  defaultVisible = false,
+  onVisibleChange,
+  messages,
+  className,
+  ...rest
+}: PasswordInputProps) {
+  const field = useField()
+  const fallbackId = useId()
+  const inputId = rest.id ?? field.id ?? fallbackId
+  const disabled = rest.disabled ?? field.disabled
+  const m = useMessages("passwordInput", messages)
+  const [shown, setShown] = useControllableState({
+    value: visible,
+    defaultValue: defaultVisible,
+    onChange: onVisibleChange,
+  })
+  const toggle = (event: MouseEvent<HTMLButtonElement>) => {
+    // Safari does not focus a clicked button; keep focus on the toggle in every browser.
+    event.currentTarget.focus()
+    setShown(!shown)
+  }
+  return (
+    <span
+      data-scope="password-input"
+      data-part="root"
+      data-size={size}
+      data-state={shown ? "visible" : "hidden"}
+      data-disabled={disabled || undefined}
+      className={cx("parley-password-input", className)}
+    >
+      <input
+        data-scope="password-input"
+        data-part="input"
+        type={shown ? "text" : "password"}
+        spellCheck={false}
+        autoCapitalize="off"
+        autoCorrect="off"
+        {...field}
+        {...rest}
+        id={inputId}
+      />
+      <button
+        data-scope="password-input"
+        data-part="toggle"
+        type="button"
+        aria-label={m.show}
+        aria-pressed={shown}
+        aria-controls={inputId}
+        disabled={disabled}
+        onClick={toggle}
+      >
+        <svg
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+          focusable="false"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        >
+          <path d="M1 8s2.5-5 7-5 7 5 7 5-2.5 5-7 5-7-5-7-5Z" />
+          <circle cx="8" cy="8" r="2" />
+          {shown && <path d="M2 2l12 12" />}
+        </svg>
+      </button>
+    </span>
+  )
+}

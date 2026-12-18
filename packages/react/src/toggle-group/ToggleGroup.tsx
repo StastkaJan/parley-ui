@@ -1,0 +1,102 @@
+import { cx } from "@parley-ui/core/utils"
+import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
+import * as toggleGroup from "@zag-js/toggle-group"
+import { createContext, use, useId, type ComponentProps } from "react"
+import { useLocale } from "../provider"
+
+interface ToggleGroupContextValue {
+  api: ReturnType<typeof toggleGroup.connect>
+  variant: "outline" | "ghost"
+  size: "sm" | "md" | "lg"
+}
+const ToggleGroupContext = createContext<ToggleGroupContextValue | null>(null)
+
+function useToggleGroupContext(part: string): ToggleGroupContextValue {
+  const ctx = use(ToggleGroupContext)
+  if (!ctx) throw new Error(`ToggleGroup.${part} must be used inside ToggleGroup.Root`)
+  return ctx
+}
+
+interface ToggleGroupRootBaseProps extends Omit<ComponentProps<"div">, "defaultValue" | "dir"> {
+  /** Lets more than one item be on; otherwise the group behaves as a radio group. */
+  multiple?: boolean
+  /** Controlled values of the items that are on. `undefined` means uncontrolled. */
+  value?: string[]
+  /** Starting values when uncontrolled. */
+  defaultValue?: string[]
+  /** Called with the new values. */
+  onValueChange?: (value: string[]) => void
+  /** Which arrow keys move focus, and the layout direction. */
+  orientation?: "horizontal" | "vertical"
+  /** Arrow keys wrap from the last item to the first and back. */
+  loopFocus?: boolean
+  /** Disables every item. */
+  disabled?: boolean
+  /** Visual weight of the items. */
+  variant?: "outline" | "ghost"
+  /** Height of the items. */
+  size?: "sm" | "md" | "lg"
+}
+
+/** Props of `ToggleGroup.Root`. The group needs `aria-label` or `aria-labelledby`. */
+export type ToggleGroupRootProps = ToggleGroupRootBaseProps &
+  (
+    | { "aria-label": string; "aria-labelledby"?: string }
+    | { "aria-labelledby": string; "aria-label"?: string }
+  )
+
+/** A set of toggles with one Tab stop and arrow-key focus. */
+function Root({
+  multiple = false,
+  value,
+  defaultValue,
+  onValueChange,
+  orientation = "horizontal",
+  loopFocus = true,
+  disabled = false,
+  variant = "outline",
+  size = "md",
+  className,
+  ...rest
+}: ToggleGroupRootProps) {
+  const { dir } = useLocale()
+  const service = useMachine(toggleGroup.machine, {
+    id: useId(),
+    dir,
+    multiple,
+    value,
+    defaultValue,
+    onValueChange: onValueChange ? (details) => onValueChange(details.value) : undefined,
+    orientation,
+    loopFocus,
+    disabled,
+  })
+  const api = toggleGroup.connect(service, normalizeProps)
+  return (
+    <ToggleGroupContext value={{ api, variant, size }}>
+      <div {...mergeProps(api.getRootProps(), { className: cx("parley-toggle-group", className) }, rest)} />
+    </ToggleGroupContext>
+  )
+}
+
+export interface ToggleGroupItemProps extends Omit<ComponentProps<"button">, "value" | "type"> {
+  /** Identifies the item in the group's value. */
+  value: string
+  /** Disables this item. */
+  disabled?: boolean
+}
+
+/** One toggle in the group. An icon-only item needs `aria-label`. */
+function Item({ value, disabled, className, ...rest }: ToggleGroupItemProps) {
+  const { api, variant, size } = useToggleGroupContext("Item")
+  return (
+    <button
+      data-variant={variant}
+      data-size={size}
+      {...mergeProps(api.getItemProps({ value, disabled }), { className }, rest)}
+    />
+  )
+}
+
+/** A set of toggles with one Tab stop: `ToggleGroup.Root`, `ToggleGroup.Item`. */
+export const ToggleGroup = { Root, Item }

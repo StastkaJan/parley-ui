@@ -3,6 +3,12 @@ export const en = {
     close: "Close",
     loading: "Loading",
   },
+  alert: {
+    info: "Note",
+    success: "Success",
+    warning: "Warning",
+    danger: "Error",
+  },
   button: {
     loading: "Loading",
   },
@@ -21,6 +27,12 @@ export const en = {
   toast: {
     close: "Close",
     region: "Notifications",
+  },
+  passwordInput: {
+    show: "Show password",
+  },
+  spinner: {
+    label: "Loading",
   },
 }
 

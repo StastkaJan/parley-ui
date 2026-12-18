@@ -5,6 +5,12 @@ export const cs: Messages = {
     close: "Zavřít",
     loading: "Načítání",
   },
+  alert: {
+    info: "Poznámka",
+    success: "Úspěch",
+    warning: "Upozornění",
+    danger: "Chyba",
+  },
   button: {
     loading: "Načítání",
   },
@@ -23,5 +29,11 @@ export const cs: Messages = {
   toast: {
     close: "Zavřít",
     region: "Oznámení",
+  },
+  passwordInput: {
+    show: "Zobrazit heslo",
+  },
+  spinner: {
+    label: "Načítání",
   },
 }

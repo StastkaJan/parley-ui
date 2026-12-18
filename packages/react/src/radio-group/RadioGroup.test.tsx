@@ -1,0 +1,157 @@
+import { render, screen } from "@testing-library/react"
+import { userEvent } from "@testing-library/user-event"
+import { createRef, useState } from "react"
+import { describe, expect, test, vi } from "vitest"
+import { expectNoAxeViolations } from "../test/axe"
+import { RadioGroup, type RadioGroupRootProps } from "."
+
+function Options(props: Partial<RadioGroupRootProps>) {
+  return (
+    <RadioGroup.Root legend="Response style" {...props}>
+      <RadioGroup.Item value="short" label="Short" />
+      <RadioGroup.Item value="balanced" label="Balanced" description="The default." />
+      <RadioGroup.Item value="detailed" label="Detailed" />
+    </RadioGroup.Root>
+  )
+}
+
+function Style(props: Partial<RadioGroupRootProps>) {
+  return (
+    <>
+      <button type="button">Before</button>
+      <Options {...props} />
+      <button type="button">After</button>
+    </>
+  )
+}
+
+const radio = (name: string) => screen.getByRole("radio", { name })
+
+describe("RadioGroup", () => {
+  test("a group named by its legend; radios share a generated name", () => {
+    render(<Style />)
+    const group = screen.getByRole("group", { name: "Response style" })
+    expect(group.tagName).toBe("FIELDSET")
+    const names = screen.getAllByRole("radio").map((r) => r.getAttribute("name"))
+    expect(names[0]).toBeTruthy()
+    expect(new Set(names).size).toBe(1)
+    expect(radio("Balanced")).toHaveAccessibleDescription("The default.")
+  })
+
+  test("keyboard: Tab enters at the checked radio, arrows move and select, Tab leaves", async () => {
+    const onValueChange = vi.fn()
+    render(<Style defaultValue="balanced" onValueChange={onValueChange} />)
+    screen.getByRole("button", { name: "Before" }).focus()
+    expect(radio("Balanced")).toBeChecked()
+    await userEvent.tab()
+    expect(document.activeElement).toBe(radio("Balanced"))
+    await userEvent.keyboard("{ArrowDown}")
+    expect(document.activeElement).toBe(radio("Detailed"))
+    expect(radio("Detailed")).toBeChecked()
+    expect(onValueChange).toHaveBeenLastCalledWith("detailed")
+    await userEvent.keyboard("{ArrowUp}")
+    expect(document.activeElement).toBe(radio("Balanced"))
+    expect(onValueChange).toHaveBeenLastCalledWith("balanced")
+    await userEvent.tab()
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "After" }))
+    await userEvent.tab({ shift: true })
+    expect(document.activeElement).toBe(radio("Balanced"))
+  })
+
+  test("keyboard: with nothing checked Tab enters at the first radio and Space selects it", async () => {
+    const onValueChange = vi.fn()
+    render(<Style onValueChange={onValueChange} />)
+    screen.getByRole("button", { name: "Before" }).focus()
+    for (const r of screen.getAllByRole("radio")) expect(r).not.toBeChecked()
+    await userEvent.tab()
+    expect(document.activeElement).toBe(radio("Short"))
+    expect(radio("Short")).not.toBeChecked()
+    await userEvent.keyboard(" ")
+    expect(radio("Short")).toBeChecked()
+    expect(radio("Short").closest("label")?.dataset.state).toBe("checked")
+    expect(onValueChange).toHaveBeenCalledWith("short")
+  })
+
+  test("controlled: follows the value prop", async () => {
+    function Controlled() {
+      const [value, setValue] = useState("short")
+      return <Style value={value} onValueChange={(v) => v !== "detailed" && setValue(v)} />
+    }
+    render(<Controlled />)
+    await userEvent.click(radio("Detailed"))
+    expect(radio("Short")).toBeChecked()
+    expect(radio("Detailed")).not.toBeChecked()
+    await userEvent.click(radio("Balanced"))
+    expect(radio("Balanced")).toBeChecked()
+  })
+
+  test("clicking the label text selects; disabled options and groups don't", async () => {
+    render(
+      <RadioGroup.Root legend="Size" defaultValue="m">
+        <RadioGroup.Item value="s" label="Small" disabled />
+        <RadioGroup.Item value="m" label="Medium" />
+        <RadioGroup.Item value="l" label="Large" description="Ships later" />
+      </RadioGroup.Root>,
+    )
+    await userEvent.click(screen.getByText("Ships later"))
+    expect(radio("Large")).toBeChecked()
+    await userEvent.click(radio("Small"))
+    expect(radio("Small")).not.toBeChecked()
+    expect(radio("Large").closest("label")!.getBoundingClientRect().height).toBeGreaterThanOrEqual(24)
+  })
+
+  test("required + empty fails validation; invalid marks the group and items; disabled disables all", () => {
+    const { rerender } = render(<Style required name="style" />)
+    expect(radio("Short")).toBeRequired()
+    expect((radio("Short") as HTMLInputElement).checkValidity()).toBe(false)
+    rerender(<Style invalid disabled aria-describedby="err" />)
+    const group = screen.getByRole("group")
+    expect(group.dataset.invalid).toBe("true")
+    expect(group.getAttribute("aria-describedby")).toBe("err")
+    expect(screen.getByRole("radio", { name: "Short" }).closest("label")?.dataset.invalid).toBe("true")
+    for (const r of screen.getAllByRole("radio")) expect(r).toBeDisabled()
+  })
+
+  test("submits the selected value under name", async () => {
+    render(
+      <form aria-label="Prefs">
+        <Style name="style" defaultValue="short" />
+      </form>,
+    )
+    await userEvent.click(radio("Detailed"))
+    expect(new FormData(screen.getByRole("form") as HTMLFormElement).get("style")).toBe("detailed")
+  })
+
+  test("pass-through: Root on the fieldset; Item className on the label, rest and ref on the input", () => {
+    const rootRef = createRef<HTMLFieldSetElement>()
+    const itemRef = createRef<HTMLInputElement>()
+    render(
+      <RadioGroup.Root legend="Size" ref={rootRef} className="root" data-testid="root">
+        <RadioGroup.Item value="s" label="Small" ref={itemRef} className="item" data-testid="item" />
+      </RadioGroup.Root>,
+    )
+    expect(rootRef.current).toBe(screen.getByTestId("root"))
+    expect(screen.getByTestId("root").className).toBe("parley-radio-group root")
+    expect(itemRef.current).toBe(screen.getByTestId("item"))
+    expect(screen.getByTestId("item").closest("label")?.className).toBe("parley-radio item")
+  })
+
+  test("Item outside Root throws", () => {
+    vi.spyOn(console, "error").mockImplementation(() => {})
+    expect(() => render(<RadioGroup.Item value="x" label="X" />)).toThrow(
+      "RadioGroup.Item must be used inside RadioGroup.Root",
+    )
+  })
+
+  test("axe: unchecked, checked, horizontal, invalid, disabled", async () => {
+    render(
+      <div>
+        <Options />
+        <Options legend="Two" defaultValue="short" orientation="horizontal" />
+        <Options legend="Three" invalid required />
+        <Options legend="Four" disabled defaultValue="detailed" />
+      </div>,
+    )
+    await expectNoAxeViolations()
+  })
+})

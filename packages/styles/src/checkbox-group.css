@@ -1,0 +1,28 @@
+@layer parley.components {
+  .parley-checkbox-group {
+    display: grid;
+    gap: var(--parley-checkbox-group-gap, var(--parley-space-1));
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    & [data-part="legend"] {
+      margin-block-end: var(--parley-space-2);
+      padding: 0;
+      color: var(--parley-color-text);
+      font-size: var(--parley-font-size-sm);
+      font-weight: var(--parley-font-weight-medium);
+      line-height: var(--parley-line-height-tight);
+    }
+
+    & [data-part="items"] {
+      display: grid;
+      gap: inherit;
+    }
+
+    &[data-select-all] [data-part="items"] {
+      padding-inline-start: var(--parley-checkbox-group-indent, var(--parley-space-6));
+    }
+  }
+}

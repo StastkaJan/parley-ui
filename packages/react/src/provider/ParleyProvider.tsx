@@ -14,7 +14,7 @@ export interface ParleyProviderProps {
   messages?: PartialMessages
   /** BCP 47 locale for `Intl` formatting, e.g. `cs-CZ`. Inherits from an outer provider, default `en`. */
   locale?: string
-  /** Text direction for arrow keys and placement. Inherits; when unset, components read the closest `dir` attribute. */
+  /** Text direction for arrow keys and placement. Inherits from an outer provider. Machines do not read the page's `dir` attribute, so set this for right-to-left pages. */
   dir?: "ltr" | "rtl"
   /** Sets `data-parley-theme` on a `display: contents` wrapper, so a CSS theme applies only inside. */
   theme?: string

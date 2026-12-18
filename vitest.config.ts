@@ -1,7 +1,7 @@
 import react from "@vitejs/plugin-react"
 import { playwright } from "@vitest/browser-playwright"
 import { defineConfig } from "vitest/config"
-import { aliases } from "./vite.shared"
+import { aliases } from "./vite.shared.ts"
 
 const vendor = "packages/core/src/vendor/zag"
 
