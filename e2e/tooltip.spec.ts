@@ -40,3 +40,34 @@ test.describe("Tooltip", () => {
     await expect(trigger).not.toHaveAttribute("aria-describedby")
   })
 })
+
+test.describe("HoverCard", () => {
+  test("opens on hover below the link and stays open while the pointer is on it", async ({ page }) => {
+    await gotoStory(page, "components-hovercard--default")
+    const link = page.getByRole("link", { name: "Ada Lovelace" })
+    const card = page.locator('[data-scope="hover-card"][data-part="content"]')
+    await link.hover()
+    await expect(card).toBeVisible()
+    const l = (await link.boundingBox())!
+    const c = (await card.boundingBox())!
+    expect(c.y).toBeGreaterThanOrEqual(l.y + l.height)
+    await expectNoAxeViolations(page)
+
+    await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2, { steps: 4 })
+    await page.waitForTimeout(600)
+    await expect(card).toBeVisible()
+    await page.mouse.move(5, 5)
+    await expect(card).toHaveCount(0)
+  })
+
+  test("opens on focus; Escape closes it and focus stays on the link", async ({ page }) => {
+    await gotoStory(page, "components-hovercard--default")
+    const link = page.getByRole("link", { name: "Ada Lovelace" })
+    const card = page.locator('[data-scope="hover-card"][data-part="content"]')
+    await link.focus()
+    await expect(card).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(card).toHaveCount(0)
+    await expect(link).toBeFocused()
+  })
+})

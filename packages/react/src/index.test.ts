@@ -7,6 +7,7 @@ const EXPORTS = [
   "Button",
   "Dialog",
   "Field",
+  "HoverCard",
   "Input",
   "ParleyProvider",
   "Popover",
