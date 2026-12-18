@@ -26,7 +26,6 @@ A general-purpose, styled, accessible React 19 + TypeScript component library, p
 | [conventions.md](conventions.md) | How a component is built, styled, translated, tested and documented, and how each rule is enforced |
 | [web-guidance.md](web-guidance.md) | Browser target, accessibility and performance rules |
 | [chat-module.md](chat-module.md) | The later chat and voice module |
-| [research/](research/) | Market and Zag.js notes behind the decisions |
 | [../CONTRIBUTING.md](../CONTRIBUTING.md) | Workflow: branches, commits, versioning, releases, vendored code |
 | [../AGENTS.md](../AGENTS.md) | Hard rules, short form |
 | `src/components/<Name>/README.md` | v0.1 API drafts. They move to `packages/react/src/<name>/README.md` and are finished when the component is built. |

@@ -11,13 +11,12 @@ Status: **approved direction**.
 - npm name `parley-ui`.
 
 **Also decided (2026-12-18):**
-- "More languages" means other **frameworks** (Vue, Svelte, web components), so behaviour is copied from Zag.js (ADR-1). Zag facts: [research/zag.md](research/zag.md).
+- "More languages" means other **frameworks** (Vue, Svelte, web components), so behaviour is copied from Zag.js (ADR-1).
 - 1.0 ships before the chat module.
 - No npm org; later framework packages get unscoped names (e.g. `parley-ui-vue`).
 
 Related documents:
 - [chat-module.md](chat-module.md): detail for the chat and voice module.
-- [research/](research/): market notes.
 - The v0.1 docs (spec.md, conventions.md, web-guidance.md, the component READMEs) stay the base for conventions. §9 lists the edits they need.
 
 ## 1. Where we are
