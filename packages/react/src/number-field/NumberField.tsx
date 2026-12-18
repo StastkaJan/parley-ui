@@ -1,6 +1,6 @@
 import { cx } from "@parley-ui/core/utils"
 import type { Messages } from "@parley-ui/core/messages"
-import { NumberFormatter, type NumberFormatOptions } from "@internationalized/number"
+import { NumberFormatter } from "@internationalized/number"
 import * as numberInput from "@zag-js/number-input"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import { useId, type ComponentProps, type KeyboardEvent } from "react"
@@ -24,14 +24,14 @@ export interface NumberFieldProps extends Omit<
   /** Arrow keys and the buttons move by one step; Page Up/Down by ten. */
   step?: number
   /** `Intl.NumberFormat` options for the shown text, e.g. `{ style: "currency", currency: "CZK" }`. */
-  formatOptions?: NumberFormatOptions
+  formatOptions?: Intl.NumberFormatOptions
   /** Control height. */
   size?: "sm" | "md" | "lg"
   /** Overrides the `numberField` messages. */
   messages?: Partial<Messages["numberField"]>
 }
 
-const localeFormat: NumberFormatOptions = {}
+const localeFormat: Intl.NumberFormatOptions = {}
 
 const toText = (value: number | null | undefined, format: NumberFormatter) =>
   value === undefined ? undefined : value === null || Number.isNaN(value) ? "" : format.format(value)
@@ -58,7 +58,10 @@ export function NumberField({
   const { "aria-describedby": describedBy, ...field } = useField()
   const { locale, dir } = useLocale()
   const m = useMessages("numberField", messages)
-  const format = new NumberFormatter(locale, formatOptions ?? localeFormat)
+  const format = new NumberFormatter(
+    locale,
+    (formatOptions ?? localeFormat) as ConstructorParameters<typeof NumberFormatter>[1],
+  )
   const service = useMachine(numberInput.machine, {
     id: useId(),
     ids: { input: id ?? field.id },
