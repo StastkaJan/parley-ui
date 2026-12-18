@@ -12,6 +12,8 @@ const EXPORTS = [
   "Input",
   "ParleyProvider",
   "Popover",
+  "Toaster",
+  "createToaster",
   "cs",
   "en",
   "useControllableState",

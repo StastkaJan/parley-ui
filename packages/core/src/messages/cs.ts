@@ -20,4 +20,8 @@ export const cs: Messages = {
   drawer: {
     close: "Zavřít",
   },
+  toast: {
+    close: "Zavřít",
+    region: "Oznámení",
+  },
 }

@@ -18,6 +18,10 @@ export const en = {
   drawer: {
     close: "Close",
   },
+  toast: {
+    close: "Close",
+    region: "Notifications",
+  },
 }
 
 export type Messages = typeof en
