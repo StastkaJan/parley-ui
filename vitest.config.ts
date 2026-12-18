@@ -30,10 +30,26 @@ export default defineConfig({
       {
         extends: true,
         test: {
+          name: "vue-spike",
+          globals: true,
+          include: ["spikes/vue/**/*.test.ts"],
+          setupFiles: ["./vitest.setup.ts"],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: "chromium" }],
+            screenshotFailures: false,
+          },
+        },
+      },
+      {
+        extends: true,
+        test: {
           name: "vendor",
           globals: true,
           include: [`${vendor}/*/tests/**/*.test.ts`],
-          exclude: [`${vendor}/react/**`, `${vendor}/vanilla/**`],
+          exclude: [`${vendor}/react/**`, `${vendor}/vanilla/**`, `${vendor}/vue/**`],
         },
       },
       {
@@ -45,7 +61,7 @@ export default defineConfig({
           environment: "jsdom",
           css: false,
           retry: 2,
-          include: [`${vendor}/{react,vanilla}/tests/**/*.test.{ts,tsx}`],
+          include: [`${vendor}/{react,vanilla,vue}/tests/**/*.test.{ts,tsx}`],
           setupFiles: [`${vendor}/react/vitest.setup.ts`],
         },
       },

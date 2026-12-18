@@ -35,6 +35,8 @@ const ROOTS = [
   "toggle-group",
   "tooltip",
   "react",
+  // portability spike only (spikes/vue), not shipped
+  "vue",
   // test-only: Zag's own machine tests drive the machines through it
   "vanilla",
 ]
