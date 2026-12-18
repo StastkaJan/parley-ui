@@ -1,0 +1,13 @@
+node_modules/
+dist/
+storybook-static/
+coverage/
+test-results/
+playwright-report/
+.vitest-attachments/
+__screenshots__/*-actual.png
+*.tsbuildinfo
+.DS_Store
+.env*
+THIRD_PARTY_NOTICES.md
+scripts/consumer-fixture/node_modules/

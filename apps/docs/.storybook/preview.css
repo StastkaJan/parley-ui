@@ -1,0 +1,11 @@
+body {
+  margin: 0;
+  color: var(--parley-color-text);
+  font-family: var(--parley-font-family);
+  line-height: var(--parley-line-height);
+  background: var(--parley-color-bg);
+}
+
+#storybook-root {
+  padding: var(--parley-space-4);
+}
