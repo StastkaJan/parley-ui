@@ -1,0 +1,31 @@
+@layer parley.components {
+  .parley-kbd {
+    display: inline-block;
+    box-sizing: border-box;
+    min-inline-size: var(--parley-kbd-min-size, 1.75em);
+    padding-block: 0;
+    padding-inline: var(--parley-kbd-padding-inline, var(--parley-space-2));
+    border: 1px solid var(--parley-kbd-border, var(--parley-color-border-strong));
+    border-block-end-width: var(--parley-kbd-depth, 0.125rem);
+    border-radius: var(--parley-kbd-radius, var(--parley-radius-sm));
+    color: var(--parley-kbd-text, var(--parley-color-text));
+    font-family: var(--parley-font-family-mono);
+    font-size: var(--parley-font-size-sm);
+    line-height: var(--parley-line-height);
+    text-align: center;
+    white-space: nowrap;
+    background: var(--parley-kbd-bg, var(--parley-color-surface-sunken));
+
+    &:has(> .parley-kbd) {
+      min-inline-size: 0;
+      padding-inline: 0;
+      border: 0;
+      background: none;
+    }
+
+    &[data-size="sm"] {
+      padding-inline: var(--parley-kbd-padding-inline, var(--parley-space-1));
+      font-size: var(--parley-font-size-xs);
+    }
+  }
+}

@@ -1,0 +1,17 @@
+import { ArgTypes, Canvas, Markdown, Meta } from "@storybook/addon-docs/blocks"
+import * as Stories from "../../../../packages/react/src/kbd/Kbd.stories"
+import readme from "../../../../packages/react/src/kbd/README.md?raw"
+
+<Meta of={Stories} />
+
+# Kbd
+
+<Canvas of={Stories.Shortcut} />
+
+## Props
+
+<ArgTypes of={Stories} />
+
+<Markdown>{readme.split("\n").slice(2).join("\n")}</Markdown>
+
+[Changelog](https://github.com/StastkaJan/parley-ui/blob/main/packages/react/CHANGELOG.md)
