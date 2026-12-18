@@ -20,6 +20,7 @@ const EXPORTS = [
   "Kbd",
   "ParleyProvider",
   "Popover",
+  "Progress",
   "Toaster",
   "createToaster",
   "Tooltip",

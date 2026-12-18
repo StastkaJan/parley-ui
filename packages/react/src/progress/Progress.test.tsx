@@ -1,0 +1,104 @@
+import { render, screen } from "@testing-library/react"
+import { createRef } from "react"
+import { describe, expect, test } from "vitest"
+import { Field } from "../field"
+import { ParleyProvider } from "../provider"
+import { expectNoAxeViolations } from "../test/axe"
+import { Progress } from "."
+
+describe("Progress", () => {
+  test("a native progressbar named by its label, with value and max", () => {
+    render(<Progress label="Upload" value={30} />)
+    const bar = screen.getByRole("progressbar", { name: "Upload" })
+    expect(bar.tagName).toBe("PROGRESS")
+    expect((bar as HTMLProgressElement).value).toBe(30)
+    expect((bar as HTMLProgressElement).max).toBe(100)
+    expect(bar.dataset.state).toBe("loading")
+    expect(bar.closest(".parley-progress")?.getAttribute("data-state")).toBe("loading")
+    expect(bar.matches(":indeterminate")).toBe(false)
+    expect(screen.queryByText("30%")).toBeNull()
+  })
+
+  test("no value is indeterminate; a value at max is complete; back to indeterminate works", () => {
+    const { rerender } = render(<Progress label="Upload" />)
+    const bar = screen.getByRole("progressbar", { name: "Upload" })
+    expect(bar.matches(":indeterminate")).toBe(true)
+    expect(bar.hasAttribute("value")).toBe(false)
+    expect(bar.dataset.state).toBe("indeterminate")
+    rerender(<Progress label="Upload" value={5} max={5} />)
+    expect(bar.matches(":indeterminate")).toBe(false)
+    expect(bar.dataset.state).toBe("complete")
+    rerender(<Progress label="Upload" value={null} />)
+    expect(bar.matches(":indeterminate")).toBe(true)
+  })
+
+  test("showValue: a percent in the provider locale, clamped to 0–100 %", () => {
+    const { rerender } = render(<Progress label="Upload" value={25} showValue />)
+    expect(screen.getByText("25%")).toBeTruthy()
+    rerender(<Progress label="Upload" value={150} showValue />)
+    expect(screen.getByText("100%")).toBeTruthy()
+    rerender(
+      <ParleyProvider locale="cs">
+        <Progress label="Nahrávání" value={1} max={4} showValue />
+      </ParleyProvider>,
+    )
+    expect(document.querySelector('[data-part="value-text"]')?.textContent).toBe(
+      new Intl.NumberFormat("cs", { style: "percent" }).format(0.25),
+    )
+    rerender(<Progress label="Upload" showValue />)
+    expect(document.querySelector('[data-part="value-text"]')).toBeNull()
+  })
+
+  test("formatValue: the visible text and aria-valuetext", () => {
+    render(<Progress label="Files" value={3} max={10} showValue formatValue={(v, max) => `${v} of ${max}`} />)
+    const bar = screen.getByRole("progressbar", { name: "Files" })
+    expect(bar.getAttribute("aria-valuetext")).toBe("3 of 10")
+    expect(screen.getByText("3 of 10")).toBeTruthy()
+  })
+
+  test("inside Field: Field.Label names it and Field.Description describes it", () => {
+    render(
+      <Field.Root>
+        <Field.Label>Backup</Field.Label>
+        <Progress value={10} />
+        <Field.Description>About a minute left.</Field.Description>
+      </Field.Root>,
+    )
+    expect(screen.getByRole("progressbar", { name: "Backup" })).toHaveAccessibleDescription(
+      "About a minute left.",
+    )
+  })
+
+  test("indeterminate motion only without a reduced-motion preference", () => {
+    render(<Progress aria-label="Working" />)
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches
+    expect(getComputedStyle(screen.getByRole("progressbar")).animationName).toBe(
+      reduce ? "none" : "parley-progress-slide",
+    )
+  })
+
+  test("pass-through: className on the wrapper, rest props and ref on the <progress>", () => {
+    const ref = createRef<HTMLProgressElement>()
+    render(<Progress ref={ref} value={1} aria-label="Sync" className="mine" data-testid="bar" id="p1" />)
+    const bar = screen.getByTestId("bar")
+    expect(ref.current).toBe(bar)
+    expect(bar.id).toBe("p1")
+    expect(screen.getByRole("progressbar", { name: "Sync" })).toBe(bar)
+    expect(bar.parentElement?.className).toBe("parley-progress mine")
+  })
+
+  test("axe: determinate, indeterminate, complete, in a Field", async () => {
+    render(
+      <div>
+        <Progress label="One" value={40} showValue />
+        <Progress label="Two" />
+        <Progress label="Three" value={100} showValue />
+        <Field.Root>
+          <Field.Label>Four</Field.Label>
+          <Progress value={10} />
+        </Field.Root>
+      </div>,
+    )
+    await expectNoAxeViolations()
+  })
+})

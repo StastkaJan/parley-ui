@@ -1,0 +1,70 @@
+import { cx } from "@parley-ui/core/utils"
+import { useId, type ComponentProps, type ReactNode } from "react"
+import { useField } from "../field"
+import { useLocale } from "../provider"
+
+export interface ProgressProps extends Omit<ComponentProps<"progress">, "value" | "max" | "children"> {
+  /** Current value. `null` or `undefined` shows an indeterminate bar. */
+  value?: number | null
+  /** The value at which the task is done. */
+  max?: number
+  /** Visible label; names the bar. Inside `Field.Root` use `Field.Label` instead. */
+  label?: ReactNode
+  /** Shows the value next to the label: a percent in the provider locale, or the `formatValue` text. */
+  showValue?: boolean
+  /** Text for the value, e.g. "3 of 10 files". Also read by screen readers as `aria-valuetext`. */
+  formatValue?: (value: number, max: number) => string
+}
+
+/** Shows how far a task has got: a native `<progress>` with a label and an optional value. */
+export function Progress({
+  value,
+  max = 100,
+  label,
+  showValue = false,
+  formatValue,
+  className,
+  id,
+  ...rest
+}: ProgressProps) {
+  const field = useField()
+  const { locale } = useLocale()
+  const ownId = useId()
+  const controlId = id ?? field.id ?? ownId
+  const indeterminate = value == null
+  const state = indeterminate ? "indeterminate" : value >= max ? "complete" : "loading"
+  const text = indeterminate
+    ? undefined
+    : (formatValue?.(value, max) ??
+      new Intl.NumberFormat(locale, { style: "percent" }).format(Math.min(Math.max(value / max, 0), 1)))
+  return (
+    <div
+      data-scope="progress"
+      data-part="root"
+      data-state={state}
+      className={cx("parley-progress", className)}
+    >
+      {label != null && (
+        <label data-scope="progress" data-part="label" htmlFor={controlId}>
+          {label}
+        </label>
+      )}
+      {showValue && text !== undefined && (
+        <span data-scope="progress" data-part="value-text">
+          {text}
+        </span>
+      )}
+      <progress
+        data-scope="progress"
+        data-part="track"
+        data-state={state}
+        id={controlId}
+        max={max}
+        value={value ?? undefined}
+        aria-valuetext={formatValue ? text : undefined}
+        aria-describedby={field["aria-describedby"]}
+        {...rest}
+      />
+    </div>
+  )
+}
