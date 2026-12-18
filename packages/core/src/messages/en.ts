@@ -9,6 +9,12 @@ export const en = {
   field: {
     requiredMark: "*",
   },
+  dialog: {
+    close: "Close",
+  },
+  popover: {
+    close: "Close",
+  },
 }
 
 export type Messages = typeof en

@@ -5,9 +5,11 @@ import * as api from "."
 const EXPORTS = [
   "Avatar",
   "Button",
+  "Dialog",
   "Field",
   "Input",
   "ParleyProvider",
+  "Popover",
   "cs",
   "en",
   "useControllableState",

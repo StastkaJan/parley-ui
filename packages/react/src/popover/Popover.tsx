@@ -1,0 +1,182 @@
+import { cx } from "@parley-ui/core/utils"
+import type { Messages } from "@parley-ui/core/messages"
+import * as popover from "@zag-js/popover"
+import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
+import { createContext, use, useId, type ComponentProps, type ReactNode } from "react"
+import { Button, type ButtonProps } from "../button"
+import { useLocale, useMessages } from "../provider"
+import { usePresence } from "../utils/usePresence"
+
+type PopoverApi = ReturnType<typeof popover.connect>
+const PopoverContext = createContext<PopoverApi | null>(null)
+
+function usePopoverContext(part: string): PopoverApi {
+  const ctx = use(PopoverContext)
+  if (!ctx) throw new Error(`Popover.${part} must be used inside Popover.Root`)
+  return ctx
+}
+
+/** Where the content sits relative to the trigger; flips when there is no room. */
+export type Placement =
+  | "top"
+  | "top-start"
+  | "top-end"
+  | "bottom"
+  | "bottom-start"
+  | "bottom-end"
+  | "left"
+  | "left-start"
+  | "left-end"
+  | "right"
+  | "right-start"
+  | "right-end"
+
+export interface PopoverRootProps {
+  /** Controlled open state. */
+  open?: boolean
+  /** Starting open state when uncontrolled. */
+  defaultOpen?: boolean
+  /** Called when the popover asks to open or close. */
+  onOpenChange?: (open: boolean) => void
+  /** Modal: traps focus and makes the outside inert. Default `false`. */
+  modal?: boolean
+  /** Placement next to the trigger. Default `"bottom"`. */
+  placement?: Placement
+  /** Gap between trigger and content, in px. Default `8`. */
+  gutter?: number
+  /** Move focus into the content on open. Default `true`. */
+  autoFocus?: boolean
+  /** Close on Escape. Default `true`. */
+  closeOnEscape?: boolean
+  /** Close on a click or focus outside. Default `true`. */
+  closeOnInteractOutside?: boolean
+  /** Overrides the `popover` messages. */
+  messages?: Partial<Messages["popover"]>
+  children?: ReactNode
+}
+
+/** State holder for a popover. Renders no element. */
+function Root({
+  open,
+  defaultOpen,
+  onOpenChange,
+  modal = false,
+  placement = "bottom",
+  gutter = 8,
+  autoFocus = true,
+  closeOnEscape = true,
+  closeOnInteractOutside = true,
+  messages,
+  children,
+}: PopoverRootProps) {
+  const { dir } = useLocale()
+  const m = useMessages("popover", messages)
+  const service = useMachine(popover.machine, {
+    id: useId(),
+    open,
+    defaultOpen,
+    onOpenChange: onOpenChange ? (details) => onOpenChange(details.open) : undefined,
+    modal,
+    autoFocus,
+    closeOnEscape,
+    closeOnInteractOutside,
+    positioning: { placement, gutter },
+    translations: { closeTriggerLabel: m.close },
+    dir,
+  })
+  return <PopoverContext value={popover.connect(service, normalizeProps)}>{children}</PopoverContext>
+}
+
+/** Toggles the popover. Takes Button props. */
+function Trigger(props: ButtonProps) {
+  const api = usePopoverContext("Trigger")
+  return <Button {...(mergeProps(api.getTriggerProps(), props) as ButtonProps)} />
+}
+
+/** Positions the content against this element instead of the trigger. */
+function Anchor({ className, ...rest }: ComponentProps<"div">) {
+  const api = usePopoverContext("Anchor")
+  return <div {...mergeProps(api.getAnchorProps(), { className }, rest)} />
+}
+
+/** The floating panel, rendered in a portal, positioned and animated. */
+function Content({ className, ...rest }: ComponentProps<"div">) {
+  const api = usePopoverContext("Content")
+  const presence = usePresence({ present: api.open })
+  if (!presence.mounted) return null
+  return (
+    <Portal>
+      <div {...api.getPositionerProps()} className="parley-popover-positioner">
+        <div
+          {...mergeProps(
+            api.getContentProps(),
+            presence.props,
+            { className: cx("parley-popover", className) },
+            rest,
+          )}
+        />
+      </div>
+    </Portal>
+  )
+}
+
+/** A small arrow pointing at the trigger. Place it first inside `Popover.Content`. */
+function Arrow({ className, ...rest }: ComponentProps<"div">) {
+  const api = usePopoverContext("Arrow")
+  return (
+    <div {...mergeProps(api.getArrowProps(), { className: cx("parley-popover-arrow", className) }, rest)}>
+      <div {...api.getArrowTipProps()} />
+    </div>
+  )
+}
+
+/** The popover's heading; becomes its accessible name. */
+function Title({ className, children, ...rest }: ComponentProps<"h2">) {
+  const api = usePopoverContext("Title")
+  return (
+    <h2 {...mergeProps(api.getTitleProps(), { className: cx("parley-popover-title", className) }, rest)}>
+      {children}
+    </h2>
+  )
+}
+
+/** Describes the popover; becomes its accessible description. */
+function Description({ className, ...rest }: ComponentProps<"p">) {
+  const api = usePopoverContext("Description")
+  return (
+    <p
+      {...mergeProps(
+        api.getDescriptionProps(),
+        { className: cx("parley-popover-description", className) },
+        rest,
+      )}
+    />
+  )
+}
+
+/** The corner "×" button, named from `popover.close`. */
+function CloseButton({ className, ...rest }: Omit<ComponentProps<"button">, "children">) {
+  const api = usePopoverContext("CloseButton")
+  const props = mergeProps(
+    api.getCloseTriggerProps(),
+    { className: cx("parley-popover-close", className) },
+    rest,
+  )
+  return (
+    <Button
+      {...(props as object)}
+      iconOnly
+      aria-label={String(props["aria-label"])}
+      variant="ghost"
+      tone="neutral"
+      size="sm"
+    >
+      <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.75">
+        <path d="M4 4l8 8M12 4l-8 8" />
+      </svg>
+    </Button>
+  )
+}
+
+/** Non-modal floating content anchored to a trigger: `Root`, `Trigger`, `Anchor`, `Content`, `Arrow`, `Title`, `Description`, `CloseButton`. */
+export const Popover = { Root, Trigger, Anchor, Content, Arrow, Title, Description, CloseButton }

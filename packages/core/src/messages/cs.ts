@@ -11,4 +11,10 @@ export const cs: Messages = {
   field: {
     requiredMark: "*",
   },
+  dialog: {
+    close: "Zavřít",
+  },
+  popover: {
+    close: "Zavřít",
+  },
 }
