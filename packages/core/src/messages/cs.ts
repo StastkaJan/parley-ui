@@ -39,4 +39,10 @@ export const cs: Messages = {
   breadcrumb: {
     label: "Drobečková navigace",
   },
+  pagination: {
+    label: "Stránkování",
+    previous: "Předchozí stránka",
+    next: "Další stránka",
+    page: (page) => `Stránka ${page}`,
+  },
 }

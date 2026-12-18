@@ -37,6 +37,12 @@ export const en = {
   breadcrumb: {
     label: "Breadcrumb",
   },
+  pagination: {
+    label: "Pagination",
+    previous: "Previous page",
+    next: "Next page",
+    page: (page: number) => `Page ${page}`,
+  },
 }
 
 export type Messages = typeof en

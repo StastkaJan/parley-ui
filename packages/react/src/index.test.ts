@@ -19,6 +19,7 @@ const EXPORTS = [
   "Fieldset",
   "Input",
   "Kbd",
+  "Pagination",
   "ParleyProvider",
   "Popover",
   "Toaster",
