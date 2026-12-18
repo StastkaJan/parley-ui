@@ -14,7 +14,9 @@ Wraps one form control with its label, description and error, and wires their id
 | `Field.Root` | `invalid`, `required`, `disabled` (all `boolean`, default `false`), `controlId?: string` | `div`. Shares ids and state with the parts and the control |
 | `Field.Label` | `messages?: Partial<Messages["field"]>` | A real `<label for>`. Adds the required mark when `required` |
 | `Field.Description` | | `p`, linked with `aria-describedby` |
-| `Field.Error` | | `p`, rendered only while `invalid`, linked with `aria-describedby` |
+| `Field.Error` | | `p`, rendered only while `invalid`, linked with `aria-describedby`. Inside `Form`, no children means the native validation message, and the text is listed in `ErrorSummary` |
+
+Inside `Form`, a control that fails native validation on submit makes its `Field.Root` invalid, and an empty `Field.Error` shows the validation message; see the Form README.
 
 `useField()` returns the props a control spreads to join the Field: `id`, `aria-describedby` (only parts that exist), `aria-invalid`, `required`, `disabled`. Explicit props on the control win. Outside a Field it returns `{}`. Every part accepts `className`, rest props and `ref`; a part outside `Field.Root` throws "Field.<Part> must be used inside Field.Root".
 
@@ -27,7 +29,7 @@ None of its own. Clicking the label focuses the control (native).
 ## Accessibility
 - The label is the control's accessible name; description and error are its description.
 - The required mark is `aria-hidden`; the control has `required`, so screen readers say "required" once.
-- The error is not a live region: it is read when the control is focused. Form-level announcement is ErrorSummary's job (Tier C).
+- The error is not a live region: it is read when the control is focused. Form-level announcement is ErrorSummary's job.
 
 ## Screen readers
 - Focusing the control: "<label>, edit text, required, invalid entry, <description> <error>".

@@ -1,0 +1,104 @@
+@layer parley.components {
+  .parley-pagination {
+    --_size: var(--parley-pagination-item-size, var(--parley-size-control-sm));
+
+    font-size: var(--parley-font-size-sm);
+
+    & [data-part="list"] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--parley-pagination-gap, var(--parley-space-1));
+      align-items: center;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & [data-part="item"],
+    & [data-part="prev-trigger"],
+    & [data-part="next-trigger"] {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      min-inline-size: var(--_size);
+      block-size: var(--_size);
+      padding-inline: var(--parley-space-2);
+      border: 1px solid transparent;
+      border-radius: var(--parley-pagination-radius, var(--parley-radius-md));
+      color: var(--parley-color-text);
+      font: inherit;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
+      background: transparent;
+
+      &:hover:not(:disabled, [aria-disabled="true"], [aria-current="page"]) {
+        background: color-mix(in oklch, var(--parley-color-text) 8%, transparent);
+      }
+
+      &:focus-visible {
+        outline: var(--parley-ring-width) solid var(--parley-color-ring);
+        outline-offset: var(--parley-ring-offset);
+      }
+
+      &:disabled,
+      &[aria-disabled="true"] {
+        cursor: not-allowed;
+        opacity: 0.55;
+      }
+
+      & svg {
+        inline-size: var(--parley-size-icon-sm);
+        block-size: var(--parley-size-icon-sm);
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        transition: background-color var(--parley-duration-fast) var(--parley-ease);
+      }
+    }
+
+    & [data-part="prev-trigger"] svg {
+      rotate: 180deg;
+    }
+
+    &:dir(rtl) [data-part="prev-trigger"] svg {
+      rotate: none;
+    }
+
+    &:dir(rtl) [data-part="next-trigger"] svg {
+      rotate: 180deg;
+    }
+
+    & [aria-current="page"] {
+      border-color: var(--parley-pagination-current-bg, var(--parley-color-primary));
+      color: var(--parley-pagination-current-text, var(--parley-color-primary-text));
+      font-weight: var(--parley-font-weight-medium);
+      background: var(--parley-pagination-current-bg, var(--parley-color-primary));
+    }
+
+    & [data-part="ellipsis"] {
+      display: inline-flex;
+      justify-content: center;
+      min-inline-size: var(--_size);
+      color: var(--parley-color-text-muted);
+
+      &::before {
+        content: "…";
+      }
+    }
+
+    @media (forced-colors: active) {
+      & [aria-current="page"] {
+        border-color: Highlight;
+        color: HighlightText;
+        background: Highlight;
+      }
+
+      & :focus-visible {
+        outline-color: Highlight;
+      }
+    }
+  }
+}

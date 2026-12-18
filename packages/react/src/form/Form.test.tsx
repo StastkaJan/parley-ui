@@ -1,0 +1,260 @@
+import { render, screen } from "@testing-library/react"
+import { userEvent } from "@testing-library/user-event"
+import { createRef, useState } from "react"
+import { describe, expect, test, vi } from "vitest"
+import { Button } from "../button"
+import { Field } from "../field"
+import { Input } from "../input"
+import { ParleyProvider } from "../provider"
+import { expectNoAxeViolations } from "../test/axe"
+import { ErrorSummary, Form, type FormProps } from "."
+
+function Signup({ summary = true, ...props }: FormProps & { summary?: boolean }) {
+  return (
+    <Form {...props}>
+      {summary && <ErrorSummary />}
+      <Field.Root required>
+        <Field.Label>Name</Field.Label>
+        <Input name="name" />
+        <Field.Error />
+      </Field.Root>
+      <Field.Root required>
+        <Field.Label>Email</Field.Label>
+        <Input name="email" type="email" />
+        <Field.Error>Enter an email address like name@example.com</Field.Error>
+      </Field.Root>
+      <Button type="submit">Create account</Button>
+    </Form>
+  )
+}
+
+const name = () => screen.getByRole("textbox", { name: /^Name/ })
+const email = () => screen.getByRole("textbox", { name: /^Email/ })
+const submit = () => userEvent.click(screen.getByRole("button", { name: "Create account" }))
+const summary = () => screen.queryByRole("alert")?.parentElement ?? null
+const links = () => screen.queryAllByRole("link").map((l) => l.textContent)
+
+describe("Form + ErrorSummary", () => {
+  test("nothing shows before the first submit", () => {
+    render(<Signup />)
+    expect(summary()).toBeNull()
+    expect(name().getAttribute("aria-invalid")).toBeNull()
+    expect(screen.getByRole("button").closest("form")!.noValidate).toBe(true)
+  })
+
+  test("a failed submit: summary with a title and one link per error in DOM order, focused; onSubmit not called", async () => {
+    const onSubmit = vi.fn()
+    render(<Signup onSubmit={onSubmit} />)
+    await submit()
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByRole("heading", { level: 2, name: "There is a problem" })).toBeTruthy()
+    expect(links()).toEqual(["Name is required", "Enter an email address like name@example.com"])
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    expect(summary()!.tabIndex).toBe(-1)
+  })
+
+  test("errors show through Field: aria-invalid, Field.Error text, aria-describedby", async () => {
+    render(<Signup />)
+    await submit()
+    expect(name().getAttribute("aria-invalid")).toBe("true")
+    expect(name()).toHaveAccessibleDescription("Name is required")
+    expect(email()).toHaveAccessibleDescription("Enter an email address like name@example.com")
+  })
+
+  test("keyboard: Tab to a summary link and Enter focuses its field; clicking does too", async () => {
+    render(<Signup />)
+    await submit()
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    await userEvent.tab()
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: "Name is required" }))
+    await userEvent.tab()
+    expect(document.activeElement).toBe(screen.getByRole("link", { name: /email address/ }))
+    await userEvent.keyboard("{Enter}")
+    expect(document.activeElement).toBe(email())
+    await userEvent.click(screen.getByRole("link", { name: "Name is required" }))
+    expect(document.activeElement).toBe(name())
+    expect(location.hash).toBe("")
+  })
+
+  test("fixing a field removes its error and its link; a type error gets the invalid message", async () => {
+    render(
+      <Form>
+        <ErrorSummary />
+        <Field.Root required>
+          <Field.Label>Email</Field.Label>
+          <Input type="email" />
+          <Field.Error />
+        </Field.Root>
+        <Field.Root required>
+          <Field.Label>Name</Field.Label>
+          <Input />
+          <Field.Error />
+        </Field.Root>
+        <Button type="submit">Send</Button>
+      </Form>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["Email is required", "Name is required"])
+    await userEvent.type(email(), "nope")
+    expect(links()).toEqual(["Email is not valid", "Name is required"])
+    await userEvent.type(email(), "@example.com")
+    expect(links()).toEqual(["Name is required"])
+    expect(email().getAttribute("aria-invalid")).toBeNull()
+    await userEvent.type(name(), "Ada")
+    expect(summary()).toBeNull()
+  })
+
+  test("a valid submit calls onSubmit with the native event and shows no summary", async () => {
+    const onSubmit = vi.fn((event: { preventDefault: () => void; currentTarget: HTMLFormElement }) => {
+      event.preventDefault()
+      return Object.fromEntries(new FormData(event.currentTarget))
+    })
+    render(<Signup onSubmit={onSubmit} />)
+    await userEvent.type(name(), "Ada")
+    await userEvent.type(email(), "ada@example.com")
+    await submit()
+    expect(onSubmit).toHaveBeenCalledOnce()
+    expect(onSubmit.mock.results[0]!.value).toEqual({ name: "Ada", email: "ada@example.com" })
+    expect(summary()).toBeNull()
+  })
+
+  test("native hooks: invalid events fire, setCustomValidity text is used as is", async () => {
+    const onInvalid = vi.fn()
+    render(
+      <Form>
+        <ErrorSummary />
+        <Field.Root>
+          <Field.Label>Code</Field.Label>
+          <Input
+            onInvalid={onInvalid}
+            onChange={(e) =>
+              e.currentTarget.setCustomValidity(e.currentTarget.value === "x" ? "Code x is taken" : "")
+            }
+          />
+          <Field.Error />
+        </Field.Root>
+        <Button type="submit">Send</Button>
+      </Form>,
+    )
+    await userEvent.type(screen.getByRole("textbox"), "x")
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(onInvalid).toHaveBeenCalledOnce()
+    expect(links()).toEqual(["Code x is taken"])
+  })
+
+  test("errors set by the app after submit (server errors) join the summary and move focus to it", async () => {
+    function Server() {
+      const [taken, setTaken] = useState(false)
+      return (
+        <Form
+          onSubmit={(e) => {
+            e.preventDefault()
+            setTaken(true)
+          }}
+        >
+          <ErrorSummary />
+          <Field.Root invalid={taken}>
+            <Field.Label>Username</Field.Label>
+            <Input defaultValue="ada" />
+            <Field.Error>That username is taken</Field.Error>
+          </Field.Root>
+          <Button type="submit">Send</Button>
+        </Form>
+      )
+    }
+    render(<Server />)
+    expect(summary()).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["That username is taken"])
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+  })
+
+  test("a second failed submit focuses the summary again", async () => {
+    render(<Signup />)
+    await submit()
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    await userEvent.click(screen.getByRole("link", { name: "Name is required" }))
+    expect(document.activeElement).toBe(name())
+    await submit()
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+  })
+
+  test("without an ErrorSummary, a failed submit focuses the first invalid control", async () => {
+    render(<Signup summary={false} />)
+    await submit()
+    expect(document.activeElement).toBe(name())
+    expect(name().getAttribute("aria-invalid")).toBe("true")
+  })
+
+  test("reset clears the errors and the summary", async () => {
+    render(
+      <Form>
+        <ErrorSummary />
+        <Field.Root required>
+          <Field.Label>Name</Field.Label>
+          <Input />
+          <Field.Error />
+        </Field.Root>
+        <Button type="submit">Send</Button>
+        <Button type="reset">Clear</Button>
+      </Form>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(summary()).not.toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }))
+    expect(summary()).toBeNull()
+    expect(name().getAttribute("aria-invalid")).toBeNull()
+  })
+
+  test("messages: from the prop and from the provider", async () => {
+    const { unmount } = render(<Signup messages={{ valueMissing: (l) => `Fill in ${l}` }} />)
+    await submit()
+    expect(links()[0]).toBe("Fill in Name")
+    unmount()
+    render(
+      <ParleyProvider messages={{ formValidation: { summaryTitle: "Opravte chyby" } }}>
+        <Signup />
+      </ParleyProvider>,
+    )
+    await submit()
+    expect(screen.getByRole("heading", { name: "Opravte chyby" })).toBeTruthy()
+    expect(links()[0]).toBe("Name is required")
+  })
+
+  test("pass-through: className, rest props and ref on Form and ErrorSummary", async () => {
+    const formRef = createRef<HTMLFormElement>()
+    const summaryRef = createRef<HTMLDivElement>()
+    render(
+      <Form ref={formRef} className="f" data-testid="form">
+        <ErrorSummary ref={summaryRef} className="s" data-testid="summary" />
+        <Field.Root required>
+          <Field.Label>Name</Field.Label>
+          <Input />
+          <Field.Error />
+        </Field.Root>
+        <Button type="submit">Send</Button>
+      </Form>,
+    )
+    expect(formRef.current).toBe(screen.getByTestId("form"))
+    expect(formRef.current?.className).toBe("parley-form f")
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(summaryRef.current).toBe(screen.getByTestId("summary"))
+    expect(summaryRef.current?.className).toBe("parley-error-summary s")
+  })
+
+  test("ErrorSummary outside Form throws", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    expect(() => render(<ErrorSummary />)).toThrow("ErrorSummary must be used inside Form")
+    error.mockRestore()
+  })
+
+  test("axe: before submit, with the summary shown, after following a link", async () => {
+    render(<Signup />)
+    await expectNoAxeViolations()
+    await submit()
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    await expectNoAxeViolations()
+    await userEvent.click(screen.getByRole("link", { name: "Name is required" }))
+    await expectNoAxeViolations()
+  })
+})
