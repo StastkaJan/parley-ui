@@ -18,6 +18,8 @@ export async function gotoStory(page: Page, id: string, globals: StoryGlobals = 
 
 /** WCAG-tagged axe run; page-level rules (landmarks, h1) are out of scope on a bare story. */
 export async function expectNoAxeViolations(page: Page): Promise<void> {
+  // Storybook's a11y addon runs axe after each render; a second run while it is busy throws "Axe is already running".
+  await page.waitForFunction(() => !(window as { axe?: { _running?: boolean } }).axe?._running)
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
     .analyze()

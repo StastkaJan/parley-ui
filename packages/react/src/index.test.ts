@@ -8,6 +8,7 @@ const EXPORTS = [
   "Dialog",
   "Field",
   "Input",
+  "Menu",
   "ParleyProvider",
   "Popover",
   "cs",
