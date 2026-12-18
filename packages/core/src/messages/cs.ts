@@ -11,4 +11,7 @@ export const cs: Messages = {
   field: {
     requiredMark: "*",
   },
+  passwordInput: {
+    show: "Zobrazit heslo",
+  },
 }

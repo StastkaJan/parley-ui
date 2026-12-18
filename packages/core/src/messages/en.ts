@@ -9,6 +9,9 @@ export const en = {
   field: {
     requiredMark: "*",
   },
+  passwordInput: {
+    show: "Show password",
+  },
 }
 
 export type Messages = typeof en
