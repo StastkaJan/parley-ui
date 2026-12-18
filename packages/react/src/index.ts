@@ -1,3 +1,4 @@
+export { Accordion, type AccordionItemProps, type AccordionRootProps } from "./accordion"
 export { Alert, type AlertRootProps } from "./alert"
 export { AlertDialog, type AlertDialogRootProps } from "./alert-dialog"
 export { Avatar, type AvatarImageProps, type AvatarRootProps } from "./avatar"

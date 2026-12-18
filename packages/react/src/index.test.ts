@@ -3,6 +3,7 @@ import * as api from "."
 
 // The public surface. Adding or removing a name here is an API change: it needs a changeset (CONTRIBUTING.md §3).
 const EXPORTS = [
+  "Accordion",
   "AlertDialog",
   "Alert",
   "Avatar",
