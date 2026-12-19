@@ -122,9 +122,13 @@ describe("CheckboxGroup", () => {
     expect(box("Ham")).not.toBeChecked()
   })
 
-  test("disabled disables every item and select all", () => {
+  test("disabled disables every item and select all, on the input itself and its data-disabled hook", () => {
     render(<Toppings disabled selectAll="All" />)
-    for (const name of ["All", "Cheese", "Ham", "Olives"]) expect(box(name)).toBeDisabled()
+    for (const name of ["All", "Cheese", "Ham", "Olives"]) {
+      expect(box(name)).toBeDisabled()
+      expect(box(name).hasAttribute("disabled")).toBe(true)
+      expect(box(name).closest("label")?.dataset.disabled).toBe("true")
+    }
   })
 
   test("pass-through: className, rest props and ref on the fieldset", () => {
