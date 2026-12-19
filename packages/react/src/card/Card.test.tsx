@@ -31,7 +31,7 @@ describe("Card", () => {
 
   test("level picks h2 to h6", () => {
     for (const level of [2, 3, 4, 5, 6] as const) {
-      const { unmount } = render(<Card.Title level={level}>Title</Card.Title>)
+      const { unmount } = render(<Card.Title headingLevel={level}>Title</Card.Title>)
       expect(screen.getByRole("heading", { level }).tagName).toBe(`H${level}`)
       unmount()
     }

@@ -53,7 +53,7 @@ export function DeleteButton() {
 }
 ```
 
-Components with several parts are objects (`Dialog.Root`, `Dialog.Trigger` …). Every part accepts `className`, the native props of its element and `ref`. Props types are exported for roots and for parts with their own props (`DialogRootProps`, `PopoverCloseButtonProps` …). For any other part, use `ComponentProps<typeof Dialog.Body>`.
+Components with several parts are objects (`Dialog.Root`, `Dialog.Trigger` …). Every part that renders an element accepts `className`, the native props of that element and `ref`. Roots that render nothing (`Dialog.Root`, `AlertDialog.Root`, `Drawer.Root`, `Popover.Root`, `Menu.Root`, `ContextMenu.Root`, `Tooltip.Root`, `HoverCard.Root`) take only their own props. Props types are exported for roots and for parts with their own props (`DialogRootProps`, `PopoverCloseButtonProps` …). For any other part, use `ComponentProps<typeof Dialog.Body>`.
 
 ## Optional: the provider
 

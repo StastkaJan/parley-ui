@@ -28,12 +28,12 @@ function Header({ className, ...rest }: ComponentProps<"div">) {
 
 export interface CardTitleProps extends ComponentProps<"h3"> {
   /** Heading level, to fit the page outline. */
-  level?: 2 | 3 | 4 | 5 | 6 | undefined
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
 }
 
 /** The card's heading, `h3` by default. */
-function Title({ level = 3, className, ...rest }: CardTitleProps) {
-  const Heading = `h${level}` as const
+function Title({ headingLevel = 3, className, ...rest }: CardTitleProps) {
+  const Heading = `h${headingLevel}` as const
   return (
     <Heading data-scope="card" data-part="title" className={cx("parley-card-title", className)} {...rest} />
   )

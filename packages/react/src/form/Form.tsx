@@ -120,13 +120,16 @@ function focusControl(id: string) {
 export interface ErrorSummaryProps extends ComponentProps<"div"> {
   /** Overrides the `formValidation` messages. */
   messages?: Partial<Messages["formValidation"]> | undefined
+  /** Level of the summary's heading, to fit the page outline. */
+  headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
 }
 
 /** After a failed submit: a titled box that lists every `Field.Error` as a link to its control, and takes focus. Renders nothing while there are no errors. Place it at the top of `Form`. */
-export function ErrorSummary({ messages, className, ref, ...rest }: ErrorSummaryProps) {
+export function ErrorSummary({ messages, headingLevel = 2, className, ref, ...rest }: ErrorSummaryProps) {
   const form = use(FormContext)
   if (!form) throw new Error("ErrorSummary must be used inside Form")
   const m = useMessages("formValidation", messages)
+  const Heading = `h${headingLevel}` as const
   const node = useRef<HTMLDivElement>(null)
   const { shown, attempt, summaryRef } = form
   const visible = shown.length > 0
@@ -153,9 +156,9 @@ export function ErrorSummary({ messages, className, ref, ...rest }: ErrorSummary
       {...rest}
     >
       <div role="alert">
-        <h2 data-scope="error-summary" data-part="title" className="parley-error-summary-title">
+        <Heading data-scope="error-summary" data-part="title" className="parley-error-summary-title">
           {m.summaryTitle}
-        </h2>
+        </Heading>
         <ul data-scope="error-summary" data-part="list">
           {shown.map((error) => (
             <li key={error.id}>

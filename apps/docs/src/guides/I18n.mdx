@@ -28,7 +28,8 @@ Type it against `Messages`, so a missing key is a type error:
 import type { Messages } from "parley-ui"
 
 export const de: Messages = {
-  common: { close: "Schließen", loading: "Wird geladen" },
+  dialog: { close: "Schließen" },
+  spinner: { loading: "Wird geladen" },
   // …every slice of `en`
 }
 ```

@@ -1,1 +1,1 @@
-export { ContextMenu } from "./ContextMenu"
+export { ContextMenu, type ContextMenuRootProps } from "./ContextMenu"
