@@ -34,7 +34,7 @@ export interface MenuRootProps {
   placement?: Placement
   /** Arrow keys wrap from the last item to the first and back. Default `false`. */
   loopFocus?: boolean
-  /** Close the whole menu after an item is chosen. Default `true`. */
+  /** Close the whole menu after a `Menu.Item` is chosen. Checkbox and radio items never close it. Default `true`. */
   closeOnSelect?: boolean
   /** Called with the `value` of the chosen item. */
   onSelect?: (value: string) => void
@@ -185,7 +185,7 @@ function Option({
   onCheckedChange: (checked: boolean) => void
 }) {
   const { api } = useMenuContext(type === "checkbox" ? "CheckboxItem" : "RadioItem")
-  const option = { type, value, checked, disabled, onCheckedChange }
+  const option = { type, value, checked, disabled, onCheckedChange, closeOnSelect: false }
   return (
     <div
       {...mergeProps(api.getOptionItemProps(option), { className: cx("parley-menu-item", className) }, rest)}
