@@ -123,6 +123,11 @@
         &:focus-visible::before {
           outline-color: Highlight;
         }
+
+        &[aria-invalid="true"]::before {
+          border-width: var(--parley-ring-width);
+          border-style: dashed;
+        }
       }
     }
   }

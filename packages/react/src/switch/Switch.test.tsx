@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { createRef } from "react"
 import { describe, expect, test, vi } from "vitest"
+import { cdp } from "vitest/browser"
 import { Field } from "../field"
 import { expectNoAxeViolations } from "../test/axe"
 import { Switch } from "."
@@ -167,6 +168,29 @@ describe("Switch", () => {
     )
     expect(control().hasAttribute("aria-invalid")).toBe(false)
     expect(control().closest("label")?.hasAttribute("data-invalid")).toBe(false)
+  })
+
+  test("forced colors: an invalid switch has a thicker dashed track border, not just a colour", async () => {
+    await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] })
+    try {
+      render(
+        <>
+          <Switch label="Valid" />
+          <Switch label="Invalid" invalid />
+          <Switch label="Invalid on" invalid defaultChecked />
+        </>,
+      )
+      expect(matchMedia("(forced-colors: active)").matches).toBe(true)
+      const track = (name: string) => getComputedStyle(screen.getByRole("switch", { name }), "::before")
+      expect(track("Valid").borderStyle).toBe("solid")
+      expect(track("Valid").borderWidth).toBe("1px")
+      for (const name of ["Invalid", "Invalid on"]) {
+        expect(track(name).borderStyle).toBe("dashed")
+        expect(track(name).borderWidth).toBe("2px")
+      }
+    } finally {
+      await cdp().send("Emulation.setEmulatedMedia", { features: [] })
+    }
   })
 
   test("pass-through: className on the label, rest props and ref on the input", () => {
