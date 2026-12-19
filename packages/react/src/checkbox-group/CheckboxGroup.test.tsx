@@ -173,6 +173,27 @@ describe("CheckboxGroup", () => {
     for (const name of names) expect(box(name).hasAttribute("aria-invalid")).toBe(false)
   })
 
+  test("inside Field.Root: the group carries the field's description and error; no item or select all takes the field id; invalid still reaches the items through the group", () => {
+    const { container } = render(
+      <Field.Root invalid>
+        <Toppings selectAll="All toppings" />
+        <Field.Description>Pick at least one.</Field.Description>
+        <Field.Error>Choose a topping.</Field.Error>
+      </Field.Root>,
+    )
+    const group = screen.getByRole("group", { name: "Toppings" })
+    expect(group).toHaveAccessibleDescription("Pick at least one. Choose a topping.")
+    const ids = [...container.querySelectorAll("[id]")].map((el) => el.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const name of ["All toppings", "Cheese", "Ham", "Olives"]) {
+      const item = box(name) as HTMLInputElement
+      expect(item.getAttribute("aria-describedby")).toBeNull()
+      expect(item.getAttribute("aria-invalid")).toBe("true")
+      expect(item.required).toBe(false)
+    }
+    expect(screen.getByText("Pick at least one.").id).not.toBe("")
+  })
+
   test("pass-through: className, rest props and ref on the fieldset", () => {
     const ref = createRef<HTMLFieldSetElement>()
     render(<Toppings ref={ref} className="mine" data-testid="g" aria-describedby="hint" />)

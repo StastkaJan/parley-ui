@@ -36,9 +36,10 @@ export function CheckboxGroup({
   className,
   children,
   ref,
+  "aria-describedby": ownDescribedBy,
   ...rest
 }: CheckboxGroupProps) {
-  const field = useField()
+  const field = useField({ "aria-describedby": ownDescribedBy })
   const isInvalid = invalid ?? !!field["aria-invalid"]
   const [checked, setChecked] = useControllableState({ value, defaultValue, onChange: onValueChange })
   const root = useRef<HTMLFieldSetElement>(null)
@@ -85,6 +86,7 @@ export function CheckboxGroup({
       data-invalid={isInvalid || undefined}
       data-select-all={selectAll !== undefined || undefined}
       disabled={disabled || undefined}
+      aria-describedby={field["aria-describedby"]}
       className={cx("parley-checkbox-group", className)}
       ref={composeRefs(ref, root)}
       {...rest}
@@ -92,18 +94,20 @@ export function CheckboxGroup({
       <legend data-scope="checkbox-group" data-part="legend">
         {legend}
       </legend>
-      {selectAll !== undefined && (
-        <Checkbox
-          label={selectAll}
-          checked={parentState}
-          onCheckedChange={toggleAll}
-          disabled={disabled || enabled.length === 0}
-          invalid={isInvalid}
-        />
-      )}
-      <div data-scope="checkbox-group" data-part="items">
-        <CheckboxGroupContext value={context}>{children}</CheckboxGroupContext>
-      </div>
+      <CheckboxGroupContext value={context}>
+        {selectAll !== undefined && (
+          <Checkbox
+            label={selectAll}
+            checked={parentState}
+            onCheckedChange={toggleAll}
+            disabled={disabled || enabled.length === 0}
+            invalid={isInvalid}
+          />
+        )}
+        <div data-scope="checkbox-group" data-part="items">
+          {children}
+        </div>
+      </CheckboxGroupContext>
     </fieldset>
   )
 }

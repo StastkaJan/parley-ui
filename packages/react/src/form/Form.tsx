@@ -1,5 +1,5 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import type { MessageOverrides, Messages } from "@parley-ui/core/messages"
+import { resolveMessages, type MessageOverrides, type Messages } from "@parley-ui/core/messages"
 import { use, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react"
 import { useMessages } from "../provider"
 import { FormContext, type FormContextValue, type FormError } from "./context"
@@ -162,7 +162,7 @@ export function ErrorSummary({ messages, headingLevel = 2, className, ref, ...re
   const Heading = `h${headingLevel}` as const
   const node = useRef<HTMLDivElement>(null)
   const { shown, attempt, returnFocus } = form
-  const own = { ...form.messages, ...messages }
+  const own = resolveMessages("formValidation", form.messages, messages)
   const text = ({ message, native }: FormError) =>
     !native
       ? message
