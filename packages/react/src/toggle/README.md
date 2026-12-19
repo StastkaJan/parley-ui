@@ -17,7 +17,7 @@ A button that switches between on and off.
 | `variant` | `"outline" \| "ghost"` | `"outline"` | Visual weight |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Height from `--parley-size-control-*` |
 
-Rest props, `className` and `ref` go to the `<button>`. `onClick` runs before the state changes. Children are the label and any icon; an icon-only toggle needs `aria-label`. Keep the label the same in both states: the state is announced from `aria-pressed`.
+Rest props, `className` and `ref` go to the `<button>`. `onClick` runs before the state changes; calling `event.preventDefault()` in it keeps the state. Children are the label and any icon; an icon-only toggle needs `aria-label`. Keep the label the same in both states: the state is announced from `aria-pressed`.
 
 ## Anatomy
 `button.parley-toggle[data-scope="toggle"][data-part="root"][data-state="on|off"][data-variant][data-size][aria-pressed]`
@@ -43,5 +43,5 @@ None. All text comes from the consumer.
 
 ## Tests
 - Name, role and `aria-pressed`; Tab, Space and Enter flip the state and keep focus.
-- Uncontrolled (`defaultPressed`) and controlled; disabled does not toggle.
+- Uncontrolled (`defaultPressed`) and controlled; disabled does not toggle; `preventDefault()` in `onClick` does not toggle.
 - Pass-through of `className`, rest props, `onClick` and `ref`; axe off, on, disabled, every variant and size.
