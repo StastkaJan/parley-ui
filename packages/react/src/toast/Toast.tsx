@@ -28,8 +28,11 @@ export interface ToastOptions {
   action?: ToastAction | undefined
 }
 
-/** The store `createToaster` returns. Each call returns the toast's id. */
+declare const toasterBrand: unique symbol
+
+/** The store `createToaster` returns. Each call returns the toast's id. Only `createToaster` makes one. */
 export interface ToasterStore {
+  readonly [toasterBrand]: true
   create(options: ToastOptions): string
   success(options: Omit<ToastOptions, "type">): string
   error(options: Omit<ToastOptions, "type">): string
@@ -62,7 +65,7 @@ export function createToaster({
   }) as unknown as ToasterStore
 }
 
-export interface ToasterProps extends Omit<ComponentProps<"div">, "children"> {
+export interface ToasterProps extends Omit<ComponentProps<"div">, "children" | "id"> {
   /** The store from `createToaster`. */
   toaster: ToasterStore
   /** Overrides the `toast` messages. */
@@ -77,6 +80,7 @@ export function Toaster({ toaster, messages, className, ref, ...rest }: ToasterP
   const store = toaster as unknown as toast.Store<ReactNode>
   const service = useMachine(toast.group.machine, { id: useId(), store, dir })
   const api = toast.group.connect(service, normalizeProps)
+  const group = api.getGroupProps()
   const hotkey = store.attrs.hotkey
     .map((key) => key.replace(/Key|Digit/g, ""))
     .map((key) => key[0]!.toUpperCase() + key.slice(1))
@@ -85,13 +89,14 @@ export function Toaster({ toaster, messages, className, ref, ...rest }: ToasterP
     <Portal>
       <div
         {...mergeProps(
-          api.getGroupProps(),
+          group,
           {
             "aria-label": `${m.region} (${hotkey})`,
             className: cx("parley-toaster", className),
           },
           rest,
         )}
+        id={group.id}
         data-parley-theme={theme}
         ref={ref}
       >

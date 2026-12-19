@@ -126,6 +126,19 @@ describe("Toast", () => {
     expect(document.activeElement).toBe(inside)
   })
 
+  test("an id cannot replace the region id that Alt+T looks for", async () => {
+    const toaster = createToaster({ duration: 10_000 })
+    // @ts-expect-error Toaster takes no id
+    render(<Toaster toaster={toaster} id="mine" />)
+    expect(region().id).not.toBe("mine")
+    act(() => {
+      toaster.create({ title: "Saved" })
+    })
+    await screen.findByRole("status", { name: "Saved" })
+    await userEvent.keyboard("{Alt>}t{/Alt}")
+    await vi.waitFor(() => expect(region().contains(document.activeElement)).toBe(true))
+  })
+
   test("messages: region and close labels from the provider and the prop", async () => {
     const toaster = createToaster({ duration: 10_000 })
     const { rerender } = render(

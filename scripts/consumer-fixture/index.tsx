@@ -4,6 +4,7 @@ import {
   Dialog,
   ParleyProvider,
   Popover,
+  Toaster,
   ToggleGroup,
   useControllableState,
   useMessages,
@@ -50,4 +51,20 @@ export function Wrapper({ invalid, open, placement, label, closeText }: WrapperP
       </Popover.Root>
     </>
   )
+}
+
+const handMade = {
+  create: () => "",
+  success: () => "",
+  error: () => "",
+  warning: () => "",
+  info: () => "",
+  loading: () => "",
+  update: () => {},
+  dismiss: () => {},
+}
+
+export function HandMadeStore() {
+  // @ts-expect-error only createToaster makes a ToasterStore
+  return <Toaster toaster={handMade} />
 }

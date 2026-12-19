@@ -16,10 +16,10 @@ toaster.create({ title: "Message deleted", action: { label: "Undo", onClick: und
 
 | Item | Props | Notes |
 |---|---|---|
-| `createToaster(options?)` | `placement = "bottom-end"`, `duration?` | Make one per app, outside render. Toasts stack until hovered or focused; Alt+T moves focus to them |
+| `createToaster(options?)` | `placement = "bottom-end"`, `duration?` | Returns a `ToasterStore`, which only `createToaster` can make (the type is branded). Make one per app, outside render. Toasts stack until hovered or focused; Alt+T moves focus to them |
 | store methods | `create`, `success`, `error`, `warning`, `info`, `loading`, `update(id, options)`, `dismiss(id?)` | `create` returns the id; pass your own `id` to update or dismiss a toast later |
 | toast options (`ToastOptions`) | `title`, `description`, `type: ToastType`, `duration`, `action: { label, onClick }`, `id` | `loading` toasts stay until updated |
-| `<Toaster>` | `toaster`, `messages?` + div props | Renders the region in a portal. `className`, rest props and `ref` go on the region, after its machine props, so an explicit `aria-label` replaces the default name |
+| `<Toaster>` | `toaster`, `messages?` + div props | Renders the region in a portal. `className`, rest props and `ref` go on the region, after its machine props, so an explicit `aria-label` replaces the default name. No `id`: the machine finds the region by its own id (Alt+T) |
 
 ## Anatomy
 `[data-scope="toast"]` with `data-part` = `group` (`.parley-toaster[data-placement]`), `root` (`.parley-toast[data-type][data-state]`), `content`, `title`, `description`, `action-trigger`, `close-trigger`. The group is portaled to `document.body` and carries the nearest `ParleyProvider` theme as `data-parley-theme`, so a theme scope still applies.
@@ -54,5 +54,5 @@ toaster.create({ title: "Message deleted", action: { label: "Undo", onClick: und
 - Status in a polite region with name, description and `data-type`.
 - Close button, Escape, action and duration dismiss; `update` and `dismiss` through the store.
 - Alt+T moves focus to the toasts; while a modal dialog is open it does not, and the region is not `inert`.
-- Pass-through: `className`, rest props and `ref` on the region, which keeps its machine props.
+- Pass-through: `className`, rest props and `ref` on the region, which keeps its machine props; an `id` is a type error and cannot replace the region id, so Alt+T still works.
 - Messages from the provider and the prop; the region name ends with the store's hotkey; axe with a toast shown.
