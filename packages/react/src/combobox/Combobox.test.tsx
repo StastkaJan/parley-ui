@@ -175,6 +175,27 @@ describe("Combobox", () => {
     await vi.waitFor(() => expect(input().value).toBe("Pol"))
   })
 
+  test("readOnly: the input is read-only, the list does not open, and the value stays", async () => {
+    render(<Example readOnly name="lang" defaultValue={["en"]} />)
+    expect(input().readOnly).toBe(true)
+    await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))
+    input().focus()
+    await userEvent.keyboard("{ArrowDown}{Enter}")
+    expect(screen.queryByRole("listbox")).toBeNull()
+    expect(new FormData(screen.getByTestId("form") as HTMLFormElement).getAll("lang")).toEqual(["en"])
+  })
+
+  test("RTL: dir from the provider reaches the root, the input and the portalled list", async () => {
+    render(
+      <ParleyProvider dir="rtl">
+        <Example defaultOpen />
+      </ParleyProvider>,
+    )
+    expect(input().closest(".parley-combobox")!.getAttribute("dir")).toBe("rtl")
+    expect(input().getAttribute("dir")).toBe("rtl")
+    expect(listbox().getAttribute("dir")).toBe("rtl")
+  })
+
   test("groups get their labels as names", async () => {
     render(<Example groupBy={(item) => item.family} />)
     await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))

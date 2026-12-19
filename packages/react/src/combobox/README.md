@@ -85,5 +85,6 @@ Known risks to watch: VoiceOver on macOS has a history of not reading `aria-acti
 - Typing filters ignoring case and accents; empty state; Escape closes. Reopening after a filtered pick shows every item.
 - Clicking the toggle and options; disabled options can't be picked; `multiple` keeps the list open, submits hidden inputs, and the clear button empties the value.
 - `required`: a pick lets the form submit in `multiple` mode although the input is empty; typed text without a pick is invalid. Form reset restores the default value and text, and `defaultInputValue` over typed text.
+- `readOnly`: the input is read-only, the list does not open, the value stays. RTL: the provider's `dir` reaches the root, the input and the portalled list.
 - Groups are named; controlled `value`, `inputValue` and `open`; invalid and disabled from `Field`; pass-through; messages from the prop and the provider; parts outside the root throw; axe closed, open with groups and a selection, empty, invalid.
 - E2E (`e2e/combobox.spec.ts`): keyboard, typing, filtering, Escape, selection and axe while open, in Chromium, Firefox and WebKit.

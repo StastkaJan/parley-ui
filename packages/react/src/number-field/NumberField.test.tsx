@@ -114,6 +114,26 @@ describe("NumberField", () => {
     expect(onSubmit).toHaveBeenCalledOnce()
   })
 
+  test("readOnly: arrows and Page keys do not change the value", async () => {
+    const onValueChange = vi.fn()
+    render(<Days readOnly onValueChange={onValueChange} />)
+    box().focus()
+    await userEvent.keyboard("{PageUp}{PageDown}{ArrowUp}")
+    await new Promise((r) => setTimeout(r, 50))
+    expect(box().value).toBe("30")
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  test("form: the hidden input joins a form by id from outside it", () => {
+    render(
+      <>
+        <form id="trip" data-testid="trip" />
+        <NumberField aria-label="Days" name="days" defaultValue={30} form="trip" />
+      </>,
+    )
+    expect(new FormData(screen.getByTestId("trip") as HTMLFormElement).get("days")).toBe("30")
+  })
+
   test("letters are rejected while typing", async () => {
     render(<Days />)
     await userEvent.clear(box())
