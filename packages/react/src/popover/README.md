@@ -31,7 +31,7 @@ Non-modal floating content anchored to a trigger: a small form, filters, details
 
 ## Accessibility
 - `role="dialog"` without `aria-modal`; the page stays reachable (not inert) unless `modal`.
-- Always named: `aria-labelledby` points at the Title, or at the trigger when there is no Title and no `aria-label` on Content.
+- Always named: `aria-labelledby` points at the Title, or at the trigger when there is no Title and no `aria-label` on Content. `Popover.Title` registers itself before paint, so focus never enters while the name is still the trigger's.
 - Shares the layer stack with Dialog and Menu: Escape closes the topmost layer only.
 - Known limit: the content does not cap its own height, because `overflow` would clip the arrow. For tall content, put a scrolling element inside and give it `max-block-size: var(--available-height)` (set by the positioner).
 
@@ -49,6 +49,7 @@ Non-modal floating content anchored to a trigger: a small form, filters, details
 ## Tests
 - Opens below the trigger with focus inside, name, description; Escape returns focus; Tab out closes; outside click closes; outside stays reachable.
 - Inside a Dialog, Escape closes the popover first, then the dialog.
+- On the first open, focus enters content already labelled by its Title.
 - Without a Title it is named by the trigger (axe `aria-dialog-name` enabled for that test); an `aria-label` on Content wins.
 - `modal` makes the outside inert; `closeOnEscape={false}` and `closeOnInteractOutside={false}` keep it open; `autoFocus={false}` leaves focus on the trigger; `gutter` changes the gap by its value; right-to-left content has `direction: rtl`.
 - Controlled; pass-through; messages; parts outside the root throw; axe closed and open.

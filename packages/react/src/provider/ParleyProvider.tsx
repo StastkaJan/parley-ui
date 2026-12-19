@@ -22,7 +22,7 @@ export interface ParleyProviderProps {
   locale?: string
   /** Text direction for arrow keys and placement. Inherits from an outer provider. Machines do not read the page's `dir` attribute, so set this for right-to-left pages. */
   dir?: "ltr" | "rtl"
-  /** Sets `data-parley-theme` on the provider's `display: contents` wrapper and on the portaled overlays inside, so a CSS theme applies only inside. Inherits from an outer provider. */
+  /** Sets `data-parley-theme` on the provider's `display: contents` wrapper and on the portaled overlays inside, so a CSS theme applies only inside. Inherits from an outer provider. Overlays render in the innermost theme only: put shared tokens on `:root` or repeat them in the inner theme. */
   theme?: string
   children?: ReactNode
 }

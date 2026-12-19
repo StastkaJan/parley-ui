@@ -117,6 +117,45 @@ describe("Drawer", () => {
     expect(onOpenChange.mock.calls).toEqual([[true], [false], [true], [false]])
   })
 
+  test("without an exit animation onOpenChange is still called once per close", async () => {
+    const onOpenChange = vi.fn()
+    render(
+      <>
+        <style>{`.parley-drawer, .parley-drawer-backdrop { animation: none !important; }`}</style>
+        <Example onOpenChange={onOpenChange} />
+      </>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Filters" }))
+    await waitOpen()
+    await userEvent.keyboard("{Escape}")
+    await waitClosed()
+    await userEvent.click(screen.getByRole("button", { name: "Filters" }))
+    await waitOpen()
+    await userEvent.click(screen.getByRole("button", { name: "Done" }))
+    await waitClosed()
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(onOpenChange.mock.calls).toEqual([[true], [false], [true], [false]])
+  })
+
+  test("a swipe close calls onOpenChange once", async () => {
+    const onOpenChange = vi.fn()
+    render(<Example defaultOpen onOpenChange={onOpenChange} />)
+    await waitOpen()
+    await Promise.all(document.getAnimations().map((animation) => animation.finished))
+    const target = screen.getByText("Narrow down the list.")
+    const { left, top, width, height } = target.getBoundingClientRect()
+    const x = left + width / 2
+    const y = top + height / 2
+    await userEvent.pointer([
+      { keys: "[MouseLeft>]", target, coords: { clientX: x, clientY: y } },
+      ...[1, 2, 3, 4, 5, 6].map((step) => ({ target, coords: { clientX: x + step * 50, clientY: y } })),
+      { keys: "[/MouseLeft]", target, coords: { clientX: x + 300, clientY: y } },
+    ])
+    await waitClosed()
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(onOpenChange.mock.calls).toEqual([[false]])
+  })
+
   test("controlled without updating the state stays open and reports every request", async () => {
     const onOpenChange = vi.fn()
     render(<Example open onOpenChange={onOpenChange} />)

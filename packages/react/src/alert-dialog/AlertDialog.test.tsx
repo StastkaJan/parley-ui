@@ -38,7 +38,7 @@ describe("AlertDialog", () => {
     render(<Example />)
     expect(screen.queryByRole("alertdialog")).toBeNull()
     await userEvent.click(screen.getByRole("button", { name: "Delete project" }))
-    const dialog = screen.getByRole("alertdialog", { name: "Delete this project?" })
+    const dialog = await screen.findByRole("alertdialog", { name: "Delete this project?" })
     expect(dialog).toHaveAccessibleDescription("All files are removed.")
     expect(dialog.getAttribute("aria-modal")).toBe("true")
     await vi.waitFor(() =>
@@ -116,8 +116,8 @@ describe("AlertDialog", () => {
     )
   })
 
-  test("delete flow: finalFocus moves focus to a stable element when the opening button is removed", async () => {
-    function Rows() {
+  test("delete flow: without finalFocus focus falls to body when the opening button is removed; finalFocus moves it to a stable element", async () => {
+    function Rows({ withFinalFocus }: { withFinalFocus: boolean }) {
       const [rows, setRows] = useState(["Alpha", "Beta"])
       const [target, setTarget] = useState<string | null>(null)
       const heading = useRef<HTMLHeadingElement>(null)
@@ -134,7 +134,7 @@ describe("AlertDialog", () => {
           <AlertDialog.Root
             open={target !== null}
             onOpenChange={(open) => !open && setTarget(null)}
-            finalFocus={() => heading.current}
+            {...(withFinalFocus ? { finalFocus: () => heading.current } : {})}
           >
             <AlertDialog.Content>
               <AlertDialog.Title>Delete the row?</AlertDialog.Title>
@@ -152,11 +152,19 @@ describe("AlertDialog", () => {
         </>
       )
     }
-    render(<Rows />)
-    await userEvent.click(screen.getByRole("button", { name: "Delete Alpha" }))
-    await userEvent.click(await screen.findByRole("button", { name: "Delete" }))
-    await waitClosed()
-    expect(screen.queryByRole("button", { name: "Delete Alpha" })).toBeNull()
+    const deleteAlpha = async () => {
+      await userEvent.click(screen.getByRole("button", { name: "Delete Alpha" }))
+      await userEvent.click(await screen.findByRole("button", { name: "Delete" }))
+      await waitClosed()
+      expect(screen.queryByRole("button", { name: "Delete Alpha" })).toBeNull()
+    }
+    const { unmount } = render(<Rows withFinalFocus={false} />)
+    await deleteAlpha()
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(document.activeElement).toBe(document.body)
+    unmount()
+    render(<Rows withFinalFocus />)
+    await deleteAlpha()
     await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Rows" })))
   })
 
