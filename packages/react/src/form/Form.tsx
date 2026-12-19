@@ -126,8 +126,12 @@ export function ErrorSummary({ messages, className, ref, ...rest }: ErrorSummary
   const { shown, attempt } = form
   const visible = shown.length > 0
 
+  const returnTo = useRef<HTMLElement | null>(null)
   useEffect(() => {
-    if (visible) node.current?.focus()
+    if (visible) {
+      returnTo.current = document.activeElement as HTMLElement | null
+      node.current?.focus()
+    } else if (document.activeElement === document.body) returnTo.current?.focus()
   }, [visible, attempt])
 
   if (!visible) return null

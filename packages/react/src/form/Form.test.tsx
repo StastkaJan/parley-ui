@@ -190,6 +190,36 @@ describe("Form + ErrorSummary", () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
   })
 
+  test("a valid submit while an app error is shown, which the app then clears later: focus goes back to the submit button", async () => {
+    function Later() {
+      const [taken, setTaken] = useState(false)
+      return (
+        <Form
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (taken) setTimeout(() => setTaken(false), 50)
+            else setTaken(true)
+          }}
+        >
+          <ErrorSummary />
+          <Field.Root invalid={taken}>
+            <Field.Label>Username</Field.Label>
+            <Input defaultValue="ada" />
+            <Field.Error>That username is taken</Field.Error>
+          </Field.Root>
+          <Button type="submit">Send</Button>
+        </Form>
+      )
+    }
+    render(<Later />)
+    const send = screen.getByRole("button", { name: "Send" })
+    await userEvent.click(send)
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    await userEvent.click(send)
+    await vi.waitFor(() => expect(summary()).toBeNull())
+    expect(document.activeElement).toBe(send)
+  })
+
   test("a control with no Field.Error is listed with its validation message, links to it and gets the summary focus", async () => {
     const onSubmit = vi.fn()
     render(
