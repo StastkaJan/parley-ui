@@ -391,6 +391,18 @@ describe("Form + ErrorSummary", () => {
     expect(links()).toEqual(["Taken — Promo code"])
   })
 
+  test("an undefined key in ErrorSummary's messages falls back to Form's", async () => {
+    render(
+      <Form messages={{ custom: (l, msg) => `${l} (form): ${msg}` }}>
+        <ErrorSummary messages={{ custom: undefined } as unknown as FormProps["messages"]} />
+        <input id="promo" aria-label="Promo code" ref={(el) => el?.setCustomValidity("Taken")} />
+        <Button type="submit">Send</Button>
+      </Form>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["Promo code (form): Taken"])
+  })
+
   test("messages.valueMissing and messages.invalid: ErrorSummary's prop wins over Form's, which wins over the provider; inline text stays Form's", async () => {
     const Two = (props: { form?: FormProps["messages"]; summary?: FormProps["messages"] }) => (
       <Form messages={props.form}>
