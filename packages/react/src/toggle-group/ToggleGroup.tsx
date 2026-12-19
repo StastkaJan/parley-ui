@@ -102,7 +102,10 @@ function Item({ value, disabled, className, ...rest }: ToggleGroupItemProps) {
   const { api, itemIds, variant, size } = useToggleGroupContext("Item")
   if (rest.id) itemIds.set(value, rest.id)
   else itemIds.delete(value)
-  useLayoutEffect(() => () => void itemIds.delete(value), [itemIds, value])
+  useLayoutEffect(() => {
+    if (rest.id) itemIds.set(value, rest.id)
+    return () => void itemIds.delete(value)
+  }, [itemIds, value, rest.id])
   return (
     <button
       data-variant={variant}

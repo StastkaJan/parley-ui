@@ -22,7 +22,7 @@ toaster.create({ title: "Message deleted", action: { label: "Undo", onClick: und
 | `<Toaster>` | `toaster`, `messages?`, `className?` | Renders the region in a portal |
 
 ## Anatomy
-`[data-scope="toast"]` with `data-part` = `group` (`.parley-toaster[data-placement]`), `root` (`.parley-toast[data-type][data-state]`), `content`, `title`, `description`, `action-trigger`, `close-trigger`.
+`[data-scope="toast"]` with `data-part` = `group` (`.parley-toaster[data-placement]`), `root` (`.parley-toast[data-type][data-state]`), `content`, `title`, `description`, `action-trigger`, `close-trigger`. The group is portaled to `document.body` and carries the nearest `ParleyProvider` theme as `data-parley-theme`, so a theme scope still applies.
 
 ## Keyboard
 | Key | Action |
@@ -32,9 +32,10 @@ toaster.create({ title: "Message deleted", action: { label: "Undo", onClick: und
 | Escape on a toast | Dismiss it |
 
 ## Accessibility
-- The group is a `region` named from `toast.region`, with `aria-live="polite"`. Each toast is a `role="status"` named by its title and described by its description.
+- The group is a `region` named from `toast.region` plus the hotkey, e.g. "Notifications (Alt+T)", with `aria-live="polite"`. Each toast is a `role="status"` named by its title and described by its description.
 - Timers pause while the pointer or focus is inside, and while the page is hidden.
 - Don't put the only way to do something in a toast: it disappears. Offer undo elsewhere too, or use `duration: Infinity`.
+- While a modal (Dialog, AlertDialog, Drawer) is open, Alt+T cannot reach the toasts: the modal traps focus, as a modal must. The region is not `inert` (it is a live region), so new toasts are still announced. Don't make a toast fired from inside a modal the only path to an action: put the action in the dialog.
 - Motion uses transitions on `translate`, `scale` and `opacity`; `prefers-reduced-motion: reduce` removes them.
 
 ## Screen readers
@@ -46,10 +47,11 @@ toaster.create({ title: "Message deleted", action: { label: "Undo", onClick: und
 ## Messages
 | Key | en | Use |
 |---|---|---|
-| `toast.region` | `Notifications` | Name of the region |
+| `toast.region` | `Notifications` | Name of the region; the hotkey is appended in parentheses |
 | `toast.close` | `Close` | Name of each close button |
 
 ## Tests
 - Status in a polite region with name, description and `data-type`.
 - Close button, Escape, action and duration dismiss; `update` and `dismiss` through the store.
-- Messages from the provider and the prop; axe with a toast shown.
+- Alt+T moves focus to the toasts; while a modal dialog is open it does not, and the region is not `inert`.
+- Messages from the provider and the prop; the region name ends with the store's hotkey; axe with a toast shown.

@@ -1,7 +1,10 @@
 import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
-import { createRef, useState } from "react"
+import { createRef, useState, type ReactNode } from "react"
 import { describe, expect, test, vi } from "vitest"
+import { Dialog } from "../dialog"
+import { Popover } from "../popover"
+import { ParleyProvider } from "../provider"
 import { expectNoAxeViolations } from "../test/axe"
 import { Tooltip, type TooltipRootProps } from "."
 
@@ -95,6 +98,46 @@ describe("Tooltip", () => {
     await vi.waitFor(() => expect(screen.getAllByRole("tooltip")).toHaveLength(1), { timeout: 2000 })
   })
 
+  test.each([
+    [
+      "dialog",
+      (tip: ReactNode) => (
+        <Dialog.Root>
+          <Dialog.Trigger>Settings</Dialog.Trigger>
+          <Dialog.Content>
+            <Dialog.Title>Settings</Dialog.Title>
+            {tip}
+          </Dialog.Content>
+        </Dialog.Root>
+      ),
+    ],
+    [
+      "popover",
+      (tip: ReactNode) => (
+        <Popover.Root>
+          <Popover.Trigger>Settings</Popover.Trigger>
+          <Popover.Content>
+            <Popover.Title>Settings</Popover.Title>
+            {tip}
+          </Popover.Content>
+        </Popover.Root>
+      ),
+    ],
+  ])("Escape inside a %s closes only the tooltip, a second Escape closes the layer", async (_, wrap) => {
+    render(wrap(<Example openDelay={0} />))
+    const layer = () => screen.getByRole("dialog", { name: "Settings" })
+    await userEvent.click(screen.getByRole("button", { name: "Settings" }))
+    await vi.waitFor(() => expect(layer().contains(document.activeElement)).toBe(true))
+    await userEvent.hover(trigger())
+    await waitOpen()
+    await userEvent.keyboard("{Escape}")
+    await waitClosed()
+    await sleep(500)
+    expect(layer().dataset.state).toBe("open")
+    await userEvent.keyboard("{Escape}")
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), { timeout: 2000 })
+  })
+
   test("disabled: focus and hover never show it", async () => {
     render(<Example disabled openDelay={0} />)
     await userEvent.tab()
@@ -126,6 +169,15 @@ describe("Tooltip", () => {
     await userEvent.keyboard("{Escape}")
     await waitClosed()
     expect(onOpenChange).toHaveBeenLastCalledWith(false)
+  })
+
+  test("right-to-left: the portaled bubble keeps the provider's direction", async () => {
+    render(
+      <ParleyProvider dir="rtl">
+        <Example defaultOpen />
+      </ParleyProvider>,
+    )
+    expect(getComputedStyle(await screen.findByTestId("content")).direction).toBe("rtl")
   })
 
   test("uncontrolled defaultOpen", () => {

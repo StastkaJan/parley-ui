@@ -22,10 +22,10 @@ A menu button that opens a list of actions (WAI-ARIA APG menu button pattern). B
 | `Menu.Separator` | div props | `role="separator"` |
 | `Menu.TriggerItem` | div props | First child of a nested `Menu.Root`: the item that opens the submenu (`aria-haspopup="menu"`) |
 
-Controlled and uncontrolled work for `open`, `checked` and the radio `value`. Every part accepts `className`, rest props and `ref`; handlers merge with the machine's. `closeOnSelect` also applies to checkbox and radio items; set it to `false` for menus of options.
+Controlled and uncontrolled work for `open`, `checked` and the radio `value`. Every part accepts `className`, rest props and `ref`; handlers merge with the machine's. Checkbox and radio items never close the menu (Space, Enter or click), so several options can be set in one go; `closeOnSelect` applies to `Menu.Item` only.
 
 ## Anatomy
-`[data-scope="menu"]` with `data-part` = `trigger`, `positioner` (`.parley-menu-positioner`), `content` (`.parley-menu[data-state][data-placement]`), `item` (`.parley-menu-item[data-highlighted][data-disabled][data-tone]`, option items add `data-type` and `data-state="checked|unchecked"`), `item-indicator`, `trigger-item`, `item-group`, `item-group-label`, `separator`. The content scales from the trigger via `transform-origin: var(--transform-origin)`.
+`[data-scope="menu"]` with `data-part` = `trigger`, `positioner` (`.parley-menu-positioner`), `content` (`.parley-menu[data-state][data-placement]`), `item` (`.parley-menu-item[data-highlighted][data-disabled][data-tone]`, option items add `data-type` and `data-state="checked|unchecked"`), `item-indicator`, `trigger-item`, `item-group`, `item-group-label`, `separator`. The content scales from the trigger via `transform-origin: var(--transform-origin)`. Each positioner (submenus too) is portaled to `document.body` and carries the nearest `ParleyProvider` theme as `data-parley-theme`, so a theme scope still applies.
 
 ## Keyboard
 Focus stays on the menu; the highlighted item is announced through `aria-activedescendant`.
@@ -37,10 +37,10 @@ Focus stays on the menu; the highlighted item is announced through `aria-actived
 | ArrowDown / ArrowUp | Next / previous item, skipping disabled ones; stops at the ends unless `loopFocus` |
 | Home / End | First / last item |
 | Letter keys | Typeahead: highlight the next item starting with the typed letters |
-| Enter / Space | Choose the highlighted item; closes the menu (unless `closeOnSelect={false}`) and returns focus to the trigger |
+| Enter / Space | Choose the highlighted item; closes the menu (unless `closeOnSelect={false}`) and returns focus to the trigger. On a checkbox or radio item: toggle it, the menu stays open |
 | ArrowRight (ArrowLeft in RTL) on a trigger item, or Enter | Open the submenu on its first item |
 | ArrowLeft (ArrowRight in RTL) in a submenu | Close the submenu; focus returns to its parent menu |
-| Escape | Close the menu; focus returns to the trigger. In a submenu, Escape closes the whole menu |
+| Escape | Close the menu; focus returns to the trigger. In a submenu, Escape closes the whole menu (APG deviation, see below) |
 | Tab | Close the whole menu; focus returns to the trigger |
 
 ## Accessibility
@@ -48,6 +48,7 @@ Focus stays on the menu; the highlighted item is announced through `aria-actived
 - Non-modal: the page is not inert. A click outside closes the menu.
 - Shares the layer stack with Dialog and Popover: inside a Dialog, Escape closes the menu first, then the dialog.
 - The `danger` tone is colour plus the item's own text ("Delete"); never rely on colour alone.
+- APG deviation, kept: Escape in a submenu closes the whole menu and returns focus to the trigger (Zag behaviour). APG closes only the submenu and returns focus to its trigger item; ArrowLeft (ArrowRight in RTL) does that here.
 - Tab differs from Zag's default, which keeps Tab inside the menu: we close the menu (APG), and focus goes back to the trigger rather than to the next element.
 - Exit uses keyframes; `prefers-reduced-motion: reduce` removes the motion. In forced-colours mode the highlighted item uses `Highlight` / `HighlightText`.
 
@@ -64,6 +65,6 @@ None: item text is children and the menu is named by its trigger. The machine ha
 - Menu button role and name; `aria-expanded` / `aria-controls`; items and separator.
 - The full keyboard table: Enter / Space / ArrowDown / ArrowUp open, arrows skip disabled and stop at the ends, `loopFocus` wraps, Home / End, typeahead, Enter / Space select and return focus, Escape, Tab.
 - Submenu: ArrowRight / Enter open, ArrowLeft closes, RTL flips the arrows, selecting inside closes all, Tab closes all.
-- Checkbox and radio items (controlled and uncontrolled); clicks, disabled items, outside click, `closeOnSelect={false}`.
+- Checkbox and radio items (controlled and uncontrolled); Space and Enter toggle them and keep the menu open; clicks, disabled items, outside click, `closeOnSelect={false}`.
 - Controlled (also stays closed when the state is not updated); inside a Dialog, Escape closes the menu first; pass-through incl. a `ref` on Content that keeps the exit animation; parts outside the root throw; axe closed, open and with an open submenu.
 - E2E (`e2e/menu.spec.ts`): keyboard, typeahead, submenu, outside click, Menu in a Dialog, axe open, in Chromium, Firefox and WebKit.
