@@ -14,7 +14,7 @@ Shows how far a task has got, or that it is running when the amount is unknown. 
 | `value` | `number \| null` | | `null` or `undefined` is indeterminate |
 | `max` | `number` | `100` | |
 | `label` | `ReactNode` | | Visible `<label for>`. Inside `Field.Root`, use `Field.Label` instead; `aria-label` also works |
-| `showValue` | `boolean` | `false` | Shows the value after the label: a percent from `Intl.NumberFormat` in the provider locale (`0%` when `max` is 0) |
+| `showValue` | `boolean` | `false` | Shows the value after the label: a percent from `Intl.NumberFormat` in the provider locale (`0%` and `data-state="loading"` when `max` is 0) |
 | `formatValue` | `(value, max) => string` | | Replaces the shown text and sets `aria-valuetext`, e.g. "3 of 10 files" |
 
 `className` goes on the wrapper `div`; rest props and `ref` go on the `<progress>`. Inside `Field.Root` it takes the field's id and `aria-describedby`.
@@ -42,4 +42,4 @@ None. It is not focusable.
 None. The label comes from the consumer; the percent comes from `Intl`.
 
 ## Tests
-- Unit: role, name, value and max; indeterminate and complete states, and back to indeterminate; locale percent and clamping; `max={0}` shows 0 %, not NaN; `formatValue` and `aria-valuetext`; Field label and description; reduced motion; pass-through; axe in every state.
+- Unit: role, name, value and max; indeterminate and complete states, and back to indeterminate; locale percent and clamping; `max={0}` shows 0 %, not NaN, with `data-state="loading"`; `formatValue` and `aria-valuetext`; Field label and description; reduced motion; pass-through; axe in every state.

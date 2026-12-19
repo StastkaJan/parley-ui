@@ -64,6 +64,7 @@ export const en = {
     summaryTitle: "There is a problem",
     valueMissing: (label: string) => `${label} is required`,
     invalid: (label: string) => `${label} is not valid`,
+    custom: (label: string, message: string) => `${label}: ${message}`,
   },
 }
 

@@ -17,9 +17,9 @@ export interface NumberFieldProps extends Omit<
   defaultValue?: number | null | undefined
   /** Called with the parsed number (`null` when empty) as the user types, steps or blurs. */
   onValueChange?: ((value: number | null) => void) | undefined
-  /** Lowest allowed value; the value is clamped to it on blur, and a form can't submit while it is below. */
+  /** Lowest allowed value. Steps stop at it; a typed value below it stays, marks the input invalid and blocks form submit. */
   min?: number | undefined
-  /** Highest allowed value; the value is clamped to it on blur, and a form can't submit while it is above. */
+  /** Highest allowed value. Steps stop at it; a typed value above it stays, marks the input invalid and blocks form submit. */
   max?: number | undefined
   /** Arrow keys and the buttons move by one step; Page Up/Down by ten. */
   step?: number | undefined
@@ -75,6 +75,7 @@ export function NumberField({
     min,
     max,
     step,
+    clampValueOnBlur: false,
     value: toText(value, format),
     defaultValue: toText(defaultValue, format),
     onValueChange: onValueChange

@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { createRef, useState } from "react"
 import { describe, expect, test, vi } from "vitest"
+import { userEvent as realUser } from "vitest/browser"
 import { Field } from "../field"
 import { ParleyProvider } from "../provider"
 import { expectNoAxeViolations } from "../test/axe"
@@ -74,13 +75,15 @@ describe("Combobox", () => {
 
   test("typing filters ignoring case and accents, shows the empty state, Escape closes", async () => {
     render(<Example />)
-    await userEvent.type(input(), "slo")
-    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Slovenčina"])
-    await userEvent.clear(input())
-    await userEvent.type(input(), "CEST")
-    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Čeština"])
-    await userEvent.type(input(), "xyz")
-    expect(screen.queryAllByRole("option")).toHaveLength(0)
+    const texts = () => screen.queryAllByRole("option").map((o) => o.textContent)
+    await realUser.type(input(), "slo")
+    await vi.waitFor(() => expect(texts()).toEqual(["Slovenčina"]))
+    await realUser.clear(input())
+    await realUser.type(input(), "CEST")
+    await vi.waitFor(() => expect(texts()).toEqual(["Čeština"]))
+    expect(input().value).toBe("CEST")
+    await realUser.type(input(), "xyz")
+    await vi.waitFor(() => expect(texts()).toHaveLength(0))
     expect(screen.getByText("No results")).toBeVisible()
     await userEvent.keyboard("{Escape}")
     await waitClosed()
@@ -173,6 +176,59 @@ describe("Combobox", () => {
     await userEvent.type(input(), "xyz")
     ;(screen.getByTestId("form") as HTMLFormElement).reset()
     await vi.waitFor(() => expect(input().value).toBe("Pol"))
+  })
+
+  test("form reset, controlled value with uncontrolled text: the parent gets the first value and the text follows it", async () => {
+    function Parent() {
+      const [value, setValue] = useState(["en"])
+      return <Example name="lang" value={value} onValueChange={setValue} />
+    }
+    render(<Parent />)
+    const form = screen.getByTestId("form") as HTMLFormElement
+    await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))
+    await userEvent.click(option("Polski"))
+    await waitClosed()
+    expect(input().value).toBe("Polski")
+    form.reset()
+    await vi.waitFor(() => expect(new FormData(form).getAll("lang")).toEqual(["en"]))
+    await vi.waitFor(() => expect(input().value).toBe("English"))
+  })
+
+  test("form reset, fully controlled: reports the first value and the first text", async () => {
+    const onValueChange = vi.fn()
+    const onInputValueChange = vi.fn()
+    const { rerender } = render(
+      <Example
+        value={["en"]}
+        inputValue="English"
+        onValueChange={onValueChange}
+        onInputValueChange={onInputValueChange}
+      />,
+    )
+    rerender(
+      <Example
+        value={["pl"]}
+        inputValue="Polski"
+        onValueChange={onValueChange}
+        onInputValueChange={onInputValueChange}
+      />,
+    )
+    ;(screen.getByTestId("form") as HTMLFormElement).reset()
+    await vi.waitFor(() => expect(onValueChange).toHaveBeenCalledWith(["en"], [languages[1]]))
+    expect(onInputValueChange).toHaveBeenCalledWith("English")
+  })
+
+  test("form reset, controlled value the parent keeps: the input and the form data still match the props", async () => {
+    const onValueChange = vi.fn()
+    const { rerender } = render(<Example name="lang" value={["en"]} onValueChange={onValueChange} />)
+    rerender(<Example name="lang" value={["pl"]} onValueChange={onValueChange} />)
+    await vi.waitFor(() => expect(input().value).toBe("Polski"))
+    const form = screen.getByTestId("form") as HTMLFormElement
+    form.reset()
+    await vi.waitFor(() => expect(onValueChange).toHaveBeenCalledWith(["en"], [languages[1]]))
+    await new Promise((r) => setTimeout(r, 50))
+    expect(input().value).toBe("Polski")
+    expect(new FormData(form).getAll("lang")).toEqual(["pl"])
   })
 
   test("readOnly: the input is read-only, the list does not open, and the value stays", async () => {
