@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react"
+import axe from "axe-core"
 import { userEvent } from "@testing-library/user-event"
 import { useState } from "react"
 import { describe, expect, test, vi } from "vitest"
@@ -43,9 +44,8 @@ describe("Popover", () => {
     const trigger = screen.getByRole("button", { name: "Filters" })
     expect(trigger.getAttribute("aria-haspopup")).toBe("dialog")
     await userEvent.click(trigger)
-    expect(await screen.findByRole("dialog", { name: "Filters" })).toHaveAccessibleDescription(
-      "Narrow the list.",
-    )
+    await vi.waitFor(() => expect(panel()).toHaveAccessibleDescription("Narrow the list."))
+    expect(panel().getAttribute("aria-labelledby")).toBe(screen.getByText("Filters", { selector: "h2" }).id)
     expect(trigger.getAttribute("aria-expanded")).toBe("true")
     await vi.waitFor(() => expect(panel().contains(document.activeElement)).toBe(true))
     await vi.waitFor(() => {
@@ -118,6 +118,35 @@ describe("Popover", () => {
     expect(screen.getByRole("dialog", { name: "Settings" })).toBeTruthy()
     await userEvent.keyboard("{Escape}")
     await vi.waitFor(() => expect(screen.queryByRole("dialog", { name: "Settings" })).toBeNull())
+  })
+
+  test("without a Title the popover is named by its trigger (axe aria-dialog-name)", async () => {
+    render(
+      <Popover.Root defaultOpen>
+        <Popover.Trigger>Share</Popover.Trigger>
+        <Popover.Content>
+          <button type="button">Copy link</button>
+        </Popover.Content>
+      </Popover.Root>,
+    )
+    const content = await screen.findByRole("dialog", { name: "Share" })
+    expect(content.getAttribute("aria-labelledby")).toBe(screen.getByRole("button", { name: "Share" }).id)
+    const { violations } = await axe.run(content, { runOnly: { type: "rule", values: ["aria-dialog-name"] } })
+    expect(violations.map((v) => v.id)).toEqual([])
+  })
+
+  test("an aria-label on the content wins over the trigger fallback", async () => {
+    render(
+      <Popover.Root defaultOpen>
+        <Popover.Trigger>Share</Popover.Trigger>
+        <Popover.Content aria-label="Share options">x</Popover.Content>
+      </Popover.Root>,
+    )
+    await vi.waitFor(() =>
+      expect(screen.getByRole("dialog", { name: "Share options" }).hasAttribute("aria-labelledby")).toBe(
+        false,
+      ),
+    )
   })
 
   test("pass-through and anatomy", () => {

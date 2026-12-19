@@ -105,14 +105,16 @@ function Content({ className, ref, ...rest }: ComponentProps<"div">) {
   const theme = useTheme()
   const presence = usePresence({ present: api.open })
   if (!presence.mounted) return null
+  const content = api.getContentProps()
+  const labelledBy = content["aria-labelledby"] ?? (rest["aria-label"] ? undefined : api.getTriggerProps().id)
   return (
     <Portal>
       <div {...api.getPositionerProps()} className="parley-popover-positioner" data-parley-theme={theme}>
         <div
           {...mergeProps(
-            api.getContentProps(),
+            content,
             presence.props,
-            { className: cx("parley-popover", className) },
+            { className: cx("parley-popover", className), "aria-labelledby": labelledBy },
             rest,
           )}
           ref={composeRefs(presence.props.ref, ref)}
