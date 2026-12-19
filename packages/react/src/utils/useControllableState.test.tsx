@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
+import { useLayoutEffect, useState } from "react"
 import { describe, expect, test, vi } from "vitest"
 import { useControllableState } from "."
 
@@ -36,7 +37,50 @@ function DoubleStep(props: { onChange?: (v: number) => void }) {
   )
 }
 
+function Clamp({ value, set }: { value: number; set: (v: number) => void }) {
+  useLayoutEffect(() => {
+    if (value > 5) set(5)
+  })
+  return null
+}
+
+function ClampedOwner(props: { value: number; onChange: (v: number) => void }) {
+  const [count, setCount] = useControllableState({
+    value: props.value,
+    defaultValue: 0,
+    onChange: props.onChange,
+  })
+  return (
+    <>
+      <button type="button" onClick={() => setCount(6)}>
+        {count}
+      </button>
+      <Clamp value={count} set={setCount} />
+    </>
+  )
+}
+
 describe("useControllableState", () => {
+  test("controlled: a child's layout effect sees the value of the current render", async () => {
+    const calls: number[] = []
+    function Parent() {
+      const [value, setValue] = useState(5)
+      return (
+        <ClampedOwner
+          value={value}
+          onChange={(v) => {
+            calls.push(v)
+            setValue(v)
+          }}
+        />
+      )
+    }
+    render(<Parent />)
+    await userEvent.click(screen.getByRole("button"))
+    expect(calls).toEqual([6, 5])
+    expect(screen.getByRole("button").textContent).toBe("5")
+  })
+
   test("functional updates in one handler build on each other", async () => {
     const onChange = vi.fn()
     render(<DoubleStep onChange={onChange} />)
