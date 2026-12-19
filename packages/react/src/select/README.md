@@ -16,12 +16,22 @@ A button that opens a list of options to pick from, with custom option rendering
 | `Select.Content` | div props, `children?: (item) => ReactNode` | Portal, positioner and the `role="listbox"` panel. Mounted only while open or animating out |
 | `Select.Item` | `item`, div props, `children?` | `role="option"` with a check mark while selected. Default content is the item's text |
 
-- **Items:** `items` is any array. Without the mapping props an item is `{ value: string; label: string; disabled?: boolean }`. Values are always `string[]`, also for a single pick.
+- **Items:** `items` is any array. Without the mapping props an item is `{ value: string; label: string; disabled?: boolean }`. Values are always `string[]`, also for a single pick; read a single pick as `value[0]`:
+
+  ```tsx
+  const [value, setValue] = useState<string[]>([])
+  const country = value[0] // undefined until something is picked
+
+  <Select.Root items={countries} value={value} onValueChange={setValue} aria-label="Country">
+    <Select.Trigger />
+    <Select.Content />
+  </Select.Root>
+  ```
 - **Groups:** `groupBy(item)` returns a group key; items render in groups with the key as a visible label that names the group.
 - **`multiple`:** the list stays open after a pick; the trigger shows the picked labels joined with ", ".
 - **Forms:** the hidden `<select>` carries `name`, `required`, `multiple` and the options, so `FormData`, native validation and form reset work. Inside `Field`, `Field.Label` points at it, and focusing it moves focus to the trigger.
 - Controlled and uncontrolled work for `value` and `open`. Every part accepts `className`, rest props and `ref`; handlers merge with the machine's.
-- **Wrapper rule:** `Select.Root` keeps `className`, `style`, `ref` and the other div props on its `div`; `aria-label`, `aria-labelledby` and `aria-describedby` on the Root go to the trigger (a Field's description is kept too). The trigger takes its own `ref` and `id` on `Select.Trigger`.
+- **Wrapper rule:** `Select.Root` keeps `className`, `style`, `ref` and the other div props on its `div`; `aria-label`, `aria-labelledby` and `aria-describedby` on the Root go to the trigger. Inside a `Field`, the trigger is described by the Field's description first, then the Root's `aria-describedby`. The trigger takes its own `ref` and `id` on `Select.Trigger`.
 
 ## Anatomy
 `[data-scope="select"]` with `data-part` = `root` (`.parley-select`), `trigger` (`.parley-select-trigger[data-state][data-placeholder-shown][data-invalid]`), `value-text`, `indicator`, `positioner` (`.parley-select-positioner`), `content` (`.parley-select-content[data-state]`), `item-group`, `item-group-label`, `item` (`[data-highlighted][data-state="checked|unchecked"][data-disabled]`), `item-text`, `item-indicator`.

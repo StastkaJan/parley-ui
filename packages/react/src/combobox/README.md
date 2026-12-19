@@ -19,7 +19,20 @@ A text input that filters a list of options as you type, with the list in a popu
 | `Combobox.Content` | div props, `children?: (item) => ReactNode` | Portal, positioner and the `role="listbox"` panel. Mounted only while open or animating out. Shows `combobox.empty` when nothing matches |
 | `Combobox.Item` | `item`, div props, `children?` | `role="option"` with a check mark while selected. Default content is the item's text |
 
-- **Items:** `items` is any array. Without the mapping props an item is `{ value: string; label: string; disabled?: boolean }`. Values are always `string[]`, also for a single pick.
+- **Items:** `items` is any array. Without the mapping props an item is `{ value: string; label: string; disabled?: boolean }`. Values are always `string[]`, also for a single pick; read a single pick as `value[0]`:
+
+  ```tsx
+  const [value, setValue] = useState<string[]>([])
+  const language = value[0] // undefined until something is picked
+
+  <Combobox.Root items={languages} value={value} onValueChange={setValue} aria-label="Language">
+    <Combobox.Control>
+      <Combobox.Input />
+      <Combobox.Trigger />
+    </Combobox.Control>
+    <Combobox.Content />
+  </Combobox.Root>
+  ```
 - **Filtering:** by default an item stays when its text contains the typed text, ignoring case and accents ("cest" finds "Čeština"). Pass your own `filter(itemText, query)`, or `filter={null}` and filter `items` yourself (server search) from `onInputValueChange`. Opening the list from the trigger after a pick shows every item again.
 - **Groups:** `groupBy(item)` returns a group key; items render in groups with the key as a visible label that names the group.
 - **`multiple`:** the list stays open after a pick and the input clears for the next search; selected options show a check mark. The component does not show the selected values outside the list: render them from `value` (tags, a summary line).
@@ -27,7 +40,7 @@ A text input that filters a list of options as you type, with the list in a popu
 - **`required`:** the form can't submit until a value is picked; typed text alone does not count. The input gets `aria-required="true"` and a custom validity message (`combobox.required`) while nothing is picked, not the native `required` attribute (that would check the typed text, which `multiple` clears after each pick).
 - **Form reset** (skipped when the page calls `preventDefault()` on the reset event): an uncontrolled `value` goes back to `defaultValue`; a controlled one gets `onValueChange(first value, items)` and the parent decides. With a controlled `value` that differs from the first value, nothing is said about the text: Zag re-derives it from whatever value the parent keeps. When the controlled value already is the first value (only text was typed), Zag won't re-sync, so the text is restored too (reported through `onInputValueChange` when controlled). So the input never shows something other than what the form submits. With an uncontrolled `value`, a controlled `inputValue` gets `onInputValueChange(first text)` and an uncontrolled one goes back to `defaultInputValue` (or the default value's text). Known limit: with both `defaultInputValue` and a changed value, the machine re-derives the text from the restored value.
 - Controlled and uncontrolled work for `value`, `inputValue` and `open`. Every part accepts `className`, rest props and `ref`; handlers merge with the machine's.
-- **Wrapper rule:** `Combobox.Root` keeps `className`, `style`, `ref` and the other div props on its `div`; `aria-label`, `aria-labelledby` and `aria-describedby` on the Root go to the input (a Field's description is kept too). The input takes its own `ref` and `id` on `Combobox.Input`.
+- **Wrapper rule:** `Combobox.Root` keeps `className`, `style`, `ref` and the other div props on its `div`; `aria-label`, `aria-labelledby` and `aria-describedby` on the Root go to the input. Inside a `Field`, the input is described by the Field's description first, then the Root's `aria-describedby`. The input takes its own `ref` and `id` on `Combobox.Input`.
 
 ## Anatomy
 `[data-scope="combobox"]` with `data-part` = `root` (`.parley-combobox`), `control` (`.parley-combobox-control[data-state][data-focus][data-invalid][data-disabled]`), `input`, `trigger`, `clear-trigger`, `positioner` (`.parley-combobox-positioner`), `content` (`.parley-combobox-content[data-state][data-empty]`), `item-group`, `item-group-label`, `item` (`[data-highlighted][data-state="checked|unchecked"][data-disabled]`), `item-text`, `item-indicator`, `empty` (`.parley-combobox-empty`).

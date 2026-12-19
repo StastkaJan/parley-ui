@@ -22,6 +22,8 @@ Several related on/off choices under one legend, optionally with a "select all" 
 
 Rest props, `className` and `ref` go on the `<fieldset>`. Each child `Checkbox` with a `value` takes `checked`, `name`, group `disabled` and group `invalid` from the group; its own `disabled` still works per item. Items may be nested in other markup. A form reset goes back to the list of the first render (what the browser restores) and fires `onValueChange`: uncontrolled, the group follows; controlled, the parent decides, and if it keeps its value the items are set back to match `value`.
 
+**Why flat, when RadioGroup is compound:** a `Checkbox` stands alone (a single "I agree" box needs no group), so the group wraps the same `Checkbox` you already use and adds the shared state around it. A radio only exists inside a group: it has no meaning alone, so it is a part, `RadioGroup.Item`, and `RadioGroup.Root` owns its name and value.
+
 **Select all:** checked when every item is, mixed when some are, unchecked when none are. Clicking selects every enabled item, or clears them when all enabled items are already checked. Disabled items keep their state. It has no `name`, so it is not submitted.
 
 ## Anatomy
