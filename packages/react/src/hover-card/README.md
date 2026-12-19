@@ -31,6 +31,7 @@ A preview card for a link, such as a user profile or an article, shown when the 
 - The link is a plain `<a href>`; the card is not linked to it with ARIA and has no role, so it is extra visual information only.
 - The pointer can move from the link onto the card without it closing.
 - An outside click closes it. Exit uses keyframes; `prefers-reduced-motion: reduce` removes the motion.
+- Known limit: the card does not cap its own height, because `overflow` would clip the arrow. Keep the content short, or put a scrolling element inside with `max-block-size: var(--available-height)`.
 
 ## Screen readers
 - On focus: "<link text>, link". The card is not announced. Known AT issues: not tested with a screen reader yet.

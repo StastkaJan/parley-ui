@@ -33,6 +33,7 @@ Non-modal floating content anchored to a trigger: a small form, filters, details
 - `role="dialog"` without `aria-modal`; the page stays reachable (not inert) unless `modal`.
 - Always named: `aria-labelledby` points at the Title, or at the trigger when there is no Title and no `aria-label` on Content.
 - Shares the layer stack with Dialog and Menu: Escape closes the topmost layer only.
+- Known limit: the content does not cap its own height, because `overflow` would clip the arrow. For tall content, put a scrolling element inside and give it `max-block-size: var(--available-height)` (set by the positioner).
 
 ## Screen readers
 - On open: "<title>, dialog, <description>". Known AT issues: not tested with a screen reader yet.
