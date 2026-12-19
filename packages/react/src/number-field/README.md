@@ -19,9 +19,11 @@ Enter an exact number, formatted for the user's locale, with − and + buttons. 
 | `formatOptions` | `Intl.NumberFormatOptions` | | E.g. `{ style: "currency", currency: "CZK" }` |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Control height |
 | `name` | `string` | | Submits the plain number (`1234.5`) through a hidden input, not the formatted text |
-| `messages` | `Partial<Messages["numberField"]>` | | Names of the buttons |
+| `messages` | `Partial<Messages["numberField"]>` | | Names of the buttons, range messages |
 
 `className` goes on the wrapper `div`; rest props and `ref` go on the `<input>`. Name it with `Field.Label` inside `Field.Root`, or with `aria-label` / `aria-labelledby`. Inside `Field.Root` it takes the field's id, description, invalid, required and disabled state.
+
+**Range in forms.** Zag clamps to `min`/`max` on blur only; Enter keeps the typed number. While the value is out of range the input has a custom validity message (`numberField.tooHigh` / `tooLow`), so `Form` (or the browser) blocks the submit and shows the error. The value is not clamped silently.
 
 **Locale.** Text is formatted and parsed with `@internationalized/number` in the `ParleyProvider` locale: `cs` shows `1 234,5` and accepts a decimal comma. Characters that can't be part of a number are rejected while typing.
 
@@ -55,6 +57,8 @@ Enter an exact number, formatted for the user's locale, with − and + buttons. 
 |---|---|---|
 | `numberField.increment` | `Increase` | Name of the + button |
 | `numberField.decrement` | `Decrease` | Name of the − button |
+| `numberField.tooHigh` | `(max) => "Enter 10 or less"` | Validation message while the value is over `max` (max formatted in the locale) |
+| `numberField.tooLow` | `(min) => "Enter 1 or more"` | Validation message while the value is under `min` |
 
 ## Tests
-- Unit: role, name, value, min, max; keyboard (Tab skips the buttons, arrows, Page, Home/End, limits); step; clamping on blur and empty; letters rejected (real key input); buttons and their disabled state; `cs` formatting, decimal comma and the plain-number form value; currency `formatOptions`; Field label, description, invalid, required, disabled; controlled, `null`, and typing a decimal while controlled; messages from the prop and the provider; pass-through with `id`; 24 px buttons; axe in every state and focused.
+- Unit: role, name, value, min, max; keyboard (Tab skips the buttons, arrows, Page, Home/End, limits); step; clamping on blur and empty; Enter with an out-of-range value blocks a `Form` submit and shows the message; letters rejected (real key input); buttons and their disabled state; `cs` formatting, decimal comma and the plain-number form value; currency `formatOptions`; Field label, description, invalid, required, disabled; controlled, `null`, and typing a decimal while controlled; messages from the prop and the provider; pass-through with `id`; 24 px buttons; axe in every state and focused.

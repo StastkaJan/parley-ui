@@ -1,9 +1,9 @@
-import { cx } from "@parley-ui/core/utils"
+import { composeRefs, cx } from "@parley-ui/core/utils"
 import type { Messages } from "@parley-ui/core/messages"
 import { NumberFormatter } from "@internationalized/number"
 import * as numberInput from "@zag-js/number-input"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
-import { useId, type ComponentProps, type KeyboardEvent } from "react"
+import { useId, useLayoutEffect, useRef, type ComponentProps, type KeyboardEvent } from "react"
 import { useField } from "../field"
 import { useLocale, useMessages } from "../provider"
 
@@ -17,9 +17,9 @@ export interface NumberFieldProps extends Omit<
   defaultValue?: number | null
   /** Called with the parsed number (`null` when empty) as the user types, steps or blurs. */
   onValueChange?: (value: number | null) => void
-  /** Lowest allowed value; the value is clamped to it on blur. */
+  /** Lowest allowed value; the value is clamped to it on blur, and a form can't submit while it is below. */
   min?: number
-  /** Highest allowed value; the value is clamped to it on blur. */
+  /** Highest allowed value; the value is clamped to it on blur, and a form can't submit while it is above. */
   max?: number
   /** Arrow keys and the buttons move by one step; Page Up/Down by ten. */
   step?: number
@@ -27,7 +27,7 @@ export interface NumberFieldProps extends Omit<
   formatOptions?: Intl.NumberFormatOptions
   /** Control height. */
   size?: "sm" | "md" | "lg"
-  /** Overrides the `numberField` messages. */
+  /** Overrides the `numberField` messages (button names, range errors). */
   messages?: Partial<Messages["numberField"]>
 }
 
@@ -53,6 +53,7 @@ export function NumberField({
   required,
   readOnly,
   className,
+  ref,
   ...rest
 }: NumberFieldProps) {
   const { "aria-describedby": describedBy, ...field } = useField()
@@ -84,6 +85,17 @@ export function NumberField({
     translations: { incrementLabel: m.increment, decrementLabel: m.decrement },
   } as Parameters<typeof useMachine<numberInput.Machine>>[1])
   const api = numberInput.connect(service, normalizeProps)
+  const input = useRef<HTMLInputElement>(null)
+  const n = api.valueAsNumber
+  const rangeError =
+    max !== undefined && n > max
+      ? m.tooHigh(format.format(max))
+      : min !== undefined && n < min
+        ? m.tooLow(format.format(min))
+        : ""
+  useLayoutEffect(() => {
+    input.current?.setCustomValidity(rangeError)
+  }, [rangeError])
   const pageKeys = (event: KeyboardEvent) => {
     const type = { PageUp: "INPUT.ARROW_UP", PageDown: "INPUT.ARROW_DOWN" }[event.key]
     if (!type || readOnly) return
@@ -110,6 +122,7 @@ export function NumberField({
         </button>
         <input
           {...mergeProps(api.getInputProps(), { "aria-describedby": describedBy, onKeyDown: pageKeys }, rest)}
+          ref={composeRefs(input, ref)}
         />
         <button {...api.getIncrementTriggerProps()}>
           <svg

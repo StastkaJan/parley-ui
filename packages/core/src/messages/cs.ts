@@ -40,6 +40,8 @@ export const cs: Messages = {
   numberField: {
     increment: "Zvýšit",
     decrement: "Snížit",
+    tooHigh: (max) => `Zadejte nejvýše ${max}`,
+    tooLow: (min) => `Zadejte alespoň ${min}`,
   },
   spinner: {
     label: "Načítání",

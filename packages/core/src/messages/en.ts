@@ -38,6 +38,8 @@ export const en = {
   numberField: {
     increment: "Increase",
     decrement: "Decrease",
+    tooHigh: (max: string) => `Enter ${max} or less`,
+    tooLow: (min: string) => `Enter ${min} or more`,
   },
   spinner: {
     label: "Loading",
