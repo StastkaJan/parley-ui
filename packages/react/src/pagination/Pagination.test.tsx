@@ -34,6 +34,11 @@ describe("Pagination", () => {
     expect(ellipses[0]!.closest("li")!.getAttribute("aria-hidden")).toBe("true")
   })
 
+  test("count 0 renders nothing", () => {
+    const { container } = render(<Pagination count={0} />)
+    expect(container.innerHTML).toBe("")
+  })
+
   test("pageSize sets the number of pages", () => {
     render(<Pagination count={45} pageSize={20} />)
     expect(visible()).toEqual(["", "1", "2", "3", ""])

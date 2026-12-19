@@ -70,6 +70,7 @@ export function Pagination({
   })
   const api = pagination.connect(service, normalizeProps)
   const Tag = getHref ? "a" : "button"
+  if (count <= 0) return null
   const safe = (props: object) =>
     "href" in props ? { ...props, href: safeUrl(props.href as string) } : props
 

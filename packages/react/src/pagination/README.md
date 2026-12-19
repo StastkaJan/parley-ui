@@ -11,7 +11,7 @@ Navigation between the pages of a long list or table. Built on the Zag `paginati
 
 | Prop | Type | Notes |
 |---|---|---|
-| `count` | `number` | Total number of items, not pages |
+| `count` | `number` | Total number of items, not pages. `0` renders nothing |
 | `pageSize` | `number` (default `10`) | Items per page; pages = `ceil(count / pageSize)` |
 | `page`, `defaultPage`, `onPageChange` | `number`, `number`, `(page: number) => void` | Pages start at 1. `page` undefined means uncontrolled |
 | `getHref` | `(page: number) => string` | Renders `<a href>` instead of `<button>`. Only http, https, mailto and relative URLs are kept. Control `page` from the URL |
@@ -52,6 +52,6 @@ One component, no parts. One page is shown on each side of the current one, plus
 | `pagination.page` | `(page) => "Page " + page` | Name of each page button; a function, so translations can place the number |
 
 ## Tests
-- Named nav, named buttons, `aria-current`, ellipsis placement and `aria-hidden`, `pageSize`.
+- Named nav, named buttons, `aria-current`, ellipsis placement and `aria-hidden`, `pageSize`; `count={0}` renders nothing.
 - Keyboard: Tab skips the disabled previous, Enter and Space pick pages, focus stays; previous and next disable at the ends.
 - Controlled (also through state) and uncontrolled; links mode with `href` and the disabled-link end; unsafe URLs dropped; RTL `dir`; messages from the prop and the provider; pass-through; axe on first, middle, last page, links and focused.
