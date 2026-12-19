@@ -98,13 +98,15 @@ function check(name) {
   return undefined
 }
 
+const unbuiltTierDDrafts = ["src/", "docs/chat-module.md"]
+
 const files = execFileSync(
   "git",
   ["ls-files", "--cached", "--others", "--exclude-standard", "*.css", "*.md", "*.mdx", "*.ts", "*.tsx"],
   { cwd: root, encoding: "utf8" },
 )
   .split("\n")
-  .filter((f) => f && !f.startsWith("src/") && f !== "docs/chat-module.md" && !f.includes("/vendor/"))
+  .filter((f) => f && !unbuiltTierDDrafts.some((draft) => f.startsWith(draft)) && !f.includes("/vendor/"))
 
 const problems = new Set()
 for (const file of files) {

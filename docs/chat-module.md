@@ -2,6 +2,8 @@
 
 Status: **detail for phase 5 of [plan.md](plan.md)**. Written 2026-12-18 when parley was still chat-only.
 
+The CSS custom property names in this file and in `src/` are drafts. `scripts/css-names.mjs` skips them for now (`unbuiltTierDDrafts`); they must pass it before any of this moves into `packages/`.
+
 The main plan supersedes these parts of this file:
 - §3 market and §4 positioning
 - ADR-1: behaviour now comes from the vendored core, not hand-written hooks
