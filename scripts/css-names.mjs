@@ -6,13 +6,13 @@ import { join } from "node:path"
 const root = new URL("../", import.meta.url).pathname
 const read = (path) => readFileSync(join(root, path), "utf8")
 
-const tokenCategories = new Set(
-  [...read("packages/styles/src/tokens.css").matchAll(/--parley-([a-z]+)[a-z0-9-]*\s*:/g)].map((m) => m[1]),
+const tokens = new Set(
+  [...read("packages/styles/src/tokens.css").matchAll(/(--parley-[a-z0-9-]+)\s*:/g)].map((m) => m[1]),
 )
 
-const components = readdirSync(join(root, "packages/react/src"), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory())
-  .map((entry) => entry.name)
+const components = readdirSync(join(root, "packages/styles/src"))
+  .filter((file) => file.endsWith(".css") && !["tokens.css", "base.css", "index.css"].includes(file))
+  .map((file) => file.slice(0, -".css".length))
   .sort((a, b) => b.length - a.length)
 
 const parts = {
@@ -82,7 +82,7 @@ const states = [
 
 function check(name) {
   const rest = name.slice("--parley-".length)
-  if (tokenCategories.has(rest.split("-")[0])) return undefined
+  if (tokens.has(name)) return undefined
   const component = components.find((c) => rest === c || rest.startsWith(`${c}-`))
   if (!component) return "no component prefix"
   const words = rest
@@ -110,7 +110,7 @@ const files = execFileSync(
 
 const problems = new Set()
 for (const file of files) {
-  for (const [, name] of read(file).matchAll(/(--parley-[a-z0-9-]*[a-z0-9])(?![a-z0-9-]*\*)/g)) {
+  for (const [, name] of read(file).matchAll(/(--parley-[a-z0-9-]*[a-z0-9])(?![a-z0-9-]*[*<])/g)) {
     const problem = check(name)
     if (problem) problems.add(`${file}: ${name}: ${problem}`)
   }
