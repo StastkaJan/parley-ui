@@ -29,6 +29,10 @@ test.describe("Select: custom listbox with a hidden native select in a real brow
     await expect.poll(active).toBe(await idOf("Poland"))
     await page.keyboard.press("ArrowDown")
     await expect.poll(active).toBe(await idOf("Portugal"))
+    await page.keyboard.press("ArrowUp")
+    await expect.poll(active).toBe(await idOf("Poland"))
+    await page.keyboard.press("ArrowDown")
+    await expect.poll(active).toBe(await idOf("Portugal"))
 
     await page.keyboard.press("Enter")
     await expect(listbox).toBeHidden()
