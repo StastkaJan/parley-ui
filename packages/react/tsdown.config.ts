@@ -7,7 +7,7 @@ const vendor = fileURLToPath(new URL("../core/src/vendor/zag", import.meta.url))
 export default defineConfig({
   entry: { index: "src/index.ts" },
   format: "esm",
-  platform: "browser",
+  platform: "neutral",
   target: "es2023",
   outDir: "dist",
   clean: true,

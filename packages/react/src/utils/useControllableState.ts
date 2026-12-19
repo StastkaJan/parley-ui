@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 
 export interface UseControllableStateProps<T> {
   /** Controlled value. `undefined` means uncontrolled. */
@@ -28,15 +28,21 @@ export function useControllableState<T>({
     wasControlled.current = controlled
   }, [controlled])
 
-  const set = useCallback(
-    (next: T | ((prev: T) => T)) => {
-      const resolved = typeof next === "function" ? (next as (prev: T) => T)(current) : next
-      if (Object.is(resolved, current)) return
-      if (!controlled) setInner(resolved)
-      onChange?.(resolved)
-    },
-    [controlled, current, onChange],
-  )
+  const latest = useRef({ current, controlled, onChange })
+  useLayoutEffect(() => {
+    latest.current = { current, controlled, onChange }
+  })
+
+  const set = useCallback((next: T | ((prev: T) => T)) => {
+    const state = latest.current
+    const resolved = typeof next === "function" ? (next as (prev: T) => T)(state.current) : next
+    if (Object.is(resolved, state.current)) return
+    if (!state.controlled) {
+      state.current = resolved
+      setInner(resolved)
+    }
+    state.onChange?.(resolved)
+  }, [])
 
   return [current, set]
 }

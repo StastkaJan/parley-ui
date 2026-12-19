@@ -16,7 +16,42 @@ function Counter(props: { value?: number; defaultValue?: number; onChange?: (v: 
   )
 }
 
+function DoubleStep(props: { onChange?: (v: number) => void }) {
+  const [count, setCount] = useControllableState({ defaultValue: 0, onChange: props.onChange })
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setCount((c) => c + 1)
+          setCount((c) => c + 1)
+        }}
+      >
+        {count}
+      </button>
+      <button type="button" onClick={() => setCount(count)}>
+        same
+      </button>
+    </>
+  )
+}
+
 describe("useControllableState", () => {
+  test("functional updates in one handler build on each other", async () => {
+    const onChange = vi.fn()
+    render(<DoubleStep onChange={onChange} />)
+    await userEvent.click(screen.getByRole("button", { name: "0" }))
+    expect(screen.getByRole("button", { name: "2" })).toBeTruthy()
+    expect(onChange.mock.calls).toEqual([[1], [2]])
+  })
+
+  test("setting the current value does not report a change", async () => {
+    const onChange = vi.fn()
+    render(<DoubleStep onChange={onChange} />)
+    await userEvent.click(screen.getByRole("button", { name: "same" }))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
   test("uncontrolled: keeps its own state and reports each change once", async () => {
     const onChange = vi.fn()
     render(<Counter defaultValue={1} onChange={onChange} />)
@@ -40,6 +75,9 @@ describe("useControllableState", () => {
     const { rerender } = render(<Counter defaultValue={0} />)
     rerender(<Counter value={3} />)
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("uncontrolled to controlled"))
+    rerender(<Counter defaultValue={0} />)
+    expect(warn).toHaveBeenLastCalledWith(expect.stringContaining("controlled to uncontrolled"))
+    expect(warn).toHaveBeenCalledTimes(2)
     warn.mockRestore()
   })
 })
