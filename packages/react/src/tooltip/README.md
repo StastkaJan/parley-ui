@@ -48,5 +48,6 @@ None: the tooltip text is the consumer's content, and the machine has no built-i
 - Inside a Dialog and inside a Popover, Escape closes only the tooltip and a second Escape closes the layer (a window capture-phase listener while open, since Zag's tooltip Escape runs after the layer's).
 - Moving the pointer from the trigger onto the content keeps it open past `closeDelay`; leaving the content hides it.
 - Only one tooltip open at a time; `disabled` never shows it.
+- Right-to-left: the portaled bubble has `direction: rtl` from the provider.
 - Controlled and uncontrolled; pass-through with merged trigger handlers; parts outside the root throw; axe closed and open.
 - E2E (`e2e/tooltip.spec.ts`): hover delay, focus, Escape, hoverable content and axe on the open state in Chromium, Firefox and WebKit.

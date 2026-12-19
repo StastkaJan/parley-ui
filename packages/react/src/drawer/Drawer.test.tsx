@@ -140,6 +140,22 @@ describe("Drawer", () => {
     expect(screen.getByTestId("content").querySelector('[data-part="grabber"]')).toBeNull()
   })
 
+  test.each([
+    ["bottom", "ltr", "down"],
+    ["top", "ltr", "up"],
+    ["start", "ltr", "left"],
+    ["end", "ltr", "right"],
+    ["start", "rtl", "right"],
+    ["end", "rtl", "left"],
+  ] as const)("side %s in %s swipes %s to close", (side, dir, swipe) => {
+    render(
+      <ParleyProvider dir={dir}>
+        <Example defaultOpen side={side} />
+      </ParleyProvider>,
+    )
+    expect(screen.getByTestId("content").dataset.swipeDirection).toBe(swipe)
+  })
+
   test("pass-through: className and rest props on the panel", () => {
     render(<Example defaultOpen />)
     const content = screen.getByTestId("content")

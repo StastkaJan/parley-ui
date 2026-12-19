@@ -82,6 +82,55 @@ describe("Popover", () => {
     await waitClosed()
   })
 
+  test("modal: the outside is inert while open", async () => {
+    render(<Example modal defaultOpen />)
+    const before = screen.getByRole("button", { name: "Before", hidden: true })
+    await vi.waitFor(() => expect(before.closest("[inert]")).not.toBeNull())
+  })
+
+  test("closeOnEscape={false} and closeOnInteractOutside={false} keep it open", async () => {
+    render(<Example closeOnEscape={false} closeOnInteractOutside={false} />)
+    await userEvent.click(screen.getByRole("button", { name: "Filters" }))
+    await vi.waitFor(() => expect(panel().contains(document.activeElement)).toBe(true))
+    await settle()
+    await userEvent.keyboard("{Escape}")
+    await userEvent.click(screen.getByRole("button", { name: "After" }))
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    expect(panel().dataset.state).toBe("open")
+  })
+
+  test("autoFocus={false} leaves focus on the trigger", async () => {
+    render(<Example autoFocus={false} />)
+    const trigger = screen.getByRole("button", { name: "Filters" })
+    await userEvent.click(trigger)
+    await screen.findByRole("dialog", { name: "Filters" })
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  test("gutter widens the gap between trigger and content by its value", async () => {
+    const gap = async (gutter: number) => {
+      const { unmount } = render(<Example defaultOpen gutter={gutter} />)
+      await settle()
+      await Promise.all(document.getAnimations().map((animation) => animation.finished))
+      const value =
+        panel().getBoundingClientRect().top -
+        screen.getByRole("button", { name: "Filters" }).getBoundingClientRect().bottom
+      unmount()
+      return value
+    }
+    expect((await gap(24)) - (await gap(0))).toBeCloseTo(24, 0)
+  })
+
+  test("right-to-left: the portaled content keeps the provider's direction", async () => {
+    render(
+      <ParleyProvider dir="rtl">
+        <Example defaultOpen />
+      </ParleyProvider>,
+    )
+    expect(getComputedStyle(await screen.findByTestId("content")).direction).toBe("rtl")
+  })
+
   test("controlled", async () => {
     const onOpenChange = vi.fn()
     function Controlled() {

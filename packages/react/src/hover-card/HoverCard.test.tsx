@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { createRef, useState } from "react"
 import { describe, expect, test, vi } from "vitest"
+import { ParleyProvider } from "../provider"
 import { expectNoAxeViolations } from "../test/axe"
 import { HoverCard, type HoverCardRootProps } from "."
 
@@ -70,6 +71,25 @@ describe("HoverCard", () => {
     expect(screen.getByTestId("content")).toBe(card)
     await userEvent.unhover(card)
     await waitClosed()
+  })
+
+  test("leaving the link closes it only after the close delay", async () => {
+    render(<Example openDelay={0} />)
+    await userEvent.hover(link())
+    await waitOpen()
+    await userEvent.unhover(link())
+    await sleep(150)
+    expect(screen.getByTestId("content").dataset.state).toBe("open")
+    await waitClosed()
+  })
+
+  test("right-to-left: the portaled card keeps the provider's direction", async () => {
+    render(
+      <ParleyProvider dir="rtl">
+        <Example defaultOpen />
+      </ParleyProvider>,
+    )
+    expect(getComputedStyle(await screen.findByTestId("content")).direction).toBe("rtl")
   })
 
   test("controlled", async () => {

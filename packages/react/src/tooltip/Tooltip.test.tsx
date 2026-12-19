@@ -4,6 +4,7 @@ import { createRef, useState, type ReactNode } from "react"
 import { describe, expect, test, vi } from "vitest"
 import { Dialog } from "../dialog"
 import { Popover } from "../popover"
+import { ParleyProvider } from "../provider"
 import { expectNoAxeViolations } from "../test/axe"
 import { Tooltip, type TooltipRootProps } from "."
 
@@ -168,6 +169,15 @@ describe("Tooltip", () => {
     await userEvent.keyboard("{Escape}")
     await waitClosed()
     expect(onOpenChange).toHaveBeenLastCalledWith(false)
+  })
+
+  test("right-to-left: the portaled bubble keeps the provider's direction", async () => {
+    render(
+      <ParleyProvider dir="rtl">
+        <Example defaultOpen />
+      </ParleyProvider>,
+    )
+    expect(getComputedStyle(await screen.findByTestId("content")).direction).toBe("rtl")
   })
 
   test("uncontrolled defaultOpen", () => {

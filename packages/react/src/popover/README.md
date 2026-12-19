@@ -49,4 +49,5 @@ Non-modal floating content anchored to a trigger: a small form, filters, details
 - Opens below the trigger with focus inside, name, description; Escape returns focus; Tab out closes; outside click closes; outside stays reachable.
 - Inside a Dialog, Escape closes the popover first, then the dialog.
 - Without a Title it is named by the trigger (axe `aria-dialog-name` enabled for that test); an `aria-label` on Content wins.
+- `modal` makes the outside inert; `closeOnEscape={false}` and `closeOnInteractOutside={false}` keep it open; `autoFocus={false}` leaves focus on the trigger; `gutter` changes the gap by its value; right-to-left content has `direction: rtl`.
 - Controlled; pass-through; messages; parts outside the root throw; axe closed and open.

@@ -44,6 +44,7 @@ None: the card's text is the consumer's content, and the machine has no built-in
 ## Tests
 - A link; closed at start; hover opens it only after `openDelay`.
 - Focus opens it; Escape closes it with focus kept on the link; Tab away closes it.
-- Moving the pointer from the link onto the card keeps it open past `closeDelay`.
+- Moving the pointer from the link onto the card keeps it open past `closeDelay`; leaving the link keeps it open for `closeDelay` before it closes.
+- Right-to-left: the portaled card has `direction: rtl` from the provider.
 - Controlled and uncontrolled; pass-through with merged trigger handlers; an unsafe `href` is dropped; parts outside the root throw; axe closed and open.
 - E2E (`e2e/tooltip.spec.ts`): opens on hover and on focus, Escape, axe on the open state in Chromium, Firefox and WebKit.
