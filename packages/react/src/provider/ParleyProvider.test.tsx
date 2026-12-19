@@ -175,6 +175,47 @@ describe("ParleyProvider", () => {
     await vi.waitFor(() => expect(getComputedStyle(content).backgroundColor).toBe("rgb(1, 2, 3)"))
   })
 
+  test("nested themes combine on the page, but a portaled overlay gets only the innermost theme", async () => {
+    render(
+      <>
+        <style>{`[data-parley-theme="outer"] { --parley-color-surface-raised: rgb(1, 2, 3); }
+          [data-parley-theme="inner"] { --parley-color-text: rgb(4, 5, 6); }`}</style>
+        <ParleyProvider theme="outer">
+          <ParleyProvider theme="inner">
+            <p data-testid="page">page</p>
+            <Dialog.Root defaultOpen>
+              <Dialog.Content data-testid="content">
+                <Dialog.Title>Themed</Dialog.Title>
+              </Dialog.Content>
+            </Dialog.Root>
+          </ParleyProvider>
+        </ParleyProvider>
+      </>,
+    )
+    const page = getComputedStyle(screen.getByTestId("page"))
+    expect(page.getPropertyValue("--parley-color-surface-raised").trim()).toBe("rgb(1, 2, 3)")
+    expect(page.getPropertyValue("--parley-color-text").trim()).toBe("rgb(4, 5, 6)")
+    const content = screen.getByTestId("content")
+    await vi.waitFor(() => expect(getComputedStyle(content).color).toBe("rgb(4, 5, 6)"))
+    expect(getComputedStyle(content).backgroundColor).not.toBe("rgb(1, 2, 3)")
+  })
+
+  test("changing the theme while an overlay is open updates its portaled root", async () => {
+    const tree = (theme: string) => (
+      <ParleyProvider theme={theme}>
+        <Popover.Root defaultOpen>
+          <Popover.Trigger>Popover</Popover.Trigger>
+          <Popover.Content data-testid="content">Popover</Popover.Content>
+        </Popover.Root>
+      </ParleyProvider>
+    )
+    const { rerender } = render(tree("a"))
+    const positioner = () => screen.getByTestId("content").parentElement as HTMLElement
+    expect(positioner().dataset.parleyTheme).toBe("a")
+    rerender(tree("b"))
+    expect(positioner().dataset.parleyTheme).toBe("b")
+  })
+
   test("every portaled overlay root carries the theme", () => {
     const toaster = createToaster()
     const { container } = render(
