@@ -219,6 +219,16 @@ describe("Select", () => {
     expect(screen.getByRole("combobox", { name: "Home country" }).tagName).toBe("BUTTON")
   })
 
+  test("inside a Field, the trigger is described by the Field's description first, then the Root's aria-describedby", () => {
+    render(
+      <>
+        <p id="extra">Shown on invoices.</p>
+        <Example aria-describedby="extra" />
+      </>,
+    )
+    expect(trigger()).toHaveAccessibleDescription("Where you live. Shown on invoices.")
+  })
+
   test("pass-through: className, rest props and ref on each part", () => {
     const triggerRef = createRef<HTMLButtonElement>()
     const contentRef = createRef<HTMLDivElement>()

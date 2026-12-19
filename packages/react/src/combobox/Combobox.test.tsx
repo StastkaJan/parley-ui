@@ -413,6 +413,16 @@ describe("Combobox", () => {
     expect(screen.getByRole("combobox", { name: "Spoken language" }).tagName).toBe("INPUT")
   })
 
+  test("inside a Field, the input is described by the Field's description first, then the Root's aria-describedby", () => {
+    render(
+      <>
+        <p id="extra">Used for emails too.</p>
+        <Example aria-describedby="extra" />
+      </>,
+    )
+    expect(input()).toHaveAccessibleDescription("The interface language. Used for emails too.")
+  })
+
   test("pass-through: className, rest props and ref on each part", async () => {
     const inputRef = createRef<HTMLInputElement>()
     const contentRef = createRef<HTMLDivElement>()
