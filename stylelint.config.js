@@ -9,6 +9,7 @@ const config = {
   rules: {
     "color-no-hex": true,
     "color-named": "never",
+    "function-disallowed-list": ["/^(oklch|oklab|rgba?|hsla?|lab|lch|hwb|color)$/"],
     "unit-disallowed-list": [
       ["px"],
       {
@@ -17,7 +18,16 @@ const config = {
       },
     ],
     "scale-unlimited/declaration-strict-value": [
-      ["/color$/", "fill", "stroke", "z-index", "background-color", "border-color", "outline-color"],
+      [
+        "/color$/",
+        "background",
+        "fill",
+        "stroke",
+        "z-index",
+        "background-color",
+        "border-color",
+        "outline-color",
+      ],
       {
         ignoreValues: [
           "currentcolor",
@@ -56,6 +66,7 @@ const config = {
         "color-no-hex": null,
         "unit-disallowed-list": null,
         "scale-unlimited/declaration-strict-value": null,
+        "function-disallowed-list": null,
       },
     },
   ],

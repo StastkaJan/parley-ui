@@ -4,6 +4,7 @@ import { useState } from "react"
 import { describe, expect, test } from "vitest"
 import { ParleyProvider, useLocale, useMessages } from "."
 import type { Messages } from "@parley-ui/core/messages"
+import tokens from "../../../styles/src/tokens.css?raw"
 
 function Close({ messages }: { messages?: Partial<Messages["common"]> }) {
   const m = useMessages("common", messages)
@@ -79,6 +80,22 @@ describe("ParleyProvider", () => {
     expect(wrapper.hasAttribute("dir")).toBe(false)
   })
 
+  test("a theme scope inherits page token overrides and the forced colour scheme", () => {
+    document.documentElement.dataset.parleyColorScheme = "dark"
+    const { container } = render(
+      <>
+        <style>{`${tokens} :root { --parley-radius-md: 0px; }`}</style>
+        <ParleyProvider theme="acme">
+          <Close />
+        </ParleyProvider>
+      </>,
+    )
+    const inside = getComputedStyle(container.querySelector("button") as HTMLElement)
+    expect(inside.colorScheme).toBe("dark")
+    expect(inside.getPropertyValue("--parley-radius-md").trim()).toBe("0px")
+    delete document.documentElement.dataset.parleyColorScheme
+  })
+
   test("toggling the theme keeps the children's state", async () => {
     function Count() {
       const [count, setCount] = useState(0)
@@ -95,7 +112,7 @@ describe("ParleyProvider", () => {
           <button type="button" onClick={() => setDark(!dark)}>
             theme
           </button>
-          <ParleyProvider theme={dark ? "dark" : undefined}>
+          <ParleyProvider {...(dark ? { theme: "dark" } : {})}>
             <Count />
           </ParleyProvider>
         </>

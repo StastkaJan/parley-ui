@@ -40,7 +40,7 @@ export default tseslint.config(
   {
     files: ["packages/*/src/**/*.{ts,tsx}"],
     ...react.configs.flat.recommended,
-    ...react.configs.flat["jsx-runtime"],
+    rules: { ...react.configs.flat.recommended.rules, ...react.configs.flat["jsx-runtime"].rules },
   },
   {
     files: ["packages/*/src/**/*.{ts,tsx}"],
@@ -79,6 +79,7 @@ export default tseslint.config(
     files: [
       "*.config.{js,ts}",
       ".size-limit.js",
+      "**/*.d.ts",
       "**/.storybook/**",
       "**/*.stories.tsx",
       "**/tsdown.config.ts",
