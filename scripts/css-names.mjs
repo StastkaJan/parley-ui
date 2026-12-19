@@ -110,7 +110,7 @@ const files = execFileSync(
 
 const problems = new Set()
 for (const file of files) {
-  for (const [, name] of read(file).matchAll(/(--parley-[a-z0-9-]*[a-z0-9])(?![a-z0-9-]*[*<])/g)) {
+  for (const [, name] of read(file).matchAll(/(--parley-[a-z0-9-]*[a-z0-9])(?![a-z0-9-]*(?:\*|-<))/g)) {
     const problem = check(name)
     if (problem) problems.add(`${file}: ${name}: ${problem}`)
   }
