@@ -106,6 +106,7 @@ export function Checkbox({
         data-scope="checkbox"
         data-part="control"
         data-state={dataState}
+        id={id}
         type="checkbox"
         checked={state === true}
         value={value}

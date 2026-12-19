@@ -19,7 +19,7 @@ One on/off choice that takes effect on submit.
 | `value` | `string` | | Submitted value; the item key inside `CheckboxGroup` |
 | `invalid` | `boolean` | `false` | Sets `aria-invalid` and the invalid style |
 
-**Wrapper rule:** `className` goes on the wrapper `<label>`; rest props (`name`, `required`, `disabled`, `id`, `onChange`, `aria-*`, …) and `ref` go on the `<input>`. Inside `CheckboxGroup`, a checkbox with a `value` takes `checked`, `name` and `disabled` from the group. A form reset puts an uncontrolled checkbox back to `defaultChecked` (mixed included) and fires `onCheckedChange`; a controlled one is left to its parent.
+**Wrapper rule:** `className` goes on the wrapper `<label>`; rest props (`name`, `required`, `disabled`, `id`, `onChange`, `aria-*`, …) and `ref` go on the `<input>`. The input gets a generated `id` unless you pass one, so `Form`'s `ErrorSummary` can link to it. Inside `CheckboxGroup`, a checkbox with a `value` takes `checked`, `name` and `disabled` from the group. A form reset puts an uncontrolled checkbox back to `defaultChecked` (mixed included) and fires `onCheckedChange`; a controlled one is left to its parent.
 
 ## Anatomy
 `label.parley-checkbox[data-scope="checkbox"][data-part="root"][data-state="checked|unchecked|indeterminate"][data-disabled][data-invalid]` > `input[type="checkbox"][data-part="control"][data-state]`, `span[data-part="label"]`, `span[data-part="description"]` (when given)

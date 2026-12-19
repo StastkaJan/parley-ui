@@ -1,4 +1,4 @@
-import { createContext, type RefObject } from "react"
+import { createContext } from "react"
 
 export interface FormError {
   id: string
@@ -13,7 +13,6 @@ export interface FormContextValue {
   register: (id: string, error: Omit<FormError, "id"> | undefined) => void
   shown: FormError[]
   attempt: number
-  summaryRef: RefObject<boolean>
 }
 
 export const FormContext = createContext<FormContextValue | null>(null)

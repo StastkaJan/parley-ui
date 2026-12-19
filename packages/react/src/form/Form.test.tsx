@@ -3,6 +3,7 @@ import { userEvent } from "@testing-library/user-event"
 import { createRef, useState } from "react"
 import { describe, expect, test, vi } from "vitest"
 import { Button } from "../button"
+import { Checkbox } from "../checkbox"
 import { Field } from "../field"
 import { Input } from "../input"
 import { ParleyProvider } from "../provider"
@@ -24,6 +25,27 @@ function Signup({ summary = true, ...props }: FormProps & { summary?: boolean })
         <Field.Error>Enter an email address like name@example.com</Field.Error>
       </Field.Root>
       <Button type="submit">Create account</Button>
+    </Form>
+  )
+}
+
+function Server() {
+  const [taken, setTaken] = useState(false)
+  return (
+    <Form
+      onSubmit={(e) => {
+        e.preventDefault()
+        setTaken(true)
+      }}
+    >
+      <ErrorSummary />
+      <Field.Root invalid={taken}>
+        <Field.Label>Username</Field.Label>
+        <Input defaultValue="ada" />
+        <Field.Error>That username is taken</Field.Error>
+      </Field.Root>
+      <Button type="submit">Send</Button>
+      <Button type="reset">Clear</Button>
     </Form>
   )
 }
@@ -143,25 +165,6 @@ describe("Form + ErrorSummary", () => {
   })
 
   test("errors set by the app after submit (server errors) join the summary and move focus to it", async () => {
-    function Server() {
-      const [taken, setTaken] = useState(false)
-      return (
-        <Form
-          onSubmit={(e) => {
-            e.preventDefault()
-            setTaken(true)
-          }}
-        >
-          <ErrorSummary />
-          <Field.Root invalid={taken}>
-            <Field.Label>Username</Field.Label>
-            <Input defaultValue="ada" />
-            <Field.Error>That username is taken</Field.Error>
-          </Field.Root>
-          <Button type="submit">Send</Button>
-        </Form>
-      )
-    }
     render(<Server />)
     expect(summary()).toBeNull()
     await userEvent.click(screen.getByRole("button", { name: "Send" }))
@@ -177,6 +180,49 @@ describe("Form + ErrorSummary", () => {
     expect(document.activeElement).toBe(name())
     await submit()
     await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+  })
+
+  test("a second submit with the same app errors focuses the summary again", async () => {
+    render(<Server />)
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+  })
+
+  test("a control with no Field.Error is listed with its validation message, links to it and gets the summary focus", async () => {
+    const onSubmit = vi.fn()
+    render(
+      <Form onSubmit={onSubmit}>
+        <ErrorSummary />
+        <Field.Root required>
+          <Field.Label>Name</Field.Label>
+          <Input defaultValue="Ada" />
+          <Field.Error />
+        </Field.Root>
+        <Checkbox label="I accept the terms" required />
+        <Button type="submit">Send</Button>
+      </Form>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(links()).toEqual(["I accept the terms is required"])
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    await userEvent.click(screen.getByRole("link"))
+    expect(document.activeElement).toBe(screen.getByRole("checkbox", { name: "I accept the terms" }))
+  })
+
+  test("a failed submit the summary cannot list (control without an id) focuses the control", async () => {
+    render(
+      <Form>
+        <ErrorSummary />
+        <input aria-label="Code" required />
+        <Button type="submit">Send</Button>
+      </Form>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(summary()).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Code" }))
   })
 
   test("without an ErrorSummary, a failed submit focuses the first invalid control", async () => {
@@ -204,6 +250,14 @@ describe("Form + ErrorSummary", () => {
     await userEvent.click(screen.getByRole("button", { name: "Clear" }))
     expect(summary()).toBeNull()
     expect(name().getAttribute("aria-invalid")).toBeNull()
+  })
+
+  test("reset hides a summary of app errors", async () => {
+    render(<Server />)
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["That username is taken"])
+    await userEvent.click(screen.getByRole("button", { name: "Clear" }))
+    expect(summary()).toBeNull()
   })
 
   test("messages: from the prop and from the provider", async () => {
