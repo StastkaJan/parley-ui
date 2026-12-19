@@ -53,7 +53,7 @@ export function Checkbox({
   label,
   description,
   value,
-  invalid = false,
+  invalid,
   disabled,
   name,
   className,
@@ -102,7 +102,7 @@ export function Checkbox({
   const field = inGroup ? {} : fromField
   const dataState = state === "indeterminate" ? "indeterminate" : state ? "checked" : "unchecked"
   const isDisabled = ownDisabled || (inGroup && group.disabled) || !!field.disabled
-  const isInvalid = invalid || (inGroup && group.invalid) || !!field["aria-invalid"]
+  const isInvalid = invalid ?? ((inGroup && group.invalid) || !!field["aria-invalid"])
 
   return (
     <label

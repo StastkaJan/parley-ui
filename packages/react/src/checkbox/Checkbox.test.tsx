@@ -170,6 +170,18 @@ describe("Checkbox", () => {
     expect(box.required).toBe(true)
   })
 
+  test("an explicit invalid={false} wins over an invalid Field", () => {
+    render(
+      <Field.Root invalid>
+        <Checkbox label="I accept the terms" invalid={false} />
+        <Field.Error>Accept the terms to continue.</Field.Error>
+      </Field.Root>,
+    )
+    const box = screen.getByRole("checkbox", { name: "I accept the terms" })
+    expect(box).not.toHaveAttribute("aria-invalid")
+    expect(box.closest("label")).not.toHaveAttribute("data-invalid")
+  })
+
   test("inside a Form: a failed submit announces the checkbox's error through aria-describedby", async () => {
     render(
       <Form>
