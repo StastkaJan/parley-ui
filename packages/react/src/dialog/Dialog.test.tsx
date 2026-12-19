@@ -40,6 +40,12 @@ const waitOpen = () =>
     expect(document.querySelector("[inert]")).not.toBeNull()
   })
 const waitClosed = () => vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), { timeout: 2000 })
+const settle = async () => {
+  await new Promise(requestAnimationFrame)
+  await new Promise(requestAnimationFrame)
+  await new Promise((resolve) => setTimeout(resolve))
+}
+const pastExit = () => new Promise((resolve) => setTimeout(resolve, 500))
 
 describe("Dialog", () => {
   test("closed at start; the trigger opens it with name, description and focus inside", async () => {
@@ -133,8 +139,10 @@ describe("Dialog", () => {
     render(<Example role="alertdialog" defaultOpen />)
     await vi.waitFor(() => expect(document.querySelector("[inert]")).not.toBeNull())
     expect(screen.getByRole("alertdialog", { name: "Edit profile" })).toBeTruthy()
+    await settle()
     await userEvent.setup({ pointerEventsCheck: 0 }).click(document.body)
-    expect(screen.getByRole("alertdialog")).toBeTruthy()
+    await pastExit()
+    expect(screen.getByRole("alertdialog").dataset.state).toBe("open")
   })
 
   test("a ref on the content keeps the exit animation", async () => {

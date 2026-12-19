@@ -73,8 +73,12 @@ describe("AlertDialog", () => {
     render(<Example />)
     await userEvent.click(screen.getByRole("button", { name: "Delete project" }))
     await vi.waitFor(() => expect(document.querySelector("[inert]")).not.toBeNull())
+    await new Promise(requestAnimationFrame)
+    await new Promise(requestAnimationFrame)
+    await new Promise((resolve) => setTimeout(resolve))
     await userEvent.setup({ pointerEventsCheck: 0 }).click(document.body)
-    expect(screen.getByRole("alertdialog")).toBeTruthy()
+    await new Promise((resolve) => setTimeout(resolve, 500))
+    expect(screen.getByRole("alertdialog").dataset.state).toBe("open")
   })
 
   test("anatomy: Cancel and Action carry their parts; content defaults to small", async () => {

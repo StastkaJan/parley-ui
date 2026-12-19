@@ -29,7 +29,7 @@ export interface DialogRootProps {
   role?: "dialog" | "alertdialog"
   /** Close on Escape. Default `true`. */
   closeOnEscape?: boolean
-  /** Close on a click or focus outside. Default `true` (always `false` for `alertdialog`). */
+  /** Close on a click or focus outside. Default `true`, `false` for `alertdialog`. */
   closeOnInteractOutside?: boolean
   /** Element to focus on open. Default: the first focusable element inside. */
   initialFocus?: () => HTMLElement | null
@@ -46,7 +46,7 @@ function Root({
   modal = true,
   role = "dialog",
   closeOnEscape = true,
-  closeOnInteractOutside = true,
+  closeOnInteractOutside = role !== "alertdialog",
   initialFocus,
   finalFocus,
   children,

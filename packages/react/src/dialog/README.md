@@ -11,7 +11,7 @@ A window on top of the page that needs the user's attention. Built on the Zag `d
 
 | Part | Props | Notes |
 |---|---|---|
-| `Dialog.Root` | `open?`, `defaultOpen?`, `onOpenChange?(open)`, `modal = true`, `role: "dialog" \| "alertdialog" = "dialog"`, `closeOnEscape = true`, `closeOnInteractOutside = true`, `initialFocus?()`, `finalFocus?()` | Renders nothing. `alertdialog` never closes on an outside click |
+| `Dialog.Root` | `open?`, `defaultOpen?`, `onOpenChange?(open)`, `modal = true`, `role: "dialog" \| "alertdialog" = "dialog"`, `closeOnEscape = true`, `closeOnInteractOutside = role !== "alertdialog"`, `initialFocus?()`, `finalFocus?()` | Renders nothing. An `alertdialog` does not close on an outside click unless you set `closeOnInteractOutside` |
 | `Dialog.Trigger` | Button props | Opens it; gets `aria-haspopup`, `aria-expanded`, `aria-controls` |
 | `Dialog.Content` | `size?: "sm" \| "md" \| "lg" \| "full"` (`"md"`) + div props | Portal, backdrop, positioner and panel; mounted only while open or animating out |
 | `Dialog.Title` | h2 props | Accessible name. Required |
@@ -51,6 +51,6 @@ Controlled and uncontrolled work through the machine's `open` / `defaultOpen`. E
 
 ## Tests
 - Opens from the trigger with name, description, `aria-modal`, `aria-expanded`; focus inside.
-- Tab cycles inside; Escape closes and returns focus; outside click closes; `alertdialog` ignores it; the outside is `inert` while open.
+- Tab cycles inside; Escape closes and returns focus; outside click closes; `alertdialog` ignores it (asserted after the exit animation would have ended); the outside is `inert` while open.
 - Controlled (also stays open when the state is not updated); pass-through; messages; parts outside the root throw; axe closed and open.
 - E2E (`e2e/dialog.spec.ts`): focus trap, `inert`, Escape and nested Popover in Chromium, Firefox and WebKit.

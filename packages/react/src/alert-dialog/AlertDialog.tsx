@@ -13,7 +13,6 @@ function Root(props: AlertDialogRootProps) {
       {...props}
       role="alertdialog"
       modal
-      closeOnInteractOutside={false}
       initialFocus={() =>
         document.querySelector<HTMLElement>('[data-scope="alert-dialog"][data-part="cancel"]')
       }
