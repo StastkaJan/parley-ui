@@ -2,7 +2,7 @@ import { composeRefs, cx } from "@parley-ui/core/utils"
 import type { Messages } from "@parley-ui/core/messages"
 import * as drawer from "@zag-js/drawer"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
-import { createContext, use, useId, useRef, type ComponentProps, type ReactNode } from "react"
+import { createContext, use, useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react"
 import { Button, type ButtonProps } from "../button"
 import { useLocale, useMessages, useTheme } from "../provider"
 import { usePresence } from "../utils/usePresence"
@@ -56,20 +56,30 @@ function Root({
   children,
 }: DrawerRootProps) {
   const { dir } = useLocale()
+  const reported = useRef<boolean | undefined>(undefined)
+  const shown = useRef(false)
   const service = useMachine(drawer.machine, {
     id: useId(),
     open,
     defaultOpen,
-    onOpenChange: onOpenChange ? (details) => onOpenChange(details.open) : undefined,
+    onOpenChange: onOpenChange
+      ? ({ open: next }) => {
+          if (next === reported.current && next === shown.current) return
+          reported.current = next
+          onOpenChange(next)
+        }
+      : undefined,
     swipeDirection: SWIPE[side],
     modal,
     closeOnEscape,
     closeOnInteractOutside,
     dir,
   })
-  return (
-    <DrawerContext value={{ api: drawer.connect(service, normalizeProps), side }}>{children}</DrawerContext>
-  )
+  const api = drawer.connect(service, normalizeProps)
+  useEffect(() => {
+    shown.current = api.open
+  })
+  return <DrawerContext value={{ api, side }}>{children}</DrawerContext>
 }
 
 /** Opens the drawer. Takes Button props. */
@@ -82,12 +92,8 @@ function Trigger(props: ButtonProps) {
 function Content({ className, ref, children, ...rest }: ComponentProps<"div">) {
   const { api, side } = useDrawerContext("Content")
   const theme = useTheme()
-  const node = useRef<HTMLDivElement | null>(null)
   const backdrop = usePresence({ present: api.open })
-  const content = usePresence({
-    present: api.open,
-    onExitComplete: () => node.current?.dispatchEvent(new CustomEvent("exitcomplete")),
-  })
+  const content = usePresence({ present: api.open })
   if (!content.mounted && !backdrop.mounted) return null
   const vertical = side === "bottom" || side === "top"
   return (
@@ -114,7 +120,7 @@ function Content({ className, ref, children, ...rest }: ComponentProps<"div">) {
               { hidden: content.props.hidden, className: cx("parley-drawer", className) },
               rest,
             )}
-            ref={composeRefs(node, content.props.ref, ref)}
+            ref={composeRefs(content.props.ref, ref)}
           >
             {vertical && (
               <div {...api.getGrabberProps()} className="parley-drawer-grabber">

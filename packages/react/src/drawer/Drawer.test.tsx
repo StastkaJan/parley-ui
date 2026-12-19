@@ -98,7 +98,34 @@ describe("Drawer", () => {
     await waitOpen()
     await userEvent.keyboard("{Escape}")
     await waitClosed()
-    expect(onOpenChange).toHaveBeenLastCalledWith(false)
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]])
+  })
+
+  test("uncontrolled: onOpenChange is called once per open and once per close", async () => {
+    const onOpenChange = vi.fn()
+    render(<Example onOpenChange={onOpenChange} />)
+    await userEvent.click(screen.getByRole("button", { name: "Filters" }))
+    await waitOpen()
+    await userEvent.click(screen.getByRole("button", { name: "Done" }))
+    await waitClosed()
+    await userEvent.click(screen.getByRole("button", { name: "Filters" }))
+    await waitOpen()
+    await userEvent.keyboard("{Escape}")
+    await waitClosed()
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(onOpenChange.mock.calls).toEqual([[true], [false], [true], [false]])
+  })
+
+  test("controlled without updating the state stays open and reports every request", async () => {
+    const onOpenChange = vi.fn()
+    render(<Example open onOpenChange={onOpenChange} />)
+    await waitOpen()
+    await userEvent.keyboard("{Escape}")
+    await userEvent.keyboard("{Escape}")
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(drawer().dataset.state).toBe("open")
+    expect(onOpenChange.mock.calls).toEqual([[false], [false]])
   })
 
   test("side: data-side on positioner and panel; grabber only for top and bottom", () => {
