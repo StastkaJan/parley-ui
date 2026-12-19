@@ -65,6 +65,22 @@ describe("Progress", () => {
     expect(screen.getByText("3 of 10")).toBeTruthy()
   })
 
+  test("inside Field: an own aria-describedby comes first and keeps the Field's description", () => {
+    render(
+      <>
+        <p id="extra">Do not close the tab.</p>
+        <Field.Root>
+          <Field.Label>Backup</Field.Label>
+          <Progress value={10} aria-describedby="extra" />
+          <Field.Description>About a minute left.</Field.Description>
+        </Field.Root>
+      </>,
+    )
+    expect(screen.getByRole("progressbar", { name: "Backup" })).toHaveAccessibleDescription(
+      "Do not close the tab. About a minute left.",
+    )
+  })
+
   test("inside Field: Field.Label names it and Field.Description describes it", () => {
     render(
       <Field.Root>

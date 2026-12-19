@@ -17,7 +17,7 @@ Shows how far a task has got, or that it is running when the amount is unknown. 
 | `showValue` | `boolean` | `false` | Shows the value after the label: a percent from `Intl.NumberFormat` in the provider locale (`0%`, `data-state="loading"` and an empty native bar when `max` is 0) |
 | `formatValue` | `(value, max) => string` | | Replaces the shown text and sets `aria-valuetext`, e.g. "3 of 10 files" |
 
-**Wrapper rule:** `className` and `style` go on the wrapper `div`; rest props (`aria-*`, `id`, …) and `ref` go on the `<progress>`. Inside `Field.Root` it takes the field's id and `aria-describedby`.
+**Wrapper rule:** `className` and `style` go on the wrapper `div`; rest props (`aria-*`, `id`, …) and `ref` go on the `<progress>`. Inside `Field.Root` it takes the field's id and description; an own `aria-describedby` comes first and keeps the field's description.
 
 ## Anatomy
 `div.parley-progress[data-scope="progress"][data-part="root"][data-state="loading|complete|indeterminate"]` > `label[data-part="label"]`, `span[data-part="value-text"]`, `progress[data-part="track"][data-state]`

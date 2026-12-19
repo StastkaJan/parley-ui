@@ -58,9 +58,10 @@ export function NumberField({
   className,
   style,
   ref,
+  "aria-describedby": ownDescribedBy,
   ...rest
 }: NumberFieldProps) {
-  const { "aria-describedby": describedBy, ...field } = useField()
+  const { "aria-describedby": describedBy, ...field } = useField({ "aria-describedby": ownDescribedBy })
   const { locale, dir } = useLocale()
   const m = useMessages("numberField", messages)
   const format = new NumberFormatter(
@@ -129,12 +130,8 @@ export function NumberField({
           </svg>
         </button>
         <input
-          {...mergeProps(
-            api.getInputProps(),
-            marks,
-            { "aria-describedby": describedBy, onKeyDown: pageKeys },
-            rest,
-          )}
+          {...mergeProps(api.getInputProps(), marks, { onKeyDown: pageKeys }, rest)}
+          aria-describedby={describedBy}
           ref={composeRefs(input, ref)}
         />
         <button {...api.getIncrementTriggerProps()}>

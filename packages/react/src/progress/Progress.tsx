@@ -26,9 +26,10 @@ export function Progress({
   className,
   style,
   id,
+  "aria-describedby": ownDescribedBy,
   ...rest
 }: ProgressProps) {
-  const field = useField()
+  const field = useField({ "aria-describedby": ownDescribedBy })
   const { locale } = useLocale()
   const ownId = useId()
   const controlId = id ?? field.id ?? ownId

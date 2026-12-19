@@ -222,6 +222,22 @@ describe("NumberField", () => {
     await expectValue(new Intl.NumberFormat("en", { style: "currency", currency: "EUR" }).format(12))
   })
 
+  test("inside Field: an own aria-describedby comes first and keeps the Field's description", () => {
+    render(
+      <>
+        <p id="extra">Between 1 and 90.</p>
+        <Field.Root>
+          <Field.Label>Days</Field.Label>
+          <NumberField aria-describedby="extra" />
+          <Field.Description>Older chats are deleted.</Field.Description>
+        </Field.Root>
+      </>,
+    )
+    expect(screen.getByRole("spinbutton", { name: "Days" })).toHaveAccessibleDescription(
+      "Between 1 and 90. Older chats are deleted.",
+    )
+  })
+
   test("inside Field: label, description, invalid, required and disabled", () => {
     const { rerender } = render(
       <Field.Root invalid required>

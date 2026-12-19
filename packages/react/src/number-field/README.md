@@ -22,7 +22,7 @@ Enter an exact number, formatted for the user's locale, with − and + buttons. 
 | `name` | `string` | | Submits the plain number (`1234.5`) through a hidden input, not the formatted text |
 | `messages` | `MessageOverrides<"numberField">` | | Names of the buttons, range messages |
 
-**Wrapper rule:** `className` and `style` go on the wrapper `div`; rest props (`aria-*`, `id`, `name`, …) and `ref` go on the `<input>`. Name it with `Field.Label` inside `Field.Root`, or with `aria-label` / `aria-labelledby`. Inside `Field.Root` it takes the field's id, description, invalid, required and disabled state.
+**Wrapper rule:** `className` and `style` go on the wrapper `div`; rest props (`aria-*`, `id`, `name`, …) and `ref` go on the `<input>`. Name it with `Field.Label` inside `Field.Root`, or with `aria-label` / `aria-labelledby`. Inside `Field.Root` it takes the field's id, description, invalid, required and disabled state; an own `aria-describedby` comes first and keeps the field's description.
 
 **Range in forms.** Like a native `input type="number"`, a typed value outside `min`/`max` is never clamped, not on blur and not on Enter (Zag's `clampValueOnBlur` is off). While it is out of range the input is `aria-invalid` and has a custom validity message (`numberField.tooHigh` / `tooLow`), so `Form` (or the browser) blocks the submit and shows the error, and the user fixes the number.
 
