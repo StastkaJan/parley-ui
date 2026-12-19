@@ -18,7 +18,7 @@ toaster.create({ title: "Message deleted", action: { label: "Undo", onClick: und
 |---|---|---|
 | `createToaster(options?)` | `placement = "bottom-end"`, `duration?` | Returns a `ToasterStore`, which only `createToaster` can make (the type is branded). Make one per app, outside render. Toasts stack until hovered or focused; Alt+T moves focus to them |
 | store methods | `create`, `success`, `error`, `warning`, `info`, `loading`, `update(id, options)`, `dismiss(id?)` | `create` returns the id; pass your own `id` to update or dismiss a toast later |
-| toast options (`ToastOptions`) | `title`, `description`, `type: ToastType`, `duration`, `action: { label, onClick }`, `id` | `loading` toasts stay until updated |
+| toast options (`ToastOptions`) | `title`, `description`, `type: ToastType`, `duration`, `action: { label, onClick }`, `id` | `loading` toasts stay until updated. `type` names what happened, not a colour: `error` toasts render in the danger tone (`--parley-color-danger`) |
 | `<Toaster>` | `toaster`, `messages?` + div props | Renders the region in a portal. `className`, rest props and `ref` go on the region, after its machine props, so an explicit `aria-label` replaces the default name. No `id`: the machine finds the region by its own id (Alt+T) |
 
 ## Anatomy
