@@ -82,7 +82,7 @@ export function NumberField({
     disabled: disabled ?? field.disabled,
     required: required ?? field.required,
     readOnly,
-    invalid: field["aria-invalid"],
+    invalid: !!field["aria-invalid"],
     translations: { incrementLabel: m.increment, decrementLabel: m.decrement },
   } as Parameters<typeof useMachine<numberInput.Machine>>[1])
   const api = numberInput.connect(service, normalizeProps)
@@ -97,6 +97,8 @@ export function NumberField({
   useLayoutEffect(() => {
     input.current?.setCustomValidity(rangeError)
   }, [rangeError])
+  const invalid = !!field["aria-invalid"] || rangeError !== ""
+  const marks = { "aria-invalid": invalid || undefined, "data-invalid": invalid ? "" : undefined }
   const pageKeys = (event: KeyboardEvent) => {
     const type = { PageUp: "INPUT.ARROW_UP", PageDown: "INPUT.ARROW_DOWN" }[event.key]
     if (!type || readOnly) return
@@ -106,9 +108,10 @@ export function NumberField({
   return (
     <div
       {...mergeProps(api.getRootProps(), { className: cx("parley-number-field", className) })}
+      data-invalid={marks["data-invalid"]}
       data-size={size}
     >
-      <div {...api.getControlProps()}>
+      <div {...api.getControlProps()} {...marks}>
         <button {...api.getDecrementTriggerProps()}>
           <svg
             viewBox="0 0 16 16"
@@ -122,7 +125,12 @@ export function NumberField({
           </svg>
         </button>
         <input
-          {...mergeProps(api.getInputProps(), { "aria-describedby": describedBy, onKeyDown: pageKeys }, rest)}
+          {...mergeProps(
+            api.getInputProps(),
+            marks,
+            { "aria-describedby": describedBy, onKeyDown: pageKeys },
+            rest,
+          )}
           ref={composeRefs(input, ref)}
         />
         <button {...api.getIncrementTriggerProps()}>

@@ -41,7 +41,7 @@ Enter an exact number, formatted for the user's locale, with − and + buttons. 
 
 ## Accessibility
 - The input is `role="spinbutton"` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-roledescription="numberfield"`; `inputmode="decimal"`.
-- A value outside `min`/`max` marks the input `aria-invalid` until the user fixes it.
+- A value outside `min`/`max` marks the input `aria-invalid` until the user fixes it. An empty field is not out of range (Zag would count `NaN` as out of range): `aria-invalid` and `data-invalid` come from our own range check plus the surrounding `Field`.
 - Buttons are named from messages, have a 24×24 px minimum hit area, and are disabled at the limits.
 - The control shows the focus ring while the input has `:focus-visible`. `forced-colors`: `ButtonText` icons, `GrayText` when disabled.
 - Colour and border transitions run only under `prefers-reduced-motion: no-preference`.
@@ -61,4 +61,4 @@ Enter an exact number, formatted for the user's locale, with − and + buttons. 
 | `numberField.tooLow` | `(min) => "Enter 1 or more"` | Validation message while the value is under `min` |
 
 ## Tests
-- Unit: role, name, value, min, max; keyboard (Tab skips the buttons, arrows, Page, Home/End, limits); step; no clamping on blur (stays invalid until fixed) and empty; typing over max then clicking submit blocks it and keeps the value; Enter with an out-of-range value blocks a `Form` submit and shows the message; `readOnly` ignores arrows and Page keys; with `form="id"` the hidden input joins a form outside it; letters rejected (real key input); buttons and their disabled state; `cs` formatting, decimal comma and the plain-number form value; currency `formatOptions`; Field label, description, invalid, required, disabled; controlled, `null`, and typing a decimal while controlled; messages from the prop and the provider; pass-through with `id`; 24 px buttons; axe in every state and focused.
+- Unit: role, name, value, min, max; keyboard (Tab skips the buttons, arrows, Page, Home/End, limits); step; no clamping on blur (stays invalid until fixed) and empty; empty with min/max is not invalid on first render; typing over max then clicking submit blocks it and keeps the value; Enter with an out-of-range value blocks a `Form` submit and shows the message; `readOnly` ignores arrows and Page keys; with `form="id"` the hidden input joins a form outside it; letters rejected (real key input); buttons and their disabled state; `cs` formatting, decimal comma and the plain-number form value; currency `formatOptions`; Field label, description, invalid, required, disabled; controlled, `null`, and typing a decimal while controlled; messages from the prop and the provider; pass-through with `id`; 24 px buttons; axe in every state and focused.
