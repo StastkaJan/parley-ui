@@ -61,7 +61,7 @@ A component not in this table needs its row added (owner OK) before work starts.
 - **Visual options** are string enums (`variant`, `size`) with one default, never piles of booleans.
   - Shared sizes: `sm | md | lg`.
   - Shared variants: `solid | soft | outline | ghost`.
-  - Tones: one list, `Tone` = `neutral | primary | info | success | warning | danger`, exported from `parley-ui`. Each component accepts a subset typed as `Extract<Tone, …>`, so a typo or a tone the component does not render is a type error. Add a tone to a subset only together with its CSS.
+  - Tones: one list, `Tone` = `neutral | primary | info | success | warning | danger`, exported from `parley-ui`. Each component accepts a subset typed as `ToneOf<…>` (`ToneOf<T extends Tone> = T`), so a tone outside the list is a type error in our own code, and a tone the component does not render is a type error for consumers. Add a tone to a subset only together with its CSS.
 
     | Component | Accepted tones | Default |
     | --- | --- | --- |

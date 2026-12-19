@@ -5,7 +5,7 @@ import { createContext, use, useEffect, useId, type ComponentProps, type ReactNo
 import { Button, type ButtonProps } from "../button"
 import type { Placement } from "../popover"
 import { useLocale, useTheme } from "../provider"
-import { useControllableState, type Tone } from "../utils"
+import { useControllableState, type ToneOf } from "../utils"
 import { usePresence } from "../utils/usePresence"
 
 interface MenuContextValue {
@@ -143,7 +143,7 @@ export interface MenuItemProps extends Omit<ComponentProps<"div">, "onSelect"> {
   /** Skipped by the arrow keys and not selectable, but still announced. */
   disabled?: boolean | undefined
   /** Colour role; `danger` for destructive actions (pair it with clear text). */
-  tone?: Extract<Tone, "neutral" | "danger"> | undefined
+  tone?: ToneOf<"neutral" | "danger"> | undefined
   /** Called when the item is chosen by click, Enter or Space. */
   onSelect?: (() => void) | undefined
 }

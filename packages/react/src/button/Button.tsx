@@ -1,4 +1,4 @@
-import type { Tone } from "../utils"
+import type { ToneOf } from "../utils"
 import { cx } from "@parley-ui/core/utils"
 import type { MessageOverrides } from "@parley-ui/core/messages"
 import type { ComponentProps, MouseEvent } from "react"
@@ -8,7 +8,7 @@ interface ButtonBaseProps extends Omit<ComponentProps<"button">, "type"> {
   /** Visual weight. */
   variant?: "solid" | "soft" | "outline" | "ghost" | undefined
   /** Colour role. */
-  tone?: Extract<Tone, "primary" | "neutral" | "danger" | "success"> | undefined
+  tone?: ToneOf<"primary" | "neutral" | "danger" | "success"> | undefined
   /** Control height. */
   size?: "sm" | "md" | "lg" | undefined
   /** Shows a spinner and ignores clicks; stays focusable and announces "Loading". */

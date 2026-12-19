@@ -1,10 +1,10 @@
-import type { Tone } from "../utils"
+import type { ToneOf } from "../utils"
 import { cx } from "@parley-ui/core/utils"
 import type { MessageOverrides } from "@parley-ui/core/messages"
 import type { ComponentProps, ReactNode } from "react"
 import { useMessages } from "../provider"
 
-type AlertTone = Extract<Tone, "info" | "success" | "warning" | "danger">
+type AlertTone = ToneOf<"info" | "success" | "warning" | "danger">
 
 const icons: Record<AlertTone, ReactNode> = {
   info: (
