@@ -1,5 +1,11 @@
 import { createContext, use, useMemo, type ReactNode } from "react"
-import { mergeMessages, resolveMessages, type Messages, type PartialMessages } from "@parley-ui/core/messages"
+import {
+  mergeMessages,
+  resolveMessages,
+  type MessageOverrides,
+  type Messages,
+  type PartialMessages,
+} from "@parley-ui/core/messages"
 
 interface ParleyContextValue {
   messages: PartialMessages
@@ -49,10 +55,10 @@ export function ParleyProvider({ messages, locale, dir, theme, children }: Parle
 /** The component's messages: the `messages` prop wins over the provider, the provider over English. */
 export function useMessages<K extends keyof Messages>(
   component: K,
-  override?: Partial<Messages[K]>,
+  override?: MessageOverrides<K> | undefined,
 ): Messages[K] {
   const { messages } = use(ParleyContext)
-  return resolveMessages(component, messages[component] as Partial<Messages[K]> | undefined, override)
+  return resolveMessages(component, messages[component] as MessageOverrides<K> | undefined, override)
 }
 
 /** The provider's locale and direction. */

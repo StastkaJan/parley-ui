@@ -22,7 +22,7 @@ Pick a value, or a range, from a continuous scale by dragging a thumb or with th
 | `name` | `string` | | Each thumb holds a hidden input; a range submits `name[]` twice |
 | `disabled` | `boolean` | | Also taken from `Field.Root` |
 | `invalid` | `boolean` | | Sets `aria-invalid` on every thumb and `data-invalid` on the parts. Defaults to the surrounding `Field.Root` |
-| `messages` | `Partial<Messages["slider"]>` | | Names of the range thumbs |
+| `messages` | `MessageOverrides<"slider">` | | Names of the range thumbs |
 
 `className`, rest props and `ref` go on the root `div`; `aria-label` is not accepted because the root is not the control (use `label` or `aria-labelledby`). Inside `Field.Root` the thumbs take the Field's label, description, invalid and disabled state. Arrow keys follow the `dir` from `ParleyProvider`. The visible value is not rendered; show it next to the slider from `value` if the user needs it.
 

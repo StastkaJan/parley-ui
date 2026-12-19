@@ -1,5 +1,5 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides, Messages } from "@parley-ui/core/messages"
 import * as select from "@zag-js/select"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, Fragment, use, useId, useMemo, type ComponentProps, type ReactNode } from "react"
@@ -64,7 +64,7 @@ export interface SelectRootProps<T = SelectItem> extends Omit<ComponentProps<"di
   /** Name of the hidden `<select>` that submits the value with the form. */
   name?: string | undefined
   /** Overrides the `select` messages. */
-  messages?: Partial<Messages["select"]> | undefined
+  messages?: MessageOverrides<"select"> | undefined
 }
 
 /** Holds the select state and renders its wrapper `<div>` with a hidden native `<select>` for forms. */

@@ -1,5 +1,5 @@
 import { cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import type { ComponentProps, ReactNode } from "react"
 import { useMessages } from "../provider"
 
@@ -9,7 +9,7 @@ export interface SpinnerProps extends Omit<ComponentProps<"span">, "children"> {
   /** Visually hidden text announced instead of `spinner.loading`, e.g. "Loading results". */
   label?: ReactNode | undefined
   /** Overrides the `spinner` messages. */
-  messages?: Partial<Messages["spinner"]> | undefined
+  messages?: MessageOverrides<"spinner"> | undefined
 }
 
 /** A standalone loading indicator: a `role="status"` region with a visually hidden label. */

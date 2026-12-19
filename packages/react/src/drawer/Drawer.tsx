@@ -1,5 +1,5 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import * as drawer from "@zag-js/drawer"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, use, useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react"
@@ -181,7 +181,7 @@ function CloseTrigger(props: ButtonProps) {
 
 export interface DrawerCloseButtonProps extends Omit<ComponentProps<"button">, "children"> {
   /** Overrides the `drawer` messages. */
-  messages?: Partial<Messages["drawer"]> | undefined
+  messages?: MessageOverrides<"drawer"> | undefined
 }
 
 /** The corner "×" button, named from `drawer.close`. */

@@ -11,7 +11,7 @@ The trail of links from the site root to the current page.
 
 | Part | Props | Notes |
 |---|---|---|
-| `Breadcrumb.Root` | `messages?: Partial<Messages["breadcrumb"]>` + nav props | `<nav aria-label>` > `<ol>` |
+| `Breadcrumb.Root` | `messages?: MessageOverrides<"breadcrumb">` + nav props | `<nav aria-label>` > `<ol>` |
 | `Breadcrumb.Item` | li props | One step |
 | `Breadcrumb.Link` | `current?: boolean` (default `false`) + anchor props | `href` must be http, https, mailto or relative; other URLs are dropped. Set `current` on the last link |
 

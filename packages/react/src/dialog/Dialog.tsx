@@ -1,5 +1,5 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import * as dialog from "@zag-js/dialog"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, use, useId, type ComponentProps, type ReactNode } from "react"
@@ -160,7 +160,7 @@ function CloseTrigger(props: ButtonProps) {
 
 export interface DialogCloseButtonProps extends Omit<ComponentProps<"button">, "children"> {
   /** Overrides the `dialog` messages. */
-  messages?: Partial<Messages["dialog"]> | undefined
+  messages?: MessageOverrides<"dialog"> | undefined
 }
 
 /** The corner "×" button, named from `dialog.close`. */

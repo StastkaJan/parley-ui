@@ -15,7 +15,7 @@ Navigation between the pages of a long list or table. Built on the Zag `paginati
 | `pageSize` | `number` (default `10`) | Items per page; pages = `ceil(count / pageSize)` |
 | `page`, `defaultPage`, `onPageChange` | `number`, `number`, `(page: number) => void` | Pages start at 1. `page` undefined means uncontrolled |
 | `getHref` | `(page: number) => string` | Renders `<a href>` instead of `<button>`. Only http, https, mailto and relative URLs are kept. Control `page` from the URL |
-| `messages` | `Partial<Messages["pagination"]>` | |
+| `messages` | `MessageOverrides<"pagination">` | |
 
 One component, no parts. One page is shown on each side of the current one, plus the first and the last; the gaps become ellipses. `className`, rest props and `ref` go on the `<nav>`.
 

@@ -1,5 +1,5 @@
 import { cx, safeUrl } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import * as pagination from "@zag-js/pagination"
 import { useId, type ComponentProps } from "react"
@@ -19,7 +19,7 @@ export interface PaginationProps extends Omit<ComponentProps<"nav">, "children">
   /** Renders links instead of buttons: returns the URL of a page (http, https, mailto or relative). Control `page` from the URL. */
   getHref?: ((page: number) => string) | undefined
   /** Overrides the `pagination` messages. */
-  messages?: Partial<Messages["pagination"]> | undefined
+  messages?: MessageOverrides<"pagination"> | undefined
 }
 
 const chevron = (

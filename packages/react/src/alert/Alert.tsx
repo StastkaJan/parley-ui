@@ -1,5 +1,5 @@
 import { cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import type { ComponentProps, ReactNode } from "react"
 import { useMessages } from "../provider"
 
@@ -36,7 +36,7 @@ export interface AlertRootProps extends ComponentProps<"div"> {
   /** Kind of message; sets the colour, the icon and the hidden tone name. */
   tone?: Tone | undefined
   /** Overrides the `alert` messages. */
-  messages?: Partial<Messages["alert"]> | undefined
+  messages?: MessageOverrides<"alert"> | undefined
 }
 
 /** A static message box. No live region by default; pass `role="alert"` or `role="status"` when you insert it dynamically. */

@@ -1,5 +1,5 @@
 import { cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import type { ComponentProps, MouseEvent } from "react"
 import { useMessages } from "../provider"
 
@@ -15,13 +15,13 @@ interface ButtonBaseProps extends Omit<ComponentProps<"button">, "type"> {
   /** Native button type. */
   type?: "button" | "submit" | "reset" | undefined
   /** Overrides the `button` messages. */
-  messages?: Partial<Messages["button"]> | undefined
+  messages?: MessageOverrides<"button"> | undefined
 }
 
 type IconOnlyProps =
-  | { iconOnly: true; "aria-label": string; "aria-labelledby"?: string }
-  | { iconOnly: true; "aria-labelledby": string; "aria-label"?: string }
-  | { iconOnly?: false }
+  | { iconOnly: true; "aria-label": string; "aria-labelledby"?: string | undefined }
+  | { iconOnly: true; "aria-labelledby": string; "aria-label"?: string | undefined }
+  | { iconOnly?: false | undefined }
 
 /** Props of `Button`. An `iconOnly` button needs `aria-label` or `aria-labelledby`. */
 export type ButtonProps = ButtonBaseProps & IconOnlyProps

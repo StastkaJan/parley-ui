@@ -1,6 +1,12 @@
 import { en, type Messages } from "./en"
 
-export type PartialMessages = { [K in keyof Messages]?: Partial<Messages[K]> }
+/** Some keys of one component's messages; a key left `undefined` falls back to the next layer. */
+export type MessageOverrides<K extends keyof Messages> = {
+  [P in keyof Messages[K]]?: Messages[K][P] | undefined
+}
+
+/** Some keys of some components' messages, e.g. for `ParleyProvider`. */
+export type PartialMessages = { [K in keyof Messages]?: MessageOverrides<K> | undefined }
 
 function defined<T extends object>(slice: T | undefined): Partial<T> {
   return Object.fromEntries(
@@ -21,7 +27,7 @@ export function mergeMessages(...layers: Array<PartialMessages | undefined>): Pa
 
 export function resolveMessages<K extends keyof Messages>(
   component: K,
-  ...overrides: Array<Partial<Messages[K]> | undefined>
+  ...overrides: Array<MessageOverrides<K> | undefined>
 ): Messages[K] {
   return Object.assign({}, en[component], ...overrides.map(defined))
 }

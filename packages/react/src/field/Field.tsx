@@ -1,5 +1,5 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import {
   createContext,
   use,
@@ -153,7 +153,7 @@ function Root({
 
 export interface FieldLabelProps extends ComponentProps<"label"> {
   /** Overrides the `field` messages. */
-  messages?: Partial<Messages["field"]> | undefined
+  messages?: MessageOverrides<"field"> | undefined
 }
 
 /** The control's label: a real `<label for>`. Shows the required mark (hidden from screen readers; the control says "required"). */

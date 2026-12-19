@@ -6,7 +6,7 @@ import { ParleyProvider } from "../provider"
 import { expectNoAxeViolations } from "../test/axe"
 import { ToggleGroup, type ToggleGroupRootProps } from "."
 
-function Align(props: Partial<ToggleGroupRootProps>) {
+function Align(props: Omit<Partial<ToggleGroupRootProps>, "aria-label" | "aria-labelledby">) {
   return (
     <>
       <button type="button">Before</button>

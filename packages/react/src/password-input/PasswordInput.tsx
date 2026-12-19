@@ -1,5 +1,5 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import { useEffect, useId, useRef, type ComponentProps, type MouseEvent } from "react"
 import { useField } from "../field"
 import { useMessages } from "../provider"
@@ -15,7 +15,7 @@ export interface PasswordInputProps extends Omit<ComponentProps<"input">, "type"
   /** Called when the toggle shows or hides the password. */
   onVisibleChange?: ((visible: boolean) => void) | undefined
   /** Overrides the `passwordInput` messages. */
-  messages?: Partial<Messages["passwordInput"]> | undefined
+  messages?: MessageOverrides<"passwordInput"> | undefined
 }
 
 /** A password input with a show/hide toggle. `className` goes on the wrapper; rest props and `ref` go to the `<input>`. Joins `Field` like `Input`. */

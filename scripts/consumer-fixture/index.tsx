@@ -1,8 +1,10 @@
 import {
+  Button,
   Checkbox,
   Dialog,
   ParleyProvider,
   Popover,
+  ToggleGroup,
   useControllableState,
   useMessages,
   type Messages,
@@ -24,15 +26,25 @@ interface WrapperProps {
   invalid?: boolean | undefined
   open?: boolean | undefined
   placement?: "top" | "bottom" | undefined
+  label?: string | undefined
+  closeText?: string | undefined
 }
 
-export function Wrapper({ invalid, open, placement }: WrapperProps) {
+export function Wrapper({ invalid, open, placement, label, closeText }: WrapperProps) {
   return (
     <>
       <Checkbox label="Subscribe" invalid={invalid} />
       <Dialog.Root open={open}>
         <Dialog.Trigger>Open</Dialog.Trigger>
+        <Dialog.CloseButton messages={{ close: closeText }} />
       </Dialog.Root>
+      <Button iconOnly aria-labelledby="save-label" aria-label={label}>
+        ✓
+      </Button>
+      <ToggleGroup.Root aria-labelledby="format-label" aria-label={label}>
+        <ToggleGroup.Item value="bold">B</ToggleGroup.Item>
+      </ToggleGroup.Root>
+      <ParleyProvider messages={{ dialog: { close: closeText } }} />
       <Popover.Root placement={placement}>
         <Popover.Trigger>More</Popover.Trigger>
       </Popover.Root>

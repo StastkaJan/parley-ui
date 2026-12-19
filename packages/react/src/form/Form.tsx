@@ -1,5 +1,5 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides, Messages } from "@parley-ui/core/messages"
 import { use, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react"
 import { useMessages } from "../provider"
 import { FormContext, type FormContextValue, type FormError } from "./context"
@@ -24,7 +24,7 @@ function validationMessage(control: Control, m: Messages["formValidation"]): str
 
 export interface FormProps extends ComponentProps<"form"> {
   /** Overrides the `formValidation` messages used for native validation errors. */
-  messages?: Partial<Messages["formValidation"]> | undefined
+  messages?: MessageOverrides<"formValidation"> | undefined
 }
 
 /** A native `<form>` that runs the browser's constraint validation on submit and shows the errors through `Field.Error` and `ErrorSummary` instead of browser bubbles. `onSubmit` runs only when every control is valid. */
@@ -114,7 +114,7 @@ function focusControl(id: string) {
 
 export interface ErrorSummaryProps extends ComponentProps<"div"> {
   /** Overrides the `formValidation` messages. */
-  messages?: Partial<Messages["formValidation"]> | undefined
+  messages?: MessageOverrides<"formValidation"> | undefined
   /** Level of the summary's heading, to fit the page outline. */
   headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
 }

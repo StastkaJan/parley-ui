@@ -1,5 +1,5 @@
 import { cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import * as slider from "@zag-js/slider"
 import { useId, type ComponentProps, type KeyboardEvent, type ReactNode } from "react"
@@ -45,7 +45,7 @@ export interface SliderProps extends Omit<
   /** Marks every thumb `aria-invalid` and shows the invalid style. Defaults to the surrounding `Field`. */
   invalid?: boolean | undefined
   /** Overrides the `slider` messages. */
-  messages?: Partial<Messages["slider"]> | undefined
+  messages?: MessageOverrides<"slider"> | undefined
 }
 
 /** Pick one value, or a range, by dragging a thumb or with the arrow keys. Built on the Zag `slider` machine. */

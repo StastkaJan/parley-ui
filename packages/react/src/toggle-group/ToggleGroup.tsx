@@ -42,8 +42,8 @@ interface ToggleGroupRootBaseProps extends Omit<ComponentProps<"div">, "defaultV
 /** Props of `ToggleGroup.Root`. The group needs `aria-label` or `aria-labelledby`. */
 export type ToggleGroupRootProps = ToggleGroupRootBaseProps &
   (
-    | { "aria-label": string; "aria-labelledby"?: string }
-    | { "aria-labelledby": string; "aria-label"?: string }
+    | { "aria-label": string; "aria-labelledby"?: string | undefined }
+    | { "aria-labelledby": string; "aria-label"?: string | undefined }
   )
 
 /** A set of toggles with one Tab stop and arrow-key focus. */

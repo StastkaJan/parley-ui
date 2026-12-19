@@ -1,5 +1,5 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides, Messages } from "@parley-ui/core/messages"
 import * as combobox from "@zag-js/combobox"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import {
@@ -88,7 +88,7 @@ export interface ComboboxRootProps<T = ComboboxItem> extends Omit<ComponentProps
   /** Submits each selected value as a hidden input with this name. */
   name?: string | undefined
   /** Overrides the `combobox` messages. */
-  messages?: Partial<Messages["combobox"]> | undefined
+  messages?: MessageOverrides<"combobox"> | undefined
 }
 
 /** Holds the combobox state and renders its wrapper `<div>`. */

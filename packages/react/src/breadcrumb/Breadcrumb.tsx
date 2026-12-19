@@ -1,5 +1,5 @@
 import { cx, safeUrl } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import { createContext, use, type ComponentProps } from "react"
 import { useMessages } from "../provider"
 
@@ -11,7 +11,7 @@ function useBreadcrumbContext(part: string) {
 
 export interface BreadcrumbRootProps extends ComponentProps<"nav"> {
   /** Overrides the `breadcrumb` messages. */
-  messages?: Partial<Messages["breadcrumb"]> | undefined
+  messages?: MessageOverrides<"breadcrumb"> | undefined
 }
 
 /** The trail of links to the current page: a `<nav>` named from messages around an ordered list. */

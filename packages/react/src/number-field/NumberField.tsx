@@ -1,5 +1,5 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import { NumberFormatter } from "@internationalized/number"
 import * as numberInput from "@zag-js/number-input"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
@@ -30,7 +30,7 @@ export interface NumberFieldProps extends Omit<
   /** Marks the input `aria-invalid`. Defaults to the surrounding `Field`, then to whether the value is out of range. */
   invalid?: boolean | undefined
   /** Overrides the `numberField` messages (button names, range errors). */
-  messages?: Partial<Messages["numberField"]> | undefined
+  messages?: MessageOverrides<"numberField"> | undefined
 }
 
 const localeFormat: Intl.NumberFormatOptions = {}

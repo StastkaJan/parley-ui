@@ -1,4 +1,4 @@
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import { cx } from "@parley-ui/core/utils"
 import * as toast from "@zag-js/toast"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
@@ -66,7 +66,7 @@ export interface ToasterProps {
   /** The store from `createToaster`. */
   toaster: ToasterStore
   /** Overrides the `toast` messages. */
-  messages?: Partial<Messages["toast"]> | undefined
+  messages?: MessageOverrides<"toast"> | undefined
   /** Class on the region. */
   className?: string | undefined
 }

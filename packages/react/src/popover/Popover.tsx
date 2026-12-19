@@ -1,5 +1,5 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import * as popover from "@zag-js/popover"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, use, useId, type ComponentProps, type ReactNode } from "react"
@@ -155,7 +155,7 @@ function Description({ className, ...rest }: ComponentProps<"p">) {
 
 export interface PopoverCloseButtonProps extends Omit<ComponentProps<"button">, "children"> {
   /** Overrides the `popover` messages. */
-  messages?: Partial<Messages["popover"]> | undefined
+  messages?: MessageOverrides<"popover"> | undefined
 }
 
 /** The corner "×" button, named from `popover.close`. */

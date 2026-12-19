@@ -20,7 +20,7 @@ Enter an exact number, formatted for the user's locale, with − and + buttons. 
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Control height |
 | `invalid` | `boolean` | | Sets `aria-invalid` and `data-invalid`. Defaults to the surrounding `Field.Root`, then to whether the value is out of range |
 | `name` | `string` | | Submits the plain number (`1234.5`) through a hidden input, not the formatted text |
-| `messages` | `Partial<Messages["numberField"]>` | | Names of the buttons, range messages |
+| `messages` | `MessageOverrides<"numberField">` | | Names of the buttons, range messages |
 
 `className` goes on the wrapper `div`; rest props and `ref` go on the `<input>`. Name it with `Field.Label` inside `Field.Root`, or with `aria-label` / `aria-labelledby`. Inside `Field.Root` it takes the field's id, description, invalid, required and disabled state.
 

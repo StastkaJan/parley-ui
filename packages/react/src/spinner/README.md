@@ -13,7 +13,7 @@ A standalone loading indicator.
 |---|---|---|---|
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Diameter from `--parley-size-icon-*` |
 | `label` | `ReactNode` | `spinner.loading` | Visually hidden text with context, e.g. "Loading results" |
-| `messages` | `Partial<Messages["spinner"]>` | | Overrides the `spinner` slice |
+| `messages` | `MessageOverrides<"spinner">` | | Overrides the `spinner` slice |
 
 Rest props, `className` and `ref` go to the root `<span>`.
 

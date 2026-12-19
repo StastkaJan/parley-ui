@@ -11,7 +11,7 @@ A static message box that tells the user about a state: a note, a success, a war
 
 | Part | Props | Notes |
 |---|---|---|
-| `Alert.Root` | `tone?: "info" \| "success" \| "warning" \| "danger"` (default `"info"`), `messages?: Partial<Messages["alert"]>` | `div` with the tone's icon and hidden tone name |
+| `Alert.Root` | `tone?: "info" \| "success" \| "warning" \| "danger"` (default `"info"`), `messages?: MessageOverrides<"alert">` | `div` with the tone's icon and hidden tone name |
 | `Alert.Title` | | `div`, bold. Not a heading element; put an `h2`…`h6` inside if the page outline needs one |
 | `Alert.Description` | | `div` |
 

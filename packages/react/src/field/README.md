@@ -12,7 +12,7 @@ Wraps one form control with its label, description and error, and wires their id
 | Part | Props | Notes |
 |---|---|---|
 | `Field.Root` | `invalid`, `required`, `disabled` (all `boolean`, default `false`), `controlId?: string` | `div`. Shares ids and state with the parts and the control |
-| `Field.Label` | `messages?: Partial<Messages["field"]>` | A real `<label for>`. Adds the required mark when `required` |
+| `Field.Label` | `messages?: MessageOverrides<"field">` | A real `<label for>`. Adds the required mark when `required` |
 | `Field.Description` | | `p`, linked with `aria-describedby` |
 | `Field.Error` | | `p`, rendered only while `invalid`, linked with `aria-describedby`. Inside `Form`, no children means the native validation message, and the text is listed in `ErrorSummary` |
 

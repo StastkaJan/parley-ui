@@ -17,7 +17,7 @@ An action trigger.
 | `loading` | `boolean` | `false` | Sets `aria-busy` and `aria-disabled`, shows a spinner, ignores clicks. Stays focusable, so focus is not lost mid-submit. Width does not change. |
 | `iconOnly` | `boolean` | `false` | Square button for an icon. Requires `aria-label` or `aria-labelledby` (a type error otherwise). |
 | `type` | `"button" \| "submit" \| "reset"` | `"button"` | |
-| `messages` | `Partial<Messages["button"]>` | | Overrides the `button` slice |
+| `messages` | `MessageOverrides<"button">` | | Overrides the `button` slice |
 
 Rest props, `className` and `ref` go to the `<button>`. Children are the label and any icons.
 
