@@ -52,8 +52,14 @@ Every PR that changes published behaviour carries a changeset (`pnpm changeset`)
 - Releases come from the changesets "Version Packages" PR. Merging it publishes to npm.
 - **Publishing:**
   - npm trusted publishing (OIDC), with provenance.
-  - The publish job is separate from the test and build jobs, and installs with `--ignore-scripts`.
+  - A build job installs with `--ignore-scripts`, builds, checks and packs the tarball, but only when that version is not on npm yet.
+  - The publish job holds the OIDC token. It installs and builds nothing: it publishes the packed tarball and tags `parley-ui@<version>`.
+  - `parley-ui`, `@parley-ui/core` and `@parley-ui/styles` version together, so a change in core or styles bumps the published package.
   - Actions are pinned to full commit SHAs.
+- **Bootstrap, once before the first release:**
+  1. Make the repository public (provenance needs a public repo).
+  2. The owner publishes the first version by hand (`npm publish` of the packed tarball).
+  3. On npmjs.com, add this repo's `release.yml` and the `npm` environment as the package's trusted publisher.
 - **Majors** get a prerelease first (`changeset pre enter next`), along with a migration guide in `apps/docs`.
 - **Consumers pin versions.** There is no auto-updating CDN build.
 

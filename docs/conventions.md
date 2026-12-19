@@ -76,7 +76,7 @@ Split these into parts or slots.
   - State is shown with `data-state`, `data-disabled`, `data-invalid`… and ARIA attributes.
   - CSS selects on those attributes, never on DOM depth.
 - **Three theming levels**, each overridable without touching our CSS:
-  1. **Global tokens** in `tokens.css` on `:root` and on any `[data-parley-theme]` scope:
+  1. **Global tokens** in `tokens.css` on `:root`. A `[data-parley-theme="<name>"]` scope overrides only the tokens it changes; the rest inherit:
      - colour: `--parley-color-bg|surface|surface-raised|surface-sunken|text|text-muted|border|border-strong|ring|backdrop`, and `primary|danger|success|warning` each with a `-text` pair. All in `oklch`, with `light-dark()`
      - shape: `--parley-radius-sm|md|lg|full`
      - space: `--parley-space-1..8`
