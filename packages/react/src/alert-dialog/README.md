@@ -15,7 +15,7 @@ A modal confirmation that needs an answer before the user can go on (APG alert d
 | `AlertDialog.Trigger` | Button props | |
 | `AlertDialog.Content` | as `Dialog.Content`, `size` default `"sm"` | |
 | `AlertDialog.Title`, `Description` | as Dialog | Title is the name; the description should say what happens |
-| `AlertDialog.Cancel` | Button props (`variant="outline"`, `tone="neutral"`) | Closes; receives focus on open |
+| `AlertDialog.Cancel` | Button props (`variant="outline"`, `tone="neutral"`) | Closes; receives focus on open (through a ref, so nested alert dialogs focus their own Cancel) |
 | `AlertDialog.Action` | Button props (`tone="danger"`) | Does not close by itself; close it (controlled) when the work is done, so a failed action can keep the dialog open |
 
 ## Anatomy
@@ -42,4 +42,5 @@ Dialog's.
 None of its own.
 
 ## Tests
-- Opens as `alertdialog` with focus on Cancel; Escape cancels and returns focus; Tab to the action and Enter confirms; outside click ignored; anatomy; axe open.
+- Opens as `alertdialog` with focus on Cancel; Escape cancels and returns focus; Tab to the action and Enter confirms; outside click ignored (asserted after the exit animation would have ended); anatomy; axe open.
+- Focus starts on Cancel when Action and a `Dialog.CloseButton` come first, and a nested alert dialog focuses its own Cancel.

@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { useState } from "react"
 import { describe, expect, test, vi } from "vitest"
+import { Dialog } from "../dialog"
 import { expectNoAxeViolations } from "../test/axe"
 import { AlertDialog } from "."
 
@@ -79,6 +80,40 @@ describe("AlertDialog", () => {
     await userEvent.setup({ pointerEventsCheck: 0 }).click(document.body)
     await new Promise((resolve) => setTimeout(resolve, 500))
     expect(screen.getByRole("alertdialog").dataset.state).toBe("open")
+  })
+
+  test("focus starts on Cancel even after Action and another close button, and in nested alert dialogs on the inner Cancel", async () => {
+    render(
+      <AlertDialog.Root>
+        <AlertDialog.Trigger>Delete project</AlertDialog.Trigger>
+        <AlertDialog.Content>
+          <AlertDialog.Title>Delete this project?</AlertDialog.Title>
+          <Dialog.CloseButton />
+          <AlertDialog.Footer>
+            <AlertDialog.Action>Delete</AlertDialog.Action>
+            <AlertDialog.Cancel>Keep project</AlertDialog.Cancel>
+            <AlertDialog.Root>
+              <AlertDialog.Trigger>Delete files too</AlertDialog.Trigger>
+              <AlertDialog.Content>
+                <AlertDialog.Title>Delete the files?</AlertDialog.Title>
+                <AlertDialog.Footer>
+                  <AlertDialog.Action>Delete files</AlertDialog.Action>
+                  <AlertDialog.Cancel>Keep files</AlertDialog.Cancel>
+                </AlertDialog.Footer>
+              </AlertDialog.Content>
+            </AlertDialog.Root>
+          </AlertDialog.Footer>
+        </AlertDialog.Content>
+      </AlertDialog.Root>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Delete project" }))
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Keep project" })),
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Delete files too" }))
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole("button", { name: "Keep files" })),
+    )
   })
 
   test("anatomy: Cancel and Action carry their parts; content defaults to small", async () => {

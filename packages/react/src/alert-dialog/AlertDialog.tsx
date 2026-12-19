@@ -1,3 +1,5 @@
+import { composeRefs } from "@parley-ui/core/utils"
+import { createContext, use, useRef, type RefObject } from "react"
 import { Button, type ButtonProps } from "../button"
 import { Dialog, type DialogContentProps, type DialogRootProps } from "../dialog"
 
@@ -6,22 +8,21 @@ export type AlertDialogRootProps = Omit<
   "role" | "modal" | "closeOnInteractOutside" | "initialFocus"
 >
 
+const CancelContext = createContext<RefObject<HTMLButtonElement | null> | null>(null)
+
 /** A confirmation that needs an answer. Always modal; focus starts on `AlertDialog.Cancel`; an outside click does not close it. */
-function Root(props: AlertDialogRootProps) {
+function Root({ children, ...props }: AlertDialogRootProps) {
+  const cancel = useRef<HTMLButtonElement | null>(null)
   return (
-    <Dialog.Root
-      {...props}
-      role="alertdialog"
-      modal
-      initialFocus={() =>
-        document.querySelector<HTMLElement>('[data-scope="alert-dialog"][data-part="cancel"]')
-      }
-    />
+    <Dialog.Root {...props} role="alertdialog" modal initialFocus={() => cancel.current}>
+      <CancelContext value={cancel}>{children}</CancelContext>
+    </Dialog.Root>
   )
 }
 
 /** The least destructive choice. Closes the dialog and gets focus when it opens. */
-function Cancel({ variant = "outline", tone = "neutral", ...rest }: ButtonProps) {
+function Cancel({ variant = "outline", tone = "neutral", ref, ...rest }: ButtonProps) {
+  const cancel = use(CancelContext)
   return (
     <Dialog.CloseTrigger
       data-scope="alert-dialog"
@@ -29,6 +30,7 @@ function Cancel({ variant = "outline", tone = "neutral", ...rest }: ButtonProps)
       variant={variant}
       tone={tone}
       {...rest}
+      ref={composeRefs(cancel, ref)}
     />
   )
 }
