@@ -91,6 +91,27 @@ describe("Switch", () => {
     expect(onCheckedChange).not.toHaveBeenCalled()
   })
 
+  test("a form reset restores the default state, and the next click still reports", async () => {
+    const onCheckedChange = vi.fn()
+    render(
+      <form aria-label="Settings">
+        <Switch label="Voice" onCheckedChange={onCheckedChange} />
+        <button type="reset">Reset</button>
+      </form>,
+    )
+    const control = screen.getByRole("switch")
+    await userEvent.click(control)
+    expect(control).toBeChecked()
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }))
+    expect(control).not.toBeChecked()
+    expect(control.dataset.state).toBe("unchecked")
+    expect(onCheckedChange).toHaveBeenLastCalledWith(false)
+    await userEvent.click(control)
+    expect(control).toBeChecked()
+    expect(control.dataset.state).toBe("checked")
+    expect(onCheckedChange).toHaveBeenLastCalledWith(true)
+  })
+
   test("pass-through: className on the label, rest props and ref on the input", () => {
     const ref = createRef<HTMLInputElement>()
     render(<Switch label="Voice" ref={ref} className="mine" data-testid="s" id="x" />)

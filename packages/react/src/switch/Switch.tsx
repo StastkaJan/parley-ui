@@ -1,6 +1,6 @@
-import { cx } from "@parley-ui/core/utils"
-import { useId, type ChangeEvent, type ComponentProps, type ReactNode } from "react"
-import { useControllableState } from "../utils"
+import { composeRefs, cx } from "@parley-ui/core/utils"
+import { useId, useRef, type ChangeEvent, type ComponentProps, type ReactNode } from "react"
+import { useControllableState, useFormReset } from "../utils"
 
 export interface SwitchProps extends Omit<
   ComponentProps<"input">,
@@ -31,6 +31,7 @@ export function Switch({
   disabled,
   className,
   onChange,
+  ref,
   ...rest
 }: SwitchProps) {
   const [on, setOn] = useControllableState({
@@ -38,6 +39,8 @@ export function Switch({
     defaultValue: defaultChecked,
     onChange: onCheckedChange,
   })
+  const input = useRef<HTMLInputElement>(null)
+  useFormReset(input, checked === undefined ? () => setOn(defaultChecked) : undefined)
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     onChange?.(event)
     setOn(event.target.checked)
@@ -66,6 +69,7 @@ export function Switch({
         aria-labelledby={labelId}
         aria-describedby={descriptionId}
         onChange={handleChange}
+        ref={composeRefs(ref, input)}
         {...rest}
       />
       <span data-scope="switch" data-part="label" id={labelId}>

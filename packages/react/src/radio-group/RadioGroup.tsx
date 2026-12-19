@@ -1,6 +1,6 @@
-import { cx } from "@parley-ui/core/utils"
-import { createContext, use, useId, useMemo, type ComponentProps, type ReactNode } from "react"
-import { useControllableState } from "../utils"
+import { composeRefs, cx } from "@parley-ui/core/utils"
+import { createContext, use, useId, useMemo, useRef, type ComponentProps, type ReactNode } from "react"
+import { useControllableState, useFormReset } from "../utils"
 
 interface RadioGroupContextValue {
   name: string
@@ -53,10 +53,13 @@ function Root({
   invalid = false,
   className,
   children,
+  ref,
   ...rest
 }: RadioGroupRootProps) {
   const generatedName = useId()
   const [current, setValue] = useControllableState({ value, defaultValue, onChange: onValueChange })
+  const root = useRef<HTMLFieldSetElement>(null)
+  useFormReset(root, value === undefined ? () => setValue(defaultValue) : undefined)
   const context = useMemo<RadioGroupContextValue>(
     () => ({ name: name ?? generatedName, value: current, setValue, disabled, required, invalid }),
     [name, generatedName, current, setValue, disabled, required, invalid],
@@ -70,6 +73,7 @@ function Root({
       data-invalid={invalid || undefined}
       disabled={disabled || undefined}
       className={cx("parley-radio-group", className)}
+      ref={composeRefs(ref, root)}
       {...rest}
     >
       <legend data-scope="radio-group" data-part="legend">

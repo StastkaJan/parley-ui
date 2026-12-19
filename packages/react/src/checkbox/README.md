@@ -19,7 +19,7 @@ One on/off choice that takes effect on submit.
 | `value` | `string` | | Submitted value; the item key inside `CheckboxGroup` |
 | `invalid` | `boolean` | `false` | Sets `aria-invalid` and the invalid style |
 
-**Wrapper rule:** `className` goes on the wrapper `<label>`; rest props (`name`, `required`, `disabled`, `id`, `onChange`, `aria-*`, …) and `ref` go on the `<input>`. Inside `CheckboxGroup`, a checkbox with a `value` takes `checked`, `name` and `disabled` from the group.
+**Wrapper rule:** `className` goes on the wrapper `<label>`; rest props (`name`, `required`, `disabled`, `id`, `onChange`, `aria-*`, …) and `ref` go on the `<input>`. Inside `CheckboxGroup`, a checkbox with a `value` takes `checked`, `name` and `disabled` from the group. A form reset puts an uncontrolled checkbox back to `defaultChecked` (mixed included) and fires `onCheckedChange`; a controlled one is left to its parent.
 
 ## Anatomy
 `label.parley-checkbox[data-scope="checkbox"][data-part="root"][data-state="checked|unchecked|indeterminate"][data-disabled][data-invalid]` > `input[type="checkbox"][data-part="control"][data-state]`, `span[data-part="label"]`, `span[data-part="description"]` (when given)
@@ -50,5 +50,5 @@ None. All text comes from the consumer.
 ## Tests
 - Name, role and description; Tab then Space toggles and fires `onCheckedChange`; the description text toggles too; row ≥ 24px.
 - Controlled follows the prop; indeterminate is "mixed", a click reports `true`, and stays mixed if the parent keeps it.
-- Uncontrolled `defaultChecked`; submits `name=value` only when checked; disabled ignores clicks; invalid sets `aria-invalid`.
+- Uncontrolled `defaultChecked`; a form reset restores it (mixed included); submits `name=value` only when checked; disabled ignores clicks; invalid sets `aria-invalid`.
 - Pass-through (wrapper rule); axe in unchecked, checked, indeterminate, disabled, invalid and with a description.

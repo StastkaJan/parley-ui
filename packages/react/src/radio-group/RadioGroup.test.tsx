@@ -122,6 +122,24 @@ describe("RadioGroup", () => {
     expect(new FormData(screen.getByRole("form") as HTMLFormElement).get("style")).toBe("detailed")
   })
 
+  test("a form reset restores the default value, and picking it again still reports", async () => {
+    const onValueChange = vi.fn()
+    render(
+      <form aria-label="Prefs">
+        <Style defaultValue="short" onValueChange={onValueChange} />
+        <button type="reset">Reset</button>
+      </form>,
+    )
+    await userEvent.click(radio("Detailed"))
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }))
+    expect(radio("Short")).toBeChecked()
+    expect(radio("Short").dataset.state).toBe("checked")
+    expect(radio("Detailed").dataset.state).toBe("unchecked")
+    await userEvent.click(radio("Detailed"))
+    expect(radio("Detailed")).toBeChecked()
+    expect(onValueChange).toHaveBeenLastCalledWith("detailed")
+  })
+
   test("pass-through: Root on the fieldset; Item className on the label, rest and ref on the input", () => {
     const rootRef = createRef<HTMLFieldSetElement>()
     const itemRef = createRef<HTMLInputElement>()
