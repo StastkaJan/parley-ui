@@ -50,6 +50,10 @@ Each component also reads its own variables, which are listed in its docs page u
 
 Overlays (Dialog, Popover, Menu, Tooltip, Toast …) render in a portal at the end of `<body>`, outside the wrapper. They carry the nearest provider's theme as `data-parley-theme`, so a scoped theme still reaches them. **Limit:** they get the innermost theme only. With nested themes, put shared tokens on `:root` or repeat them in the inner theme.
 
+## Plain CSS and utility classes
+
+parley CSS sits in the cascade layer `parley` (`parley.base`, `parley.components`), so your unlayered CSS wins without `!important`. Utility frameworks that use layers need an order: with Tailwind CSS v4, put `@layer theme, base, parley, components, utilities;` before the imports (see **Guides/Getting started**).
+
 ## Rules the components follow
 
 - Logical properties only (`margin-inline-start`, not `margin-left`), so right-to-left works without extra CSS.
