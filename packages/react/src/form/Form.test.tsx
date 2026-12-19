@@ -52,7 +52,7 @@ function Server() {
   )
 }
 
-function Later({ pattern }: { pattern?: "disable" | "remount" }) {
+function Later({ pattern }: { pattern?: "disable" | "remount" | "fieldset" }) {
   const [taken, setTaken] = useState(false)
   const [pending, setPending] = useState(false)
   return (
@@ -63,7 +63,7 @@ function Later({ pattern }: { pattern?: "disable" | "remount" }) {
         setPending(true)
         setTimeout(() => {
           setTaken(false)
-          if (pattern !== "disable") setPending(false)
+          if (pattern !== "disable" && pattern !== "fieldset") setPending(false)
         }, 50)
       }}
     >
@@ -73,14 +73,16 @@ function Later({ pattern }: { pattern?: "disable" | "remount" }) {
         <Input defaultValue="ada" />
         <Field.Error>That username is taken</Field.Error>
       </Field.Root>
-      <Button
-        type="submit"
-        key={pattern === "remount" && pending ? "busy" : "idle"}
-        disabled={pattern === "disable" && pending}
-      >
-        Send
-      </Button>
-      {pattern === "disable" && <Button type="submit">Save draft</Button>}
+      <fieldset disabled={pattern === "fieldset" && pending}>
+        <Button
+          type="submit"
+          key={pattern === "remount" && pending ? "busy" : "idle"}
+          disabled={pattern === "disable" && pending}
+        >
+          Send
+        </Button>
+      </fieldset>
+      {(pattern === "disable" || pattern === "fieldset") && <Button type="submit">Save draft</Button>}
     </Form>
   )
 }
@@ -275,6 +277,39 @@ describe("Form + ErrorSummary", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Save draft" }))
   })
 
+  test("focus return: a submitter in a fieldset disabled while pending falls back to an enabled submit button outside it", async () => {
+    render(<Later pattern="fieldset" />)
+    const send = screen.getByRole("button", { name: "Send" })
+    await userEvent.click(send)
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    await userEvent.click(send)
+    await vi.waitFor(() => expect(summary()).toBeNull())
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Save draft" }))
+  })
+
+  test("focus return: the app unmounting a focused summary gives focus back to the submitter", async () => {
+    function Removable() {
+      const [show, setShow] = useState(true)
+      return (
+        <Form onSubmit={(e) => (e.preventDefault(), setTimeout(() => setShow(false), 50))}>
+          {show && <ErrorSummary />}
+          <Field.Root invalid>
+            <Field.Label>Username</Field.Label>
+            <Input defaultValue="ada" />
+            <Field.Error>That username is taken</Field.Error>
+          </Field.Root>
+          <Button type="submit">Send</Button>
+        </Form>
+      )
+    }
+    render(<Removable />)
+    const send = screen.getByRole("button", { name: "Send" })
+    await userEvent.click(send)
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    await vi.waitFor(() => expect(summary()).toBeNull())
+    expect(document.activeElement).toBe(send)
+  })
+
   test("focus return: a submitter remounted while pending falls back to the new submit button", async () => {
     render(<Later pattern="remount" />)
     await userEvent.click(screen.getByRole("button", { name: "Send" }))
@@ -370,6 +405,41 @@ describe("Form + ErrorSummary", () => {
     )
     await userEvent.click(screen.getByRole("button", { name: "Send" }))
     expect(links()).toEqual(["Taken — Promo code"])
+  })
+
+  test("messages.valueMissing and messages.invalid: ErrorSummary's prop wins over Form's, which wins over the provider; inline text stays Form's", async () => {
+    const Two = (props: { form?: FormProps["messages"]; summary?: FormProps["messages"] }) => (
+      <Form messages={props.form}>
+        <ErrorSummary messages={props.summary} />
+        <Field.Root required>
+          <Field.Label>Name</Field.Label>
+          <Input />
+          <Field.Error />
+        </Field.Root>
+        <input id="mail" type="email" aria-label="Email" defaultValue="x" />
+        <Button type="submit">Send</Button>
+      </Form>
+    )
+    const tagged = (who: string): NonNullable<FormProps["messages"]> => ({
+      valueMissing: (l) => `${l} missing (${who})`,
+      invalid: (l) => `${l} wrong (${who})`,
+    })
+    const { unmount } = render(
+      <ParleyProvider messages={{ formValidation: tagged("provider") }}>
+        <Two />
+      </ParleyProvider>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["Name missing (provider)", "Email wrong (provider)"])
+    unmount()
+    const again = render(<Two form={tagged("form")} />)
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["Name missing (form)", "Email wrong (form)"])
+    again.unmount()
+    render(<Two form={tagged("form")} summary={tagged("summary")} />)
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["Name missing (summary)", "Email wrong (summary)"])
+    expect(name()).toHaveAccessibleDescription("Name missing (form)")
   })
 
   test("the summary names a control by aria-labelledby, then aria-label, then its label, then its name", async () => {

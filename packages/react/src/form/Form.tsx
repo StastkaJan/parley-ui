@@ -55,7 +55,7 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
     submitter.current = null
     if (!target || document.activeElement !== document.body) return
     const usable = (el: Element | null | undefined): el is HTMLButtonElement =>
-      !!el?.isConnected && (el as HTMLButtonElement).type === "submit" && !(el as HTMLButtonElement).disabled
+      !!el?.isConnected && (el as HTMLButtonElement).type === "submit" && !el.matches(":disabled")
     const button = usable(target.button) ? target.button : [...target.form.elements].find(usable)
     button?.focus()
   }, [])
@@ -105,20 +105,23 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
     setSubmitted(false)
   }
 
-  const custom = m.custom
+  const { custom, valueMissing, invalid } = m
   const value = useMemo<FormContextValue>(() => {
     const unlisted = Object.entries(errors).flatMap(([id, message]) => {
       const node = registered.some((e) => e.id === id) ? null : document.getElementById(id)
       return node ? [{ id, message, node }] : []
     })
-    const named = (error: FormError) => {
+    const named = (error: FormError): FormError => {
       const control = document.getElementById(error.id) as Control | null
-      const label = control?.validity?.customError && error.message === errors[error.id] && labelText(control)
-      return label ? { ...error, label } : error
+      if (!control?.validity || error.message !== errors[error.id]) return error
+      const { customError, valueMissing: missing } = control.validity
+      const kind = customError ? "custom" : missing ? "valueMissing" : "invalid"
+      return { ...error, native: { kind, label: labelText(control) } }
     }
     const shown = submitted ? [...registered, ...unlisted].sort(byPosition).map(named) : []
-    return { errors, register, shown, attempt, returnFocus, custom }
-  }, [errors, register, submitted, registered, attempt, custom, returnFocus])
+    const messages = { custom, valueMissing, invalid }
+    return { errors, register, shown, attempt, returnFocus, messages }
+  }, [errors, register, submitted, registered, attempt, custom, valueMissing, invalid, returnFocus])
 
   return (
     <FormContext value={value}>
@@ -159,7 +162,15 @@ export function ErrorSummary({ messages, headingLevel = 2, className, ref, ...re
   const Heading = `h${headingLevel}` as const
   const node = useRef<HTMLDivElement>(null)
   const { shown, attempt, returnFocus } = form
-  const custom = messages?.custom ?? form.custom
+  const own = { ...form.messages, ...messages }
+  const text = ({ message, native }: FormError) =>
+    !native
+      ? message
+      : native.kind === "custom"
+        ? native.label
+          ? own.custom(native.label, message)
+          : message
+        : own[native.kind](native.label)
   const visible = shown.length > 0
 
   const wasVisible = useRef(false)
@@ -168,6 +179,12 @@ export function ErrorSummary({ messages, headingLevel = 2, className, ref, ...re
     else if (wasVisible.current) returnFocus()
     wasVisible.current = visible
   }, [visible, attempt, returnFocus])
+  useEffect(
+    () => () => {
+      if (wasVisible.current) returnFocus()
+    },
+    [returnFocus],
+  )
 
   if (!visible) return null
   return (
@@ -195,7 +212,7 @@ export function ErrorSummary({ messages, headingLevel = 2, className, ref, ...re
                   focusControl(error.id)
                 }}
               >
-                {error.label ? custom(error.label, error.message) : error.message}
+                {text(error)}
               </a>
             </li>
           ))}
