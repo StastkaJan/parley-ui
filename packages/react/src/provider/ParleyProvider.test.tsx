@@ -3,12 +3,14 @@ import { userEvent } from "@testing-library/user-event"
 import { useState } from "react"
 import { describe, expect, test, vi } from "vitest"
 import { AlertDialog } from "../alert-dialog"
+import { Combobox } from "../combobox"
 import { ContextMenu } from "../context-menu"
 import { Dialog } from "../dialog"
 import { Drawer } from "../drawer"
 import { HoverCard } from "../hover-card"
 import { Menu } from "../menu"
 import { Popover } from "../popover"
+import { Select } from "../select"
 import { createToaster, Toaster } from "../toast"
 import { Tooltip } from "../tooltip"
 import { ParleyProvider, useLocale, useMessages } from "."
@@ -175,6 +177,22 @@ describe("ParleyProvider", () => {
     await vi.waitFor(() => expect(getComputedStyle(content).backgroundColor).toBe("rgb(1, 2, 3)"))
   })
 
+  test("a select list portaled out of the wrapper picks up the provider's theme tokens", async () => {
+    render(
+      <>
+        <style>{`[data-parley-theme="acme"] { --parley-color-surface-raised: rgb(4, 5, 6); }`}</style>
+        <ParleyProvider theme="acme">
+          <Select.Root items={["Czechia", "Slovakia"]} defaultOpen aria-label="Country">
+            <Select.Trigger />
+            <Select.Content data-testid="list" />
+          </Select.Root>
+        </ParleyProvider>
+      </>,
+    )
+    const list = screen.getByTestId("list")
+    await vi.waitFor(() => expect(getComputedStyle(list).backgroundColor).toBe("rgb(4, 5, 6)"))
+  })
+
   test("every portaled overlay root carries the theme", () => {
     const toaster = createToaster()
     const { container } = render(
@@ -220,6 +238,14 @@ describe("ParleyProvider", () => {
           <HoverCard.Content>Card</HoverCard.Content>
         </HoverCard.Root>
         <Toaster toaster={toaster} />
+        <Select.Root items={["a"]} defaultOpen aria-label="Select">
+          <Select.Trigger />
+          <Select.Content />
+        </Select.Root>
+        <Combobox.Root items={["b"]} defaultOpen aria-label="Combobox">
+          <Combobox.Input />
+          <Combobox.Content />
+        </Combobox.Root>
       </ParleyProvider>,
     )
     const roots = [...document.body.children].filter((el) => el !== container && el.tagName !== "SCRIPT")
@@ -237,6 +263,8 @@ describe("ParleyProvider", () => {
         "parley-tooltip-positioner",
         "parley-hover-card-positioner",
         "parley-toaster",
+        "parley-select-positioner",
+        "parley-combobox-positioner",
       ].map((name) => `${name} acme`),
     )
   })

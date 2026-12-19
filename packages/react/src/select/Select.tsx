@@ -4,7 +4,7 @@ import * as select from "@zag-js/select"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, Fragment, use, useId, useMemo, type ComponentProps, type ReactNode } from "react"
 import { useField, useFieldLabelId } from "../field"
-import { useLocale, useMessages } from "../provider"
+import { useLocale, useMessages, useTheme } from "../provider"
 import { usePresence } from "../utils/usePresence"
 
 /** The item shape read when no `itemToString` / `itemToValue` / `isItemDisabled` is given. */
@@ -191,6 +191,7 @@ export interface SelectContentProps<T = SelectItem> extends Omit<ComponentProps<
 function Content<T = SelectItem>({ className, children, ref, ...rest }: SelectContentProps<T>) {
   const { api } = useSelectContext("Content")
   const presence = usePresence({ present: api.open })
+  const theme = useTheme()
   if (!presence.mounted) return null
   const renderItem = (item: T) => (
     <Fragment key={api.collection.getItemValue(item)}>
@@ -199,7 +200,7 @@ function Content<T = SelectItem>({ className, children, ref, ...rest }: SelectCo
   )
   return (
     <Portal>
-      <div {...api.getPositionerProps()} className="parley-select-positioner">
+      <div {...api.getPositionerProps()} className="parley-select-positioner" data-parley-theme={theme}>
         <div
           {...mergeProps(
             api.getContentProps(),

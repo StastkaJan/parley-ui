@@ -15,7 +15,7 @@ import {
   type ReactNode,
 } from "react"
 import { useField, useFieldLabelId } from "../field"
-import { useLocale, useMessages } from "../provider"
+import { useLocale, useMessages, useTheme } from "../provider"
 import { useFormReset } from "../utils"
 import { usePresence } from "../utils/usePresence"
 
@@ -278,6 +278,7 @@ export interface ComboboxContentProps<T = ComboboxItem> extends Omit<ComponentPr
 function Content<T = ComboboxItem>({ className, children, ref, ...rest }: ComboboxContentProps<T>) {
   const { api, messages } = useComboboxContext("Content")
   const presence = usePresence({ present: api.open })
+  const theme = useTheme()
   if (!presence.mounted) return null
   const renderItem = (item: T) => (
     <Fragment key={api.collection.getItemValue(item)}>
@@ -286,7 +287,7 @@ function Content<T = ComboboxItem>({ className, children, ref, ...rest }: Combob
   )
   return (
     <Portal>
-      <div {...api.getPositionerProps()} className="parley-combobox-positioner">
+      <div {...api.getPositionerProps()} className="parley-combobox-positioner" data-parley-theme={theme}>
         <div
           {...mergeProps(
             api.getContentProps(),
