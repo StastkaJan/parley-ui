@@ -88,7 +88,7 @@ describe("PasswordInput", () => {
     unmount()
   })
 
-  test("takes id, description, invalid, required and disabled from Field; its own id wins", () => {
+  test("takes id, description, invalid, required and disabled from Field; its own id wins and the label follows it", () => {
     const { rerender } = render(
       <Field.Root controlId="pw" invalid required disabled>
         <Field.Label>Password</Field.Label>
@@ -106,9 +106,12 @@ describe("PasswordInput", () => {
       <Field.Root controlId="pw">
         <Field.Label>Password</Field.Label>
         <PasswordInput id="own" />
+        <Field.Description>At least 12 characters.</Field.Description>
       </Field.Root>,
     )
-    expect(document.querySelector("input")!.id).toBe("own")
+    expect(input().id).toBe("own")
+    expect(input()).toHaveAccessibleName("Password")
+    expect(input()).toHaveAccessibleDescription("At least 12 characters.")
     expect(toggle().getAttribute("aria-controls")).toBe("own")
   })
 

@@ -21,6 +21,7 @@ interface FieldContextValue {
   required: boolean
   disabled: boolean
   register: (part: "description" | "error", present: boolean) => void
+  setOwnControlId: (id: string | undefined) => void
 }
 
 const FieldContext = createContext<FieldContextValue | null>(null)
@@ -31,8 +32,15 @@ function useFieldContext(part: string): FieldContextValue {
   return ctx
 }
 
-/** Props a form control spreads to join the surrounding `Field`: id, description, invalid, required, disabled. Returns `{}` outside a Field. */
-export function useField(): {
+export interface UseFieldProps {
+  /** The control's own `id`; it becomes the Field's control id, so the label keeps pointing at it. */
+  id?: string | undefined
+  /** The control's own `aria-describedby`; listed before the Field's description and error, without duplicates. */
+  "aria-describedby"?: string | undefined
+}
+
+/** Props a form control spreads to join the surrounding `Field`: id, description, invalid, required, disabled. Pass the control's own `id` and `aria-describedby` in rather than spreading them after. Outside a Field it returns only those. */
+export function useField({ id, "aria-describedby": ownDescribedBy }: UseFieldProps = {}): {
   id?: string
   "aria-describedby"?: string
   "aria-invalid"?: true
@@ -40,14 +48,22 @@ export function useField(): {
   disabled?: true
 } {
   const ctx = use(FieldContext)
-  if (!ctx) return {}
-  const describedBy = [ctx.descriptionId, ctx.errorId].filter(Boolean).join(" ")
+  const setOwnControlId = ctx?.setOwnControlId
+  useLayoutEffect(() => {
+    if (!setOwnControlId) return
+    setOwnControlId(id)
+    return () => setOwnControlId(undefined)
+  }, [setOwnControlId, id])
+  const controlId = id ?? ctx?.controlId
+  const describedBy = [
+    ...new Set([...(ownDescribedBy?.split(/\s+/) ?? []), ctx?.descriptionId, ctx?.errorId].filter(Boolean)),
+  ].join(" ")
   return {
-    id: ctx.controlId,
+    ...(controlId ? { id: controlId } : {}),
     ...(describedBy ? { "aria-describedby": describedBy } : {}),
-    ...(ctx.invalid ? { "aria-invalid": true as const } : {}),
-    ...(ctx.required ? { required: true as const } : {}),
-    ...(ctx.disabled ? { disabled: true as const } : {}),
+    ...(ctx?.invalid ? { "aria-invalid": true as const } : {}),
+    ...(ctx?.required ? { required: true as const } : {}),
+    ...(ctx?.disabled ? { disabled: true as const } : {}),
   }
 }
 
@@ -73,6 +89,7 @@ function Root({
 }: FieldRootProps) {
   const base = useId()
   const [parts, setParts] = useState({ description: false, error: false })
+  const [ownControlId, setOwnControlId] = useState<string | undefined>(undefined)
   const register = useCallback(
     (part: "description" | "error", present: boolean) =>
       setParts((prev) => (prev[part] === present ? prev : { ...prev, [part]: present })),
@@ -80,7 +97,7 @@ function Root({
   )
   const value = useMemo<FieldContextValue>(
     () => ({
-      controlId: controlId ?? `${base}-control`,
+      controlId: ownControlId ?? controlId ?? `${base}-control`,
       labelId: `${base}-label`,
       descriptionId: parts.description ? `${base}-description` : undefined,
       errorId: parts.error ? `${base}-error` : undefined,
@@ -88,8 +105,9 @@ function Root({
       required,
       disabled,
       register,
+      setOwnControlId,
     }),
-    [base, controlId, parts, invalid, required, disabled, register],
+    [base, ownControlId, controlId, parts, invalid, required, disabled, register],
   )
   return (
     <FieldContext value={value}>

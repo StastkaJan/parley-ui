@@ -26,11 +26,13 @@ export function PasswordInput({
   onVisibleChange,
   messages,
   className,
+  id,
+  "aria-describedby": describedBy,
   ...rest
 }: PasswordInputProps) {
-  const field = useField()
+  const field = useField({ id, "aria-describedby": describedBy })
   const fallbackId = useId()
-  const inputId = rest.id ?? field.id ?? fallbackId
+  const inputId = field.id ?? fallbackId
   const disabled = rest.disabled ?? field.disabled
   const m = useMessages("passwordInput", messages)
   const [shown, setShown] = useControllableState({

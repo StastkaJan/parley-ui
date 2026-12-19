@@ -42,7 +42,7 @@ describe("Input", () => {
     expect(screen.getByRole("status").textContent).toBe("AB")
   })
 
-  test("takes id and description from Field; its own id wins", () => {
+  test("takes id and description from Field; its own id wins and the label and description follow it", () => {
     const { rerender } = render(
       <Field.Root controlId="f">
         <Field.Label>Name</Field.Label>
@@ -56,9 +56,11 @@ describe("Input", () => {
       <Field.Root controlId="f">
         <Field.Label>Name</Field.Label>
         <Input id="own" />
+        <Field.Description>Hint</Field.Description>
       </Field.Root>,
     )
-    expect(screen.getByRole("textbox").id).toBe("own")
+    expect(screen.getByRole("textbox", { name: "Name" }).id).toBe("own")
+    expect(screen.getByRole("textbox")).toHaveAccessibleDescription("Hint")
   })
 
   test("pass-through", () => {
