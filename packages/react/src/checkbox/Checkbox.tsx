@@ -73,7 +73,7 @@ export function Checkbox({
     onChange: (next) => onCheckedChange?.(next === true),
   })
   const input = useRef<HTMLInputElement>(null)
-  useFormReset(input, !inGroup && checked === undefined ? () => setState(defaultChecked) : undefined)
+  useFormReset(input, state, inGroup ? undefined : setState)
   useLayoutEffect(() => {
     if (input.current) input.current.indeterminate = state === "indeterminate"
   }, [state])

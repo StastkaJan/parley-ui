@@ -36,7 +36,7 @@ export function CheckboxGroup({
 }: CheckboxGroupProps) {
   const [checked, setChecked] = useControllableState({ value, defaultValue, onChange: onValueChange })
   const root = useRef<HTMLFieldSetElement>(null)
-  useFormReset(root, value === undefined ? () => setChecked(defaultValue) : undefined)
+  useFormReset(root, checked, setChecked)
   const [items, setItems] = useState<ReadonlyMap<string, boolean>>(new Map())
   const register = useCallback((item: string, itemDisabled: boolean) => {
     setItems((prev) => new Map(prev).set(item, itemDisabled))

@@ -14,7 +14,7 @@ A single-line text input.
 | `type` | `"text" \| "email" \| "tel" \| "url" \| "password" \| "search"` | `"text"` |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` |
 
-Inside `Field.Root` it takes `id`, `aria-describedby`, `aria-invalid`, `required` and `disabled` from `useField()`; explicit props win. Its own `id` becomes the Field's control id, so the label follows it; its own `aria-describedby` ids come first, then the description and error, without duplicates. Rest props (`value`, `defaultValue`, `onChange`, `autoComplete`, `inputMode`, …), `className` and `ref` go to the `<input>`. Controlled and uncontrolled work as on a native input.
+Inside `Field.Root` it takes `id`, `aria-labelledby` (unless it has its own `aria-label`), `aria-describedby`, `aria-invalid`, `required` and `disabled` from `useField()`; explicit props win. Its own `id` becomes the Field's control id, so the label follows it; its own `aria-describedby` ids come first, then the description and error, without duplicates. Rest props (`value`, `defaultValue`, `onChange`, `autoComplete`, `inputMode`, …), `className` and `ref` go to the `<input>`. Controlled and uncontrolled work as on a native input.
 
 ## Anatomy
 `input.parley-input[data-scope="input"][data-part="root"][data-size]`

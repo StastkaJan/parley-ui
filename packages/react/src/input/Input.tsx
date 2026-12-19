@@ -18,7 +18,7 @@ export function Input({
   "aria-describedby": describedBy,
   ...rest
 }: InputProps) {
-  const field = useField({ id, "aria-describedby": describedBy })
+  const field = useField({ id, "aria-describedby": describedBy, "aria-label": rest["aria-label"] })
   return (
     <input
       data-scope="input"

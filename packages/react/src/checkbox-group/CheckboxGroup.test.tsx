@@ -122,6 +122,22 @@ describe("CheckboxGroup", () => {
     expect(box("Ham")).not.toBeChecked()
   })
 
+  test("controlled: a form reset reports the first list, and the items follow the prop when the parent keeps it", async () => {
+    const onValueChange = vi.fn()
+    const ui = (value: string[]) => (
+      <form aria-label="Order">
+        <Toppings value={value} onValueChange={onValueChange} />
+        <button type="reset">Reset</button>
+      </form>
+    )
+    const { rerender } = render(ui(["ham"]))
+    rerender(ui(["cheese"]))
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }))
+    expect(onValueChange).toHaveBeenLastCalledWith(["ham"])
+    await vi.waitFor(() => expect(box("Cheese")).toBeChecked())
+    expect(box("Ham")).not.toBeChecked()
+  })
+
   test("disabled disables every item and select all, on the input itself and its data-disabled hook", () => {
     render(<Toppings disabled selectAll="All" />)
     for (const name of ["All", "Cheese", "Ham", "Olives"]) {

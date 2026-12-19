@@ -40,7 +40,7 @@ export function Switch({
     onChange: onCheckedChange,
   })
   const input = useRef<HTMLInputElement>(null)
-  useFormReset(input, checked === undefined ? () => setOn(defaultChecked) : undefined)
+  useFormReset(input, on, setOn)
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     onChange?.(event)
     setOn(event.target.checked)
