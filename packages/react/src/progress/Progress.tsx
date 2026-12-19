@@ -32,7 +32,7 @@ export function Progress({
   const ownId = useId()
   const controlId = id ?? field.id ?? ownId
   const indeterminate = value == null
-  const state = indeterminate ? "indeterminate" : value >= max ? "complete" : "loading"
+  const state = indeterminate ? "indeterminate" : max > 0 && value >= max ? "complete" : "loading"
   const text = indeterminate
     ? undefined
     : (formatValue?.(value, max) ??
