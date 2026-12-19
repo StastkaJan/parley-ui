@@ -5,8 +5,8 @@ export interface FormError {
   id: string
   message: string
   node: Element
-  /** Set for a custom validity message, which `ErrorSummary` shows after this label through `formValidation.custom`. */
-  label?: string
+  /** Set when `Form` wrote the message: `ErrorSummary` formats it with its own `formValidation` messages. */
+  native?: { kind: "custom" | "valueMissing" | "invalid"; label: string }
 }
 
 export interface FormContextValue {
@@ -18,8 +18,8 @@ export interface FormContextValue {
   attempt: number
   /** After the summary hid with focus on `<body>`: focuses the last submitter, or the form's first enabled submit button. */
   returnFocus: () => void
-  /** `Form`'s `formValidation.custom`; an `ErrorSummary` `messages.custom` wins over it. */
-  custom: Messages["formValidation"]["custom"]
+  /** `Form`'s resolved messages for its own entries; an `ErrorSummary` `messages` key wins over each. */
+  messages: Pick<Messages["formValidation"], "custom" | "valueMissing" | "invalid">
 }
 
 export const FormContext = createContext<FormContextValue | null>(null)

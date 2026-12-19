@@ -368,6 +368,41 @@ describe("Form + ErrorSummary", () => {
     expect(links()).toEqual(["Taken — Promo code"])
   })
 
+  test("messages.valueMissing and messages.invalid: ErrorSummary's prop wins over Form's, which wins over the provider; inline text stays Form's", async () => {
+    const Two = (props: { form?: FormProps["messages"]; summary?: FormProps["messages"] }) => (
+      <Form messages={props.form}>
+        <ErrorSummary messages={props.summary} />
+        <Field.Root required>
+          <Field.Label>Name</Field.Label>
+          <Input />
+          <Field.Error />
+        </Field.Root>
+        <input id="mail" type="email" aria-label="Email" defaultValue="x" />
+        <Button type="submit">Send</Button>
+      </Form>
+    )
+    const tagged = (who: string): NonNullable<FormProps["messages"]> => ({
+      valueMissing: (l) => `${l} missing (${who})`,
+      invalid: (l) => `${l} wrong (${who})`,
+    })
+    const { unmount } = render(
+      <ParleyProvider messages={{ formValidation: tagged("provider") }}>
+        <Two />
+      </ParleyProvider>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["Name missing (provider)", "Email wrong (provider)"])
+    unmount()
+    const again = render(<Two form={tagged("form")} />)
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["Name missing (form)", "Email wrong (form)"])
+    again.unmount()
+    render(<Two form={tagged("form")} summary={tagged("summary")} />)
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["Name missing (summary)", "Email wrong (summary)"])
+    expect(name()).toHaveAccessibleDescription("Name missing (form)")
+  })
+
   test("the summary names a control by aria-labelledby, then aria-label, then its label, then its name", async () => {
     render(
       <Form>
