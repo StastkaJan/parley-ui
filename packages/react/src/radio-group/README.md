@@ -34,7 +34,7 @@ Rest props, `className` and `ref` go on the `<fieldset>`. Link an error message 
 | `description` | `ReactNode` | Hint under the label, linked with `aria-describedby` |
 | `disabled` | `boolean` | Disables this option only |
 
-**Wrapper rule:** the Item's `className` goes on its `<label>`; rest props and `ref` go on the `<input type="radio">`.
+**Wrapper rule:** the Item's `className` and `style` go on its `<label>`; rest props (`aria-*`, `id`, `onChange`, …) and `ref` go on the `<input type="radio">`.
 
 ## Anatomy
 `fieldset.parley-radio-group[data-scope="radio-group"][data-part="root"][data-orientation][data-disabled][data-invalid]` > `legend[data-part="legend"]`, `div[data-part="items"]` > `label.parley-radio[data-part="item"][data-state="checked|unchecked"][data-disabled][data-invalid]` > `input[type="radio"][data-part="control"][data-state]`, `span[data-part="label"]`, `span[data-part="description"]`

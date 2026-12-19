@@ -131,6 +131,17 @@ describe("PasswordInput", () => {
     expect(toggle().getAttribute("aria-controls")).toBe("own")
   })
 
+  test("wrapper rule: style on the wrapper; aria-label and ref on the input", () => {
+    const ref = createRef<HTMLInputElement>()
+    render(<PasswordInput aria-label="Secret" style={{ marginTop: "7px" }} ref={ref} />)
+    const field = screen.getByLabelText("Secret", { selector: "input" })
+    expect(ref.current).toBe(field)
+    expect(field.style.marginTop).toBe("")
+    const wrapper = field.closest<HTMLElement>(".parley-password-input")
+    expect(wrapper?.style.marginTop).toBe("7px")
+    expect(wrapper?.hasAttribute("aria-label")).toBe(false)
+  })
+
   test("pass-through: className on the wrapper, rest props and ref on the input", () => {
     const ref = createRef<HTMLInputElement>()
     render(<PasswordInput ref={ref} className="mine" aria-label="Password" autoComplete="new-password" />)

@@ -88,6 +88,20 @@ describe("NativeSelect", () => {
     expect(screen.getByRole("combobox")).toHaveAccessibleDescription("Where you live")
   })
 
+  test("wrapper rule: style on the wrapper; aria-label and ref on the select", () => {
+    const ref = createRef<HTMLSelectElement>()
+    render(
+      <NativeSelect aria-label="Size" style={{ marginTop: "7px" }} ref={ref}>
+        <option>S</option>
+      </NativeSelect>,
+    )
+    const select = screen.getByRole("combobox", { name: "Size" })
+    expect(ref.current).toBe(select)
+    expect(select.style.marginTop).toBe("")
+    expect(select.parentElement?.style.marginTop).toBe("7px")
+    expect(select.parentElement?.hasAttribute("aria-label")).toBe(false)
+  })
+
   test("pass-through: className on the wrapper, rest props and ref on the select", () => {
     const ref = createRef<HTMLSelectElement>()
     render(

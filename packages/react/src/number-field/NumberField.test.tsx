@@ -312,6 +312,17 @@ describe("NumberField", () => {
     expect(screen.getByRole("button", { name: "Méně" })).toBeTruthy()
   })
 
+  test("wrapper rule: style on the wrapper; aria-label and ref on the input", () => {
+    const ref = createRef<HTMLInputElement>()
+    render(<NumberField aria-label="Quantity" style={{ marginTop: "7px" }} ref={ref} />)
+    const input = screen.getByRole("spinbutton", { name: "Quantity" })
+    expect(ref.current).toBe(input)
+    expect(input.style.marginTop).toBe("")
+    const root = input.closest<HTMLElement>(".parley-number-field")
+    expect(root?.style.marginTop).toBe("7px")
+    expect(root?.hasAttribute("aria-label")).toBe(false)
+  })
+
   test("pass-through: className on the wrapper, rest props, id and ref on the input", async () => {
     const ref = createRef<HTMLInputElement>()
     render(

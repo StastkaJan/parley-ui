@@ -198,6 +198,16 @@ describe("Checkbox", () => {
     expect(box).toHaveAccessibleDescription("I accept the terms is required")
   })
 
+  test("wrapper rule: style on the label; aria-label and ref on the input", () => {
+    const ref = createRef<HTMLInputElement>()
+    render(<Checkbox label="Updates" aria-label="Opt in" style={{ marginTop: "7px" }} ref={ref} />)
+    const box = screen.getByRole("checkbox", { name: "Opt in" })
+    expect(ref.current).toBe(box)
+    expect(box.style.marginTop).toBe("")
+    expect(box.closest("label")?.style.marginTop).toBe("7px")
+    expect(box.closest("label")?.hasAttribute("aria-label")).toBe(false)
+  })
+
   test("pass-through: className on the label, rest props and ref on the input", () => {
     const ref = createRef<HTMLInputElement>()
     render(<Checkbox label="Updates" ref={ref} className="mine" data-testid="c" id="x" required />)

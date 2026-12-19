@@ -268,6 +268,16 @@ describe("Switch", () => {
     expect(control).toHaveAccessibleDescription("Voice input is required")
   })
 
+  test("wrapper rule: style on the label; aria-label and ref on the input", () => {
+    const ref = createRef<HTMLInputElement>()
+    render(<Switch label="Wi-Fi" aria-label="Wireless" style={{ marginTop: "7px" }} ref={ref} />)
+    const control = screen.getByRole("switch", { name: "Wireless" })
+    expect(ref.current).toBe(control)
+    expect(control.style.marginTop).toBe("")
+    expect(control.closest("label")?.style.marginTop).toBe("7px")
+    expect(control.closest("label")?.hasAttribute("aria-label")).toBe(false)
+  })
+
   test("pass-through: className on the label, rest props and ref on the input", () => {
     const ref = createRef<HTMLInputElement>()
     render(<Switch label="Voice" ref={ref} className="mine" data-testid="s" id="x" />)

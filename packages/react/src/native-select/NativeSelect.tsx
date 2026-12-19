@@ -7,10 +7,11 @@ export interface NativeSelectProps extends Omit<ComponentProps<"select">, "size"
   size?: "sm" | "md" | "lg" | undefined
 }
 
-/** A styled native `<select>` with `<option>` / `<optgroup>` children. `className` goes on the wrapper; rest props and `ref` go to the `<select>`. Joins `Field` like `Input`. */
+/** A styled native `<select>` with `<option>` / `<optgroup>` children. `className` and `style` go on the wrapper; rest props and `ref` go to the `<select>`. Joins `Field` like `Input`. */
 export function NativeSelect({
   size = "md",
   className,
+  style,
   id,
   "aria-describedby": describedBy,
   ...rest
@@ -23,6 +24,7 @@ export function NativeSelect({
       data-size={size}
       data-disabled={(rest.disabled ?? field.disabled) || undefined}
       className={cx("parley-native-select", className)}
+      style={style}
     >
       <select data-scope="native-select" data-part="select" {...field} {...rest} />
     </span>

@@ -56,6 +56,7 @@ export function NumberField({
   required,
   readOnly,
   className,
+  style,
   ref,
   ...rest
 }: NumberFieldProps) {
@@ -110,7 +111,7 @@ export function NumberField({
   }
   return (
     <div
-      {...mergeProps(api.getRootProps(), { className: cx("parley-number-field", className) })}
+      {...mergeProps(api.getRootProps(), { className: cx("parley-number-field", className), style })}
       data-invalid={marks["data-invalid"]}
       data-size={size}
     >

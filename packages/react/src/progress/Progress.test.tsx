@@ -86,6 +86,16 @@ describe("Progress", () => {
     )
   })
 
+  test("wrapper rule: style on the wrapper; aria-label and ref on the <progress>", () => {
+    const ref = createRef<HTMLProgressElement>()
+    render(<Progress aria-label="Upload" value={50} style={{ marginTop: "7px" }} ref={ref} />)
+    const bar = screen.getByRole("progressbar", { name: "Upload" })
+    expect(ref.current).toBe(bar)
+    expect(bar.style.marginTop).toBe("")
+    expect(bar.closest<HTMLElement>(".parley-progress")?.style.marginTop).toBe("7px")
+    expect(bar.closest(".parley-progress")?.hasAttribute("aria-label")).toBe(false)
+  })
+
   test("pass-through: className on the wrapper, rest props and ref on the <progress>", () => {
     const ref = createRef<HTMLProgressElement>()
     render(<Progress ref={ref} value={1} aria-label="Sync" className="mine" data-testid="bar" id="p1" />)

@@ -84,6 +84,16 @@ describe("Meter", () => {
     expect(screen.getByText("7 of 10 GB")).toBeTruthy()
   })
 
+  test("wrapper rule: style on the wrapper; aria-label and ref on the <meter>", () => {
+    const ref = createRef<HTMLMeterElement>()
+    render(<Meter label="CPU" aria-label="Processor" value={0.5} style={{ marginTop: "7px" }} ref={ref} />)
+    const meter = screen.getByRole("meter", { name: "Processor" })
+    expect(ref.current).toBe(meter)
+    expect(meter.style.marginTop).toBe("")
+    expect(meter.parentElement?.style.marginTop).toBe("7px")
+    expect(meter.parentElement?.hasAttribute("aria-label")).toBe(false)
+  })
+
   test("pass-through: className on the wrapper, rest props and ref on the <meter>", () => {
     const ref = createRef<HTMLMeterElement>()
     render(<Meter ref={ref} label="CPU" value={1} className="mine" data-testid="m" id="m1" />)

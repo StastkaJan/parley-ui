@@ -18,7 +18,7 @@ A measurement within a known range, like disk usage or battery level. A styled n
 | `showValue` | `boolean` | `false` | Shows the value after the label: a percent of the range from `Intl.NumberFormat` in the provider locale |
 | `formatValue` | `(value, min, max) => string` | | Replaces the shown text and sets `aria-valuetext`, e.g. "7 of 10 GB" |
 
-`className` goes on the wrapper `div`; rest props and `ref` go on the `<meter>`.
+**Wrapper rule:** `className` and `style` go on the wrapper `div`; rest props (`aria-*`, `id`, …) and `ref` go on the `<meter>`.
 
 **Tone.** The HTML gauge regions decide the tone, computed in JS the way Chromium does (`meterTone`): the optimum region is `success`, the suboptimal region `warning`, the even-less-good region `danger`. If `optimum` lies between `low` and `high`, the middle is optimum and both ends are suboptimal. If `optimum` is below `low`, values up to `low` are optimum, up to `high` suboptimal, above `high` even less good; mirrored when `optimum` is above `high`.
 

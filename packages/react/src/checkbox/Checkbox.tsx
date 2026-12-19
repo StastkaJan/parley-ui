@@ -57,6 +57,7 @@ export function Checkbox({
   disabled,
   name,
   className,
+  style,
   ref,
   onChange,
   id: ownId,
@@ -112,6 +113,7 @@ export function Checkbox({
       data-disabled={isDisabled || undefined}
       data-invalid={isInvalid || undefined}
       className={cx("parley-checkbox", className)}
+      style={style}
     >
       <input
         data-scope="checkbox"

@@ -24,6 +24,7 @@ export function Progress({
   showValue = false,
   formatValue,
   className,
+  style,
   id,
   ...rest
 }: ProgressProps) {
@@ -45,6 +46,7 @@ export function Progress({
       data-part="root"
       data-state={state}
       className={cx("parley-progress", className)}
+      style={style}
     >
       {label != null && (
         <label data-scope="progress" data-part="label" htmlFor={controlId}>

@@ -18,7 +18,7 @@ export interface PasswordInputProps extends Omit<ComponentProps<"input">, "type"
   messages?: MessageOverrides<"passwordInput"> | undefined
 }
 
-/** A password input with a show/hide toggle. `className` goes on the wrapper; rest props and `ref` go to the `<input>`. Joins `Field` like `Input`. */
+/** A password input with a show/hide toggle. `className` and `style` go on the wrapper; rest props and `ref` go to the `<input>`. Joins `Field` like `Input`. */
 export function PasswordInput({
   size = "md",
   visible,
@@ -26,6 +26,7 @@ export function PasswordInput({
   onVisibleChange,
   messages,
   className,
+  style,
   id,
   "aria-describedby": describedBy,
   ref,
@@ -62,6 +63,7 @@ export function PasswordInput({
       data-state={shown ? "visible" : "hidden"}
       data-disabled={disabled || undefined}
       className={cx("parley-password-input", className)}
+      style={style}
     >
       <input
         data-scope="password-input"

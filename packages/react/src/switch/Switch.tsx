@@ -34,6 +34,7 @@ export function Switch({
   invalid,
   disabled,
   className,
+  style,
   onChange,
   ref,
   id: ownId,
@@ -71,6 +72,7 @@ export function Switch({
       data-disabled={isDisabled || undefined}
       data-invalid={isInvalid || undefined}
       className={cx("parley-switch", className)}
+      style={style}
     >
       <input
         data-scope="switch"

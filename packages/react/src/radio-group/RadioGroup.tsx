@@ -104,13 +104,14 @@ export interface RadioGroupItemProps extends Omit<
   disabled?: boolean | undefined
 }
 
-/** One option: a native radio inside its label. `className` goes on the label; rest props and `ref` on the `<input>`. */
+/** One option: a native radio inside its label. `className` and `style` go on the label; rest props and `ref` on the `<input>`. */
 function Item({
   value,
   label,
   description,
   disabled = false,
   className,
+  style,
   onChange,
   ref,
   ...rest
@@ -132,6 +133,7 @@ function Item({
       data-disabled={isDisabled || undefined}
       data-invalid={ctx.invalid || undefined}
       className={cx("parley-radio", className)}
+      style={style}
     >
       <input
         data-scope="radio-group"

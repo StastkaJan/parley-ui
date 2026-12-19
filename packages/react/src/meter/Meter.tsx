@@ -59,6 +59,7 @@ export function Meter({
   showValue = false,
   formatValue,
   className,
+  style,
   id,
   ...rest
 }: MeterProps) {
@@ -70,7 +71,13 @@ export function Meter({
     formatValue?.(value, min, max) ??
     new Intl.NumberFormat(locale, { style: "percent" }).format(clamp((value - min) / (max - min || 1), 0, 1))
   return (
-    <div data-scope="meter" data-part="root" data-tone={tone} className={cx("parley-meter", className)}>
+    <div
+      data-scope="meter"
+      data-part="root"
+      data-tone={tone}
+      className={cx("parley-meter", className)}
+      style={style}
+    >
       <label data-scope="meter" data-part="label" htmlFor={controlId}>
         {label}
       </label>
