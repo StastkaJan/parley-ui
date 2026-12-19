@@ -1,5 +1,4 @@
 #!/usr/bin/env node
-// Component CSS variables: text colour is `-color`, never `-text`; states use the ARIA state name (docs/conventions.md §4).
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 
