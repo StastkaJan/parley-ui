@@ -37,7 +37,7 @@ Every part accepts `className`, rest props and `ref`; `Item` and `Link` outside 
 - On the landmark: "Breadcrumb, navigation, list, 3 items". On the last link: "Profile, current page, link". Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-breadcrumb-gap`, `--parley-breadcrumb-font-size`, `--parley-breadcrumb-link-color`, `--parley-breadcrumb-current-color`, `--parley-breadcrumb-separator-color`
+`--parley-breadcrumb-gap`, `--parley-breadcrumb-font-size`, `--parley-breadcrumb-link-color`, `--parley-breadcrumb-item-color-current`, `--parley-breadcrumb-separator-color`
 
 ## Messages
 | Key | en | Use |

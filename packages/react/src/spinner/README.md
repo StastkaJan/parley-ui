@@ -34,7 +34,7 @@ None. It is not focusable.
 - Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-spinner-size`, `--parley-spinner-color` (default `currentcolor`), `--parley-spinner-track`, `--parley-spinner-thickness`, `--parley-spinner-duration`
+`--parley-spinner-size`, `--parley-spinner-color` (default `currentcolor`), `--parley-spinner-track-border-color`, `--parley-spinner-thickness`, `--parley-spinner-duration`
 
 ## Messages
 | Key | en | Use |

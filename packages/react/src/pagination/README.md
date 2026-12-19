@@ -41,7 +41,7 @@ One component, no parts. One page is shown on each side of the current one, plus
 - On the current page: "Page 3, current page, button". Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-pagination-gap`, `--parley-pagination-item-size`, `--parley-pagination-radius`, `--parley-pagination-current-bg`, `--parley-pagination-current-color`
+`--parley-pagination-gap`, `--parley-pagination-item-size`, `--parley-pagination-radius`, `--parley-pagination-item-bg-current`, `--parley-pagination-item-color-current`
 
 ## Messages
 | Key | en | Use |

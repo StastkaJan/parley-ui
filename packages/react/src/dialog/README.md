@@ -55,7 +55,7 @@ const heading = useRef<HTMLHeadingElement>(null)
 - On open: "<title>, dialog, <description>", then the focused element. Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-dialog-width`, `--parley-dialog-padding`, `--parley-dialog-radius`, `--parley-dialog-bg`, `--parley-dialog-backdrop`
+`--parley-dialog-width`, `--parley-dialog-padding`, `--parley-dialog-radius`, `--parley-dialog-bg`, `--parley-dialog-backdrop-bg`
 
 ## Messages
 | Key | en | Use |

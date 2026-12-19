@@ -70,7 +70,7 @@
   }
 
   .parley-table-header-cell {
-    font-weight: var(--parley-table-header-weight, var(--parley-font-weight-medium));
+    font-weight: var(--parley-table-head-font-weight, var(--parley-font-weight-medium));
   }
 
   .parley-table-head .parley-table-header-cell {

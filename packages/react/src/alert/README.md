@@ -36,7 +36,7 @@ None. The alert is not focusable; links or buttons inside keep their own keyboar
 - Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-alert-bg`, `--parley-alert-color`, `--parley-alert-border`, `--parley-alert-radius`, `--parley-alert-padding`, `--parley-alert-gap`, `--parley-alert-icon-color`, `--parley-alert-title-weight`. Background and border are mixed from the tone colour with `color-mix(in oklch, …)`.
+`--parley-alert-bg`, `--parley-alert-color`, `--parley-alert-border`, `--parley-alert-radius`, `--parley-alert-padding`, `--parley-alert-gap`, `--parley-alert-icon-color`, `--parley-alert-title-font-weight`. Background and border are mixed from the tone colour with `color-mix(in oklch, …)`.
 
 ## Messages
 | Key | en | Use |

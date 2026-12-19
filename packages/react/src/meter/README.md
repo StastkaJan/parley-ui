@@ -37,7 +37,7 @@ None. It is not focusable.
 - "<label>, meter, 30" (or the `formatValue` text). Support for `role="meter"` varies; older screen readers say "progress bar". Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-meter-height`, `--parley-meter-track`, `--parley-meter-fill`, `--parley-meter-fill-success`, `--parley-meter-fill-warning`, `--parley-meter-fill-danger`, `--parley-meter-radius`
+`--parley-meter-height`, `--parley-meter-track-bg`, `--parley-meter-fill-bg`, `--parley-meter-fill-bg-success`, `--parley-meter-fill-bg-warning`, `--parley-meter-fill-bg-danger`, `--parley-meter-radius`
 
 ## Messages
 None. The label comes from the consumer; the percent comes from `Intl`.

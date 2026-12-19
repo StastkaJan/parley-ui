@@ -36,7 +36,7 @@ None. It is not focusable.
 - "<label>, progress bar, 30%" (or the `formatValue` text). Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-progress-height`, `--parley-progress-track`, `--parley-progress-fill`, `--parley-progress-radius`
+`--parley-progress-height`, `--parley-progress-track-bg`, `--parley-progress-fill-bg`, `--parley-progress-radius`
 
 ## Messages
 None. The label comes from the consumer; the percent comes from `Intl`.

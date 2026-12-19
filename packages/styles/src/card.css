@@ -37,7 +37,7 @@
   .parley-card-title {
     margin: 0;
     font-size: var(--parley-font-size-lg);
-    font-weight: var(--parley-card-title-weight, var(--parley-font-weight-bold));
+    font-weight: var(--parley-card-title-font-weight, var(--parley-font-weight-bold));
     line-height: var(--parley-line-height-tight);
   }
 

@@ -174,7 +174,7 @@
 
     &[data-highlighted] {
       background: var(
-        --parley-combobox-highlight-bg,
+        --parley-combobox-item-bg-highlighted,
         color-mix(in oklch, var(--parley-color-primary) 14%, transparent)
       );
     }

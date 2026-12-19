@@ -10,14 +10,14 @@
   }
 
   .parley-error-summary {
-    padding: var(--parley-error-summary-padding, var(--parley-space-4));
-    border: 1px solid var(--parley-error-summary-border, var(--parley-color-danger));
+    padding: var(--parley-form-error-summary-padding, var(--parley-space-4));
+    border: 1px solid var(--parley-form-error-summary-border, var(--parley-color-danger));
     border-inline-start-width: var(--parley-space-1);
-    border-radius: var(--parley-error-summary-radius, var(--parley-radius-md));
+    border-radius: var(--parley-form-error-summary-radius, var(--parley-radius-md));
     color: var(--parley-color-text);
     font-size: var(--parley-font-size-sm);
     line-height: var(--parley-line-height);
-    background: var(--parley-error-summary-bg, var(--parley-color-surface));
+    background: var(--parley-form-error-summary-bg, var(--parley-color-surface));
 
     &:focus-visible,
     &:focus {
@@ -38,7 +38,7 @@
       align-items: center;
       min-block-size: var(--parley-size-target-min);
       border-radius: var(--parley-radius-sm);
-      color: var(--parley-error-summary-link-color, var(--parley-color-danger));
+      color: var(--parley-form-error-summary-link-color, var(--parley-color-danger));
       font-weight: var(--parley-font-weight-medium);
       text-decoration: underline;
       text-underline-offset: 0.2em;

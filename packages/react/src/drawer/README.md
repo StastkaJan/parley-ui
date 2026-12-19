@@ -42,7 +42,7 @@ Controlled and uncontrolled work through the machine's `open` / `defaultOpen`. `
 - On open: "<title>, dialog, <description>", then the focused element. Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-drawer-size`, `--parley-drawer-padding`, `--parley-drawer-bg`, `--parley-drawer-backdrop`
+`--parley-drawer-size`, `--parley-drawer-padding`, `--parley-drawer-bg`, `--parley-drawer-backdrop-bg`
 
 ## Messages
 | Key | en | Use |

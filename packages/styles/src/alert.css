@@ -50,6 +50,6 @@
   }
 
   .parley-alert-title {
-    font-weight: var(--parley-alert-title-weight, var(--parley-font-weight-bold));
+    font-weight: var(--parley-alert-title-font-weight, var(--parley-font-weight-bold));
   }
 }

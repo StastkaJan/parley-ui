@@ -134,7 +134,7 @@
 
     &[data-highlighted] {
       background: var(
-        --parley-select-highlight-bg,
+        --parley-select-item-bg-highlighted,
         color-mix(in oklch, var(--parley-color-primary) 14%, transparent)
       );
     }

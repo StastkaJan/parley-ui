@@ -1,7 +1,7 @@
 @layer parley.components {
   .parley-tabs {
     --_bar: var(--parley-tabs-indicator-size, 0.125rem);
-    --_accent: var(--parley-tabs-indicator, var(--parley-color-primary));
+    --_accent: var(--parley-tabs-indicator-bg, var(--parley-color-primary));
 
     display: flex;
     flex-direction: column;

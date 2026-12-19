@@ -4,9 +4,9 @@
     --_w: var(--parley-switch-width, calc(var(--_h) * 1.75));
     --_inset: calc(var(--_h) / 8);
     --_thumb-size: var(--parley-switch-thumb-size, calc(var(--_h) - 2 * var(--_inset)));
-    --_track: var(--parley-switch-track, var(--parley-color-border-strong));
+    --_track: var(--parley-switch-track-bg, var(--parley-color-border-strong));
     --_track-border: transparent;
-    --_thumb: var(--parley-switch-thumb, var(--parley-color-surface));
+    --_thumb: var(--parley-switch-thumb-bg, var(--parley-color-surface));
 
     display: grid;
     grid-template-columns: auto 1fr;
@@ -63,7 +63,7 @@
       }
 
       &:checked {
-        --_track: var(--parley-switch-track-checked, var(--parley-color-primary));
+        --_track: var(--parley-switch-track-bg-checked, var(--parley-color-primary));
 
         &::after {
           margin-inline-start: calc(var(--_w) - var(--_thumb-size) - var(--_inset));

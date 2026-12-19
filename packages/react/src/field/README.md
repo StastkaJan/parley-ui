@@ -36,7 +36,7 @@ None of its own. Clicking the label focuses the control (native).
 - Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-field-gap`, `--parley-field-label-color`, `--parley-field-label-weight`, `--parley-field-description-color`, `--parley-field-error-color`
+`--parley-field-gap`, `--parley-field-label-color`, `--parley-field-label-font-weight`, `--parley-field-description-color`, `--parley-field-error-color`
 
 ## Messages
 | Key | en | Use |

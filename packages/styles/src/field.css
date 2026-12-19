@@ -12,7 +12,7 @@
   .parley-field-label {
     color: var(--parley-field-label-color, var(--parley-color-text));
     font-size: var(--parley-font-size-sm);
-    font-weight: var(--parley-field-label-weight, var(--parley-font-weight-medium));
+    font-weight: var(--parley-field-label-font-weight, var(--parley-font-weight-medium));
     line-height: var(--parley-line-height-tight);
 
     & [data-part="required-mark"] {

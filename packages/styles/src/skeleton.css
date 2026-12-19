@@ -2,7 +2,7 @@
   .parley-skeleton {
     --_bg: var(--parley-skeleton-bg, color-mix(in oklch, var(--parley-color-text) 10%, transparent));
     --_highlight: var(
-      --parley-skeleton-highlight,
+      --parley-skeleton-highlight-color,
       color-mix(in oklch, var(--parley-color-text) 4%, transparent)
     );
 

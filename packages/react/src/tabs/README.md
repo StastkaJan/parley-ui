@@ -41,7 +41,7 @@ Every part accepts `className`, rest props and `ref`; consumer event handlers ar
 - "<label>, tab, selected, 1 of 3", then on Tab "<label>, tab panel". Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-tabs-gap`, `--parley-tabs-border`, `--parley-tabs-indicator`, `--parley-tabs-indicator-size`, `--parley-tabs-tab-padding`, `--parley-tabs-tab-color`, `--parley-tabs-tab-color-selected`
+`--parley-tabs-gap`, `--parley-tabs-border`, `--parley-tabs-indicator-bg`, `--parley-tabs-indicator-size`, `--parley-tabs-tab-padding`, `--parley-tabs-tab-color`, `--parley-tabs-tab-color-selected`
 
 ## Messages
 None. The list name and tab labels come from the consumer.

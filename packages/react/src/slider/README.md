@@ -51,7 +51,7 @@ Zag handles only the arrows along the track; the cross-axis arrows (Up/Down on a
 - "<label>, slider, 50" (or the `aria-valuetext`), then the new value on each key press. Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-slider-track-size`, `--parley-slider-thumb-size`, `--parley-slider-thumb-border-width`, `--parley-slider-track`, `--parley-slider-fill`, `--parley-slider-thumb-bg`, `--parley-slider-length`
+`--parley-slider-track-size`, `--parley-slider-thumb-size`, `--parley-slider-thumb-border-width`, `--parley-slider-track-bg`, `--parley-slider-fill-bg`, `--parley-slider-thumb-bg`, `--parley-slider-length`
 
 ## Messages
 | Key | en | Use |

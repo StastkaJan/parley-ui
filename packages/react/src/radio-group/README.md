@@ -61,7 +61,7 @@ Browser differences (probed with Playwright, 2026-12-18): Chromium and Firefox w
 - Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-radio-size`, `--parley-radio-border`, `--parley-radio-dot-color`, `--parley-radio-gap`, `--parley-radio-group-gap`
+`--parley-radio-group-item-size`, `--parley-radio-group-item-border`, `--parley-radio-group-item-dot-color`, `--parley-radio-group-item-gap`, `--parley-radio-group-gap`
 
 ## Messages
 None. All text comes from the consumer.

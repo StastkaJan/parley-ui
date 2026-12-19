@@ -31,7 +31,7 @@
   }
 
   .parley-menu-item {
-    --_tone: var(--parley-menu-item-highlight, var(--parley-color-primary));
+    --_tone: var(--parley-menu-item-bg-highlighted, var(--parley-color-primary));
     --_tone-text: var(--parley-color-primary-text);
 
     position: relative;
@@ -45,7 +45,7 @@
     cursor: default;
 
     &[data-tone="danger"] {
-      --_tone: var(--parley-menu-item-danger, var(--parley-color-danger));
+      --_tone: var(--parley-menu-item-color-danger, var(--parley-color-danger));
       --_tone-text: var(--parley-color-danger-text);
 
       color: var(--_tone);

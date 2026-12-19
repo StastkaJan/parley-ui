@@ -50,7 +50,7 @@ A styled HTML table for tabular data, inside a scroll container.
 - On the table: "Invoices, table, 4 columns, 8 rows"; moving across a row announces the column header, down a column the row header. Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-table-bg`, `--parley-table-border`, `--parley-table-radius`, `--parley-table-font-size`, `--parley-table-cell-padding-block`, `--parley-table-cell-padding-inline`, `--parley-table-head-bg`, `--parley-table-head-color`, `--parley-table-header-weight`, `--parley-table-stripe-bg`
+`--parley-table-bg`, `--parley-table-border`, `--parley-table-radius`, `--parley-table-font-size`, `--parley-table-cell-padding-block`, `--parley-table-cell-padding-inline`, `--parley-table-head-bg`, `--parley-table-head-color`, `--parley-table-head-font-weight`, `--parley-table-stripe-bg`
 
 ## Messages
 None. All text comes from the consumer.

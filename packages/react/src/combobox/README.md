@@ -68,7 +68,7 @@ Focus never leaves the input; the highlighted option is `aria-activedescendant`.
 Known risks to watch: VoiceOver on macOS has a history of not reading `aria-activedescendant` changes in comboboxes, which is why the machine also announces the highlighted option in the assertive live region; check that the option is not read twice.
 
 ## CSS variables
-`--parley-combobox-height`, `--parley-combobox-radius`, `--parley-combobox-bg`, `--parley-combobox-color`, `--parley-combobox-border`, `--parley-combobox-border-invalid`, `--parley-combobox-padding-inline`, `--parley-combobox-icon-color`, `--parley-combobox-list-bg`, `--parley-combobox-list-max-height`, `--parley-combobox-highlight-bg`
+`--parley-combobox-height`, `--parley-combobox-radius`, `--parley-combobox-bg`, `--parley-combobox-color`, `--parley-combobox-border`, `--parley-combobox-border-invalid`, `--parley-combobox-padding-inline`, `--parley-combobox-icon-color`, `--parley-combobox-list-bg`, `--parley-combobox-list-max-height`, `--parley-combobox-item-bg-highlighted`
 
 ## Messages
 | Key | en | Use |

@@ -27,15 +27,15 @@
   }
 
   .parley-radio {
-    --_size: var(--parley-radio-size, var(--parley-size-icon-sm));
-    --_border: var(--parley-radio-border, var(--parley-color-border-strong));
+    --_size: var(--parley-radio-group-item-size, var(--parley-size-icon-sm));
+    --_border: var(--parley-radio-group-item-border, var(--parley-color-border-strong));
     --_bg: var(--parley-color-surface);
-    --_dot: var(--parley-radio-dot-color, var(--parley-color-primary));
+    --_dot: var(--parley-radio-group-item-dot-color, var(--parley-color-primary));
     --_target: max(var(--_size), var(--parley-size-target-min));
 
     display: grid;
     grid-template-columns: var(--_target) 1fr;
-    column-gap: var(--parley-radio-gap, var(--parley-space-1));
+    column-gap: var(--parley-radio-group-item-gap, var(--parley-space-1));
     align-content: center;
     align-items: center;
     min-block-size: var(--parley-size-target-min);

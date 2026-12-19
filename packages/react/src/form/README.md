@@ -44,7 +44,7 @@ Every part accepts `className`, rest props and `ref`; `ErrorSummary` outside `Fo
 - After a failed submit: "There is a problem, heading level 2, list, 2 items, Name is required, link …". Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-form-gap`, `--parley-error-summary-padding`, `--parley-error-summary-border`, `--parley-error-summary-radius`, `--parley-error-summary-bg`, `--parley-error-summary-link-color`
+`--parley-form-gap`, `--parley-form-error-summary-padding`, `--parley-form-error-summary-border`, `--parley-form-error-summary-radius`, `--parley-form-error-summary-bg`, `--parley-form-error-summary-link-color`
 
 ## Messages
 | Key | en | Use |

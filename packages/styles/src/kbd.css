@@ -6,7 +6,7 @@
     padding-block: 0;
     padding-inline: var(--parley-kbd-padding-inline, var(--parley-space-2));
     border: 1px solid var(--parley-kbd-border, var(--parley-color-border-strong));
-    border-block-end-width: var(--parley-kbd-depth, 0.125rem);
+    border-block-end-width: var(--parley-kbd-border-block-end-width, 0.125rem);
     border-radius: var(--parley-kbd-radius, var(--parley-radius-sm));
     color: var(--parley-kbd-color, var(--parley-color-text));
     font-family: var(--parley-font-family-mono);

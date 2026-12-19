@@ -29,7 +29,7 @@ Not interactive; not a Tab stop.
 - Read as plain text; screen readers don't announce `<kbd>` itself. Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-kbd-bg`, `--parley-kbd-color`, `--parley-kbd-border`, `--parley-kbd-depth` (bottom border), `--parley-kbd-radius`, `--parley-kbd-padding-inline`, `--parley-kbd-min-size`
+`--parley-kbd-bg`, `--parley-kbd-color`, `--parley-kbd-border`, `--parley-kbd-border-block-end-width` (bottom border), `--parley-kbd-radius`, `--parley-kbd-padding-inline`, `--parley-kbd-min-size`
 
 ## Messages
 None. All text comes from the consumer.
