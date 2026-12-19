@@ -4,7 +4,7 @@ import { useControllableState, useFormReset } from "../utils"
 
 interface RadioGroupContextValue {
   name: string
-  value: string
+  value: string | null
   setValue: (value: string) => void
   disabled: boolean
   required: boolean
@@ -22,10 +22,10 @@ function useRadioGroupContext(part: string): RadioGroupContextValue {
 export interface RadioGroupRootProps extends Omit<ComponentProps<"fieldset">, "defaultValue" | "onChange"> {
   /** Visible group name, rendered as the `<legend>`. */
   legend: ReactNode
-  /** Controlled selected value. `""` means nothing is selected. */
-  value?: string
+  /** Controlled selected value. `null` means nothing is selected. */
+  value?: string | null | undefined
   /** Starting value when uncontrolled. */
-  defaultValue?: string
+  defaultValue?: string | null | undefined
   /** Called with the newly selected value. */
   onValueChange?: (value: string) => void
   /** Form field name shared by the radios. Defaults to a generated one. */
@@ -44,7 +44,7 @@ export interface RadioGroupRootProps extends Omit<ComponentProps<"fieldset">, "d
 function Root({
   legend,
   value,
-  defaultValue = "",
+  defaultValue = null,
   onValueChange,
   name,
   orientation = "vertical",
@@ -57,7 +57,11 @@ function Root({
   ...rest
 }: RadioGroupRootProps) {
   const generatedName = useId()
-  const [current, setValue] = useControllableState({ value, defaultValue, onChange: onValueChange })
+  const [current, setValue] = useControllableState<string | null>({
+    value,
+    defaultValue,
+    onChange: (next) => next !== null && onValueChange?.(next),
+  })
   const root = useRef<HTMLFieldSetElement>(null)
   useFormReset(root, value === undefined ? () => setValue(defaultValue) : undefined)
   const context = useMemo<RadioGroupContextValue>(

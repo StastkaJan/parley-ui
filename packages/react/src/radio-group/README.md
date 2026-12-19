@@ -14,16 +14,16 @@ Pick exactly one of a few visible options.
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `legend` | `ReactNode` | | Rendered as the `<legend>`; names the group |
-| `value` | `string` | | Controlled; `""` means nothing selected |
-| `defaultValue` | `string` | `""` | Uncontrolled start value |
-| `onValueChange` | `(value: string) => void` | | Called with the newly selected value |
+| `value` | `string \| null` | | Controlled; `null` means nothing selected |
+| `defaultValue` | `string \| null` | `null` | Uncontrolled start value; `null` starts with nothing selected |
+| `onValueChange` | `(value: string) => void` | | Called with the newly selected value (not when a form reset clears it to `null`) |
 | `name` | `string` | generated (`useId`) | Shared by every radio; the form submits `name=value` |
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | Layout only; arrow keys work both ways |
 | `disabled` | `boolean` | `false` | Native `fieldset disabled` |
 | `required` | `boolean` | `false` | Native `required` on every radio: the form won't submit with nothing selected |
 | `invalid` | `boolean` | `false` | The invalid style (`data-invalid`). Link the error text with `aria-describedby` on the Root |
 
-Rest props, `className` and `ref` go on the `<fieldset>`. Link an error message with `aria-describedby` on the Root. A form reset puts an uncontrolled group back to `defaultValue` and fires `onValueChange`; a controlled one is left to its parent.
+Rest props, `className` and `ref` go on the `<fieldset>`. Link an error message with `aria-describedby` on the Root. A form reset puts an uncontrolled group back to `defaultValue` and fires `onValueChange` (unless that is `null`); a controlled one is left to its parent.
 
 **`RadioGroup.Item`**
 
@@ -67,5 +67,5 @@ Browser differences (probed with Playwright, 2026-12-18): Chromium and Firefox w
 None. All text comes from the consumer.
 
 ## Tests
-- Unit: group named by the legend, shared generated `name`; Tab enters at the checked radio (or the first), ↓ / ↑ move and select, Tab and Shift+Tab leave and return; Space selects; controlled and uncontrolled; label and description click; disabled option and group; `required` fails `checkValidity()`; `FormData`; form reset restores `defaultValue`; pass-through; Item outside Root throws; axe unchecked, checked, horizontal, invalid, disabled.
+- Unit: group named by the legend, shared generated `name`; Tab enters at the checked radio (or the first), ↓ / ↑ move and select, Tab and Shift+Tab leave and return; Space selects; controlled and uncontrolled; controlled `value={null}` clears the selection; label and description click; disabled option and group; `required` fails `checkValidity()`; `FormData`; form reset restores `defaultValue`; pass-through; Item outside Root throws; axe unchecked, checked, horizontal, invalid, disabled.
 - e2e (`e2e/radio-group.spec.ts`, Chromium, Firefox, WebKit): Tab in at the checked radio, ↓ ↑ → move and select, Tab out and Shift+Tab back; Tab in at the first radio with none checked, Space selects; arrows skip a disabled option; axe in five stories.

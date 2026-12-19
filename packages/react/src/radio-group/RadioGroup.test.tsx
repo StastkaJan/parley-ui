@@ -122,6 +122,18 @@ describe("RadioGroup", () => {
     expect(new FormData(screen.getByRole("form") as HTMLFormElement).get("style")).toBe("detailed")
   })
 
+  test("controlled value={null} clears the selection", async () => {
+    const onValueChange = vi.fn()
+    const { rerender } = render(<Style value="short" onValueChange={onValueChange} />)
+    expect(radio("Short")).toBeChecked()
+    rerender(<Style value={null} onValueChange={onValueChange} />)
+    for (const r of screen.getAllByRole("radio")) expect(r).not.toBeChecked()
+    expect(radio("Short").dataset.state).toBe("unchecked")
+    await userEvent.click(radio("Detailed"))
+    expect(onValueChange).toHaveBeenLastCalledWith("detailed")
+    expect(radio("Detailed")).not.toBeChecked()
+  })
+
   test("a form reset restores the default value, and picking it again still reports", async () => {
     const onValueChange = vi.fn()
     render(
