@@ -37,6 +37,43 @@ test.describe("NumberField: spinbutton keyboard in a real browser", () => {
     await expect(page.getByRole("button", { name: "Decrease" })).not.toBeFocused()
   })
 
+  test("in a Form, a value out of range blocks the submit from Enter and from the button", async ({
+    page,
+  }) => {
+    await gotoStory(page, "components-numberfield--in-form")
+    const input = page.getByRole("spinbutton", { name: "Guests" })
+    const submitted = page.getByText(/^Submitted \d+ times$/)
+    await expect(submitted).toHaveText("Submitted 0 times")
+
+    await input.pressSequentially("500")
+    await page.keyboard.press("Enter")
+    await expect(input).toHaveAccessibleDescription("Enter 10 or less")
+    await page.getByRole("button", { name: "Book" }).click()
+    await expect(input).toHaveAccessibleDescription("Enter 10 or less")
+    await expect(submitted).toHaveText("Submitted 0 times")
+
+    await input.fill("")
+    await input.pressSequentially("1")
+    await page.keyboard.press("Enter")
+    await expect(input).toHaveAccessibleDescription("Enter 2 or more")
+    await expect(submitted).toHaveText("Submitted 0 times")
+
+    await input.fill("")
+    await input.pressSequentially("7")
+    await page.getByRole("button", { name: "Book" }).click()
+    await expect(submitted).toHaveText("Submitted 1 times")
+  })
+
+  test("typing a decimal keeps the separator", async ({ page }) => {
+    await gotoStory(page, "components-numberfield--decimal")
+    const input = page.getByRole("spinbutton", { name: "Keep history (days)" })
+    await input.fill("")
+    await input.pressSequentially("2.75")
+    await expect(input).toHaveValue("2.75")
+    await page.keyboard.press("Tab")
+    await expect(input).toHaveAttribute("aria-valuenow", "2.75")
+  })
+
   test("axe: default and at the maximum", async ({ page }) => {
     await gotoStory(page, "components-numberfield--default")
     await expectNoAxeViolations(page)
