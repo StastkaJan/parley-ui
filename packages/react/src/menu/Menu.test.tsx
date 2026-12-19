@@ -332,6 +332,30 @@ describe("Menu", () => {
     expect(screen.getByRole("menuitemradio", { name: "Name" }).getAttribute("aria-checked")).toBe("true")
   })
 
+  test("default closeOnSelect: clicking checkbox and radio items toggles them and keeps the menu open", async () => {
+    render(
+      <Menu.Root>
+        <Menu.Trigger>View</Menu.Trigger>
+        <Menu.Content>
+          <Menu.CheckboxItem value="grid">Grid</Menu.CheckboxItem>
+          <Menu.RadioGroup defaultValue="name">
+            <Menu.GroupLabel>Sort by</Menu.GroupLabel>
+            <Menu.RadioItem value="name">Name</Menu.RadioItem>
+            <Menu.RadioItem value="date">Date</Menu.RadioItem>
+          </Menu.RadioGroup>
+        </Menu.Content>
+      </Menu.Root>,
+    )
+    await userEvent.click(trigger("View"))
+    const grid = await screen.findByRole("menuitemcheckbox", { name: "Grid" })
+    await userEvent.click(grid)
+    await userEvent.click(screen.getByRole("menuitemradio", { name: "Date" }))
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(menuEl("View").dataset.state).toBe("open")
+    expect(grid.getAttribute("aria-checked")).toBe("true")
+    expect(screen.getByRole("menuitemradio", { name: "Date" }).getAttribute("aria-checked")).toBe("true")
+  })
+
   test("controlled", async () => {
     const onOpenChange = vi.fn()
     function Controlled() {
