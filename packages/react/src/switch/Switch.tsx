@@ -1,5 +1,6 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
 import { useId, useRef, type ChangeEvent, type ComponentProps, type ReactNode } from "react"
+import { useField } from "../field"
 import { useControllableState, useFormReset } from "../utils"
 
 export interface SwitchProps extends Omit<
@@ -18,6 +19,8 @@ export interface SwitchProps extends Omit<
   description?: ReactNode | undefined
   /** Track size. */
   size?: "sm" | "md" | undefined
+  /** Marks the switch `aria-invalid` and shows the invalid style. Defaults to the surrounding `Field`. */
+  invalid?: boolean | undefined
 }
 
 /** An on/off setting that applies at once: a native checkbox with `role="switch"` inside its label. */
@@ -28,6 +31,7 @@ export function Switch({
   label,
   description,
   size = "md",
+  invalid,
   disabled,
   className,
   onChange,
@@ -45,6 +49,8 @@ export function Switch({
     onChange?.(event)
     setOn(event.target.checked)
   }
+  const field = useField()
+  const isInvalid = invalid ?? !!field["aria-invalid"]
   const id = useId()
   const labelId = `${id}-label`
   const descriptionId = description ? `${id}-description` : undefined
@@ -56,6 +62,7 @@ export function Switch({
       data-state={state}
       data-size={size}
       data-disabled={disabled || undefined}
+      data-invalid={isInvalid || undefined}
       className={cx("parley-switch", className)}
     >
       <input
@@ -68,6 +75,7 @@ export function Switch({
         disabled={disabled}
         aria-labelledby={labelId}
         aria-describedby={descriptionId}
+        aria-invalid={isInvalid || undefined}
         onChange={handleChange}
         ref={composeRefs(ref, input)}
         {...rest}

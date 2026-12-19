@@ -206,6 +206,28 @@ describe("NumberField", () => {
     expect(screen.getByRole("button", { name: "Increase" })).toBeDisabled()
   })
 
+  test("invalid: the prop sets aria-invalid and data-invalid and wins over the Field and the range; otherwise the Field decides", () => {
+    const root = () => box().closest(".parley-number-field")!
+    const { rerender } = render(<Days invalid />)
+    expect(box().getAttribute("aria-invalid")).toBe("true")
+    expect(root().hasAttribute("data-invalid")).toBe(true)
+    rerender(
+      <Field.Root invalid>
+        <Field.Label>Days</Field.Label>
+        <NumberField defaultValue={30} />
+      </Field.Root>,
+    )
+    expect(box().getAttribute("aria-invalid")).toBe("true")
+    rerender(
+      <Field.Root invalid>
+        <Field.Label>Days</Field.Label>
+        <NumberField defaultValue={300} max={90} invalid={false} />
+      </Field.Root>,
+    )
+    expect(box().hasAttribute("aria-invalid")).toBe(false)
+    expect(root().hasAttribute("data-invalid")).toBe(false)
+  })
+
   test("controlled: follows value, reports changes, null is empty", async () => {
     const onValueChange = vi.fn()
     const { rerender } = render(<Days value={5} onValueChange={onValueChange} />)

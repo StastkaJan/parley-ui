@@ -1,6 +1,7 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
 import { useCallback, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react"
 import { Checkbox, CheckboxGroupContext, type CheckboxGroupContextValue } from "../checkbox/Checkbox"
+import { useField } from "../field"
 import { useControllableState, useFormReset } from "../utils"
 
 export interface CheckboxGroupProps extends Omit<ComponentProps<"fieldset">, "defaultValue" | "onChange"> {
@@ -16,6 +17,8 @@ export interface CheckboxGroupProps extends Omit<ComponentProps<"fieldset">, "de
   name?: string | undefined
   /** Disables the whole group, "select all" included. */
   disabled?: boolean | undefined
+  /** Marks every item `aria-invalid` and shows the invalid style. Defaults to the surrounding `Field`. */
+  invalid?: boolean | undefined
   /** Label of a parent checkbox rendered first: checked when all items are, mixed when some are; it selects or clears every enabled item. */
   selectAll?: ReactNode | undefined
 }
@@ -28,12 +31,15 @@ export function CheckboxGroup({
   onValueChange,
   name,
   disabled = false,
+  invalid,
   selectAll,
   className,
   children,
   ref,
   ...rest
 }: CheckboxGroupProps) {
+  const field = useField()
+  const isInvalid = invalid ?? !!field["aria-invalid"]
   const [checked, setChecked] = useControllableState({ value, defaultValue, onChange: onValueChange })
   const root = useRef<HTMLFieldSetElement>(null)
   useFormReset(root, checked, setChecked)
@@ -52,10 +58,11 @@ export function CheckboxGroup({
       value: checked,
       name,
       disabled,
+      invalid: isInvalid,
       register,
       toggle: (item, on) => setChecked((prev) => (on ? [...prev, item] : prev.filter((v) => v !== item))),
     }),
-    [checked, name, disabled, register, setChecked],
+    [checked, name, disabled, isInvalid, register, setChecked],
   )
 
   const all = [...items.keys()]
@@ -75,6 +82,7 @@ export function CheckboxGroup({
       data-scope="checkbox-group"
       data-part="root"
       data-disabled={disabled || undefined}
+      data-invalid={isInvalid || undefined}
       data-select-all={selectAll !== undefined || undefined}
       disabled={disabled || undefined}
       className={cx("parley-checkbox-group", className)}
@@ -90,6 +98,7 @@ export function CheckboxGroup({
           checked={parentState}
           onCheckedChange={toggleAll}
           disabled={disabled || enabled.length === 0}
+          invalid={isInvalid}
         />
       )}
       <div data-scope="checkbox-group" data-part="items">

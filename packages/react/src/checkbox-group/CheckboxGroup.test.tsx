@@ -3,6 +3,7 @@ import { userEvent } from "@testing-library/user-event"
 import { createRef, useState } from "react"
 import { describe, expect, test, vi } from "vitest"
 import { Checkbox } from "../checkbox"
+import { Field } from "../field"
 import { expectNoAxeViolations } from "../test/axe"
 import { CheckboxGroup, type CheckboxGroupProps } from "."
 
@@ -147,6 +148,31 @@ describe("CheckboxGroup", () => {
     }
   })
 
+  test("invalid: the prop marks the group and every item, select all included, and wins over the Field; otherwise the Field decides", () => {
+    const group = () => screen.getByRole("group", { name: "Toppings" })
+    const names = ["All", "Cheese", "Ham", "Olives"]
+    const { rerender } = render(<Toppings selectAll="All" invalid />)
+    expect(group().dataset.invalid).toBe("true")
+    for (const name of names) {
+      expect(box(name).getAttribute("aria-invalid")).toBe("true")
+      expect(box(name).closest("label")?.dataset.invalid).toBe("true")
+    }
+    rerender(
+      <Field.Root invalid>
+        <Toppings selectAll="All" />
+      </Field.Root>,
+    )
+    expect(group().dataset.invalid).toBe("true")
+    for (const name of names) expect(box(name).getAttribute("aria-invalid")).toBe("true")
+    rerender(
+      <Field.Root invalid>
+        <Toppings selectAll="All" invalid={false} />
+      </Field.Root>,
+    )
+    expect(group().hasAttribute("data-invalid")).toBe(false)
+    for (const name of names) expect(box(name).hasAttribute("aria-invalid")).toBe(false)
+  })
+
   test("pass-through: className, rest props and ref on the fieldset", () => {
     const ref = createRef<HTMLFieldSetElement>()
     render(<Toppings ref={ref} className="mine" data-testid="g" aria-describedby="hint" />)
@@ -156,13 +182,14 @@ describe("CheckboxGroup", () => {
     expect(group.getAttribute("aria-describedby")).toBe("hint")
   })
 
-  test("axe: none, some and all checked, disabled", async () => {
+  test("axe: none, some and all checked, disabled, invalid", async () => {
     render(
       <div>
         <Toppings selectAll="All one" />
         <Toppings selectAll="All two" legend="Two" defaultValue={["ham"]} />
         <Toppings selectAll="All three" legend="Three" defaultValue={["cheese", "ham", "olives"]} />
         <Toppings legend="Four" disabled />
+        <Toppings selectAll="All five" legend="Five" invalid />
       </div>,
     )
     await expectNoAxeViolations()

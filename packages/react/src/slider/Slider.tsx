@@ -42,6 +42,8 @@ export interface SliderProps extends Omit<
   name?: string | undefined
   /** Disables every thumb. */
   disabled?: boolean | undefined
+  /** Marks every thumb `aria-invalid` and shows the invalid style. Defaults to the surrounding `Field`. */
+  invalid?: boolean | undefined
   /** Overrides the `slider` messages. */
   messages?: Partial<Messages["slider"]> | undefined
 }
@@ -60,6 +62,7 @@ export function Slider({
   label,
   name,
   disabled,
+  invalid,
   messages,
   className,
   "aria-labelledby": ariaLabelledBy,
@@ -67,6 +70,7 @@ export function Slider({
 }: SliderProps) {
   const field = useField()
   const fieldLabelId = useFieldLabelId()
+  const isInvalid = invalid ?? !!field["aria-invalid"]
   const { dir } = useLocale()
   const m = useMessages("slider", messages)
   const id = useId()
@@ -89,7 +93,7 @@ export function Slider({
     value,
     defaultValue,
     disabled: disabled ?? field.disabled ?? false,
-    invalid: field["aria-invalid"] ?? false,
+    invalid: isInvalid,
     onValueChange: onValueChange
       ? (details: slider.ValueChangeDetails) => onValueChange(details.value)
       : undefined,
@@ -118,6 +122,7 @@ export function Slider({
             key={index}
             {...mergeProps(api.getThumbProps({ index }), {
               "aria-describedby": field["aria-describedby"],
+              "aria-invalid": isInvalid || undefined,
               onKeyDown: (event: KeyboardEvent) => crossAxis[event.key]?.(index),
             })}
           >

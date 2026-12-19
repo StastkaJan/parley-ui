@@ -7,7 +7,7 @@ An on/off setting that applies at once.
 - **Don't use** for a choice applied on submit (Checkbox), or for a button that toggles a state in a toolbar (Toggle).
 
 ## API
-`<Switch label description? checked? defaultChecked? onCheckedChange? size? disabled? …inputProps>`
+`<Switch label description? checked? defaultChecked? onCheckedChange? size? disabled? invalid? …inputProps>`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -18,11 +18,12 @@ An on/off setting that applies at once.
 | `onCheckedChange` | `(checked: boolean) => void` | | Called after a click or Space |
 | `size` | `"sm" \| "md"` | `"md"` | Track height from `--parley-size-icon-md` / `-lg` |
 | `disabled` | `boolean` | `false` | |
+| `invalid` | `boolean` | | Sets `aria-invalid`, `data-invalid` and the invalid style (danger track border). Defaults to the surrounding `Field.Root` |
 
 **Wrapper rule:** `className` goes on the wrapper `<label>`; rest props (`name`, `value`, `id`, `onChange`, `aria-*`, …) and `ref` go on the `<input>`. With a `name`, the form submits `name=value` (default `on`) only while the switch is on. A form reset goes back to the state of the first render (what the browser restores): uncontrolled, the switch follows and `onCheckedChange` fires; controlled, `onCheckedChange` fires and the parent decides; if it keeps its value, the input is set back to match `checked`.
 
 ## Anatomy
-`label.parley-switch[data-scope="switch"][data-part="root"][data-state="checked|unchecked"][data-size][data-disabled]` > `input[type="checkbox"][role="switch"][data-part="control"][data-state]` (track drawn by `::before`, thumb by `::after`), `span[data-part="label"]`, `span[data-part="description"]` (when given)
+`label.parley-switch[data-scope="switch"][data-part="root"][data-state="checked|unchecked"][data-size][data-disabled][data-invalid]` > `input[type="checkbox"][role="switch"][data-part="control"][data-state]` (track drawn by `::before`, thumb by `::after`), `span[data-part="label"]`, `span[data-part="description"]` (when given)
 
 ## Keyboard
 | Key | Action |
@@ -51,5 +52,5 @@ None. All text comes from the consumer.
 ## Tests
 - Role switch, name and description; Tab then Space toggles; the label text toggles; row ≥ 24px in both sizes.
 - The thumb moves to the end when on, through a logical offset (same in RTL).
-- Controlled follows the prop; uncontrolled `defaultChecked`; `FormData` has the value only when on; disabled ignores clicks; a form reset restores `defaultChecked` and the next click still reports; controlled, a reset reports the first value and the input follows `checked` when the parent keeps it.
-- Pass-through (wrapper rule); axe off, on, small, disabled and with a description.
+- Controlled follows the prop; uncontrolled `defaultChecked`; `FormData` has the value only when on; disabled ignores clicks; `invalid` sets `aria-invalid` and `data-invalid`, wins over an invalid `Field`, and falls back to it; a form reset restores `defaultChecked` and the next click still reports; controlled, a reset reports the first value and the input follows `checked` when the parent keeps it.
+- Pass-through (wrapper rule); axe off, on, small, disabled, invalid and with a description.

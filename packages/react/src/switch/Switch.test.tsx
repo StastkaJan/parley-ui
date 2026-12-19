@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { createRef } from "react"
 import { describe, expect, test, vi } from "vitest"
+import { Field } from "../field"
 import { expectNoAxeViolations } from "../test/axe"
 import { Switch } from "."
 
@@ -130,6 +131,27 @@ describe("Switch", () => {
     expect(control.dataset.state).toBe("checked")
   })
 
+  test("invalid: the prop sets aria-invalid and data-invalid and wins over the Field; otherwise the Field decides", () => {
+    const control = () => screen.getByRole("switch", { name: "Voice" })
+    const { rerender } = render(<Switch label="Voice" invalid />)
+    expect(control().getAttribute("aria-invalid")).toBe("true")
+    expect(control().closest("label")?.dataset.invalid).toBe("true")
+    rerender(
+      <Field.Root invalid>
+        <Switch label="Voice" />
+      </Field.Root>,
+    )
+    expect(control().getAttribute("aria-invalid")).toBe("true")
+    expect(control().closest("label")?.dataset.invalid).toBe("true")
+    rerender(
+      <Field.Root invalid>
+        <Switch label="Voice" invalid={false} />
+      </Field.Root>,
+    )
+    expect(control().hasAttribute("aria-invalid")).toBe(false)
+    expect(control().closest("label")?.hasAttribute("data-invalid")).toBe(false)
+  })
+
   test("pass-through: className on the label, rest props and ref on the input", () => {
     const ref = createRef<HTMLInputElement>()
     render(<Switch label="Voice" ref={ref} className="mine" data-testid="s" id="x" />)
@@ -139,7 +161,7 @@ describe("Switch", () => {
     expect(control.closest("label")?.className).toBe("parley-switch mine")
   })
 
-  test("axe: off, on, small, disabled, with description", async () => {
+  test("axe: off, on, small, disabled, with description, invalid", async () => {
     render(
       <div>
         <Switch label="One" />
@@ -147,6 +169,7 @@ describe("Switch", () => {
         <Switch label="Three" size="sm" />
         <Switch label="Four" disabled />
         <Switch label="Five" description="Hint" />
+        <Switch label="Six" invalid />
       </div>,
     )
     await expectNoAxeViolations()

@@ -7,7 +7,7 @@ Enter an exact number, formatted for the user's locale, with − and + buttons. 
 - **Don't use** when the feel matters more than the number (volume); use Slider. Don't use for numbers that are really text (phone, postcode, card number); use Input.
 
 ## API
-`<NumberField value? defaultValue? onValueChange? min? max? step? formatOptions? size? name? messages? …inputProps>`
+`<NumberField value? defaultValue? onValueChange? min? max? step? formatOptions? size? invalid? name? messages? …inputProps>`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -18,6 +18,7 @@ Enter an exact number, formatted for the user's locale, with − and + buttons. 
 | `step` | `number` | `1` | Arrows and buttons; Page Up/Down and Shift + arrow move 10 steps |
 | `formatOptions` | `Intl.NumberFormatOptions` | | E.g. `{ style: "currency", currency: "CZK" }` |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Control height |
+| `invalid` | `boolean` | | Sets `aria-invalid` and `data-invalid`. Defaults to the surrounding `Field.Root`, then to whether the value is out of range |
 | `name` | `string` | | Submits the plain number (`1234.5`) through a hidden input, not the formatted text |
 | `messages` | `Partial<Messages["numberField"]>` | | Names of the buttons, range messages |
 
@@ -41,7 +42,7 @@ Enter an exact number, formatted for the user's locale, with − and + buttons. 
 
 ## Accessibility
 - The input is `role="spinbutton"` with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` and `aria-roledescription="numberfield"`; `inputmode="decimal"`.
-- A value outside `min`/`max` marks the input `aria-invalid` until blur clamps it.
+- A value outside `min`/`max` marks the input `aria-invalid` until blur clamps it, unless `invalid` or an invalid `Field.Root` decides.
 - Buttons are named from messages, have a 24×24 px minimum hit area, and are disabled at the limits.
 - The control shows the focus ring while the input has `:focus-visible`. `forced-colors`: `ButtonText` icons, `GrayText` when disabled.
 - Colour and border transitions run only under `prefers-reduced-motion: no-preference`.
@@ -61,4 +62,4 @@ Enter an exact number, formatted for the user's locale, with − and + buttons. 
 | `numberField.tooLow` | `(min) => "Enter 1 or more"` | Validation message while the value is under `min` |
 
 ## Tests
-- Unit: role, name, value, min, max; keyboard (Tab skips the buttons, arrows, Page, Home/End, limits); step; clamping on blur and empty; Enter with an out-of-range value blocks a `Form` submit and shows the message; `readOnly` ignores arrows and Page keys; with `form="id"` the hidden input joins a form outside it; letters rejected (real key input); buttons and their disabled state; `cs` formatting, decimal comma and the plain-number form value; currency `formatOptions`; Field label, description, invalid, required, disabled; controlled, `null`, and typing a decimal while controlled; messages from the prop and the provider; pass-through with `id`; 24 px buttons; axe in every state and focused.
+- Unit: role, name, value, min, max; keyboard (Tab skips the buttons, arrows, Page, Home/End, limits); step; clamping on blur and empty; Enter with an out-of-range value blocks a `Form` submit and shows the message; `readOnly` ignores arrows and Page keys; with `form="id"` the hidden input joins a form outside it; letters rejected (real key input); buttons and their disabled state; `cs` formatting, decimal comma and the plain-number form value; currency `formatOptions`; Field label, description, invalid, required, disabled; `invalid` wins over the Field and the range; controlled, `null`, and typing a decimal while controlled; messages from the prop and the provider; pass-through with `id`; 24 px buttons; axe in every state and focused.

@@ -27,6 +27,8 @@ export interface NumberFieldProps extends Omit<
   formatOptions?: Intl.NumberFormatOptions | undefined
   /** Control height. */
   size?: "sm" | "md" | "lg" | undefined
+  /** Marks the input `aria-invalid`. Defaults to the surrounding `Field`, then to whether the value is out of range. */
+  invalid?: boolean | undefined
   /** Overrides the `numberField` messages (button names, range errors). */
   messages?: Partial<Messages["numberField"]> | undefined
 }
@@ -46,6 +48,7 @@ export function NumberField({
   step = 1,
   formatOptions,
   size = "md",
+  invalid,
   messages,
   name,
   id,
@@ -81,7 +84,7 @@ export function NumberField({
     disabled: disabled ?? field.disabled,
     required: required ?? field.required,
     readOnly,
-    invalid: field["aria-invalid"],
+    invalid: invalid ?? field["aria-invalid"],
     translations: { incrementLabel: m.increment, decrementLabel: m.decrement },
   } as Parameters<typeof useMachine<numberInput.Machine>>[1])
   const api = numberInput.connect(service, normalizeProps)

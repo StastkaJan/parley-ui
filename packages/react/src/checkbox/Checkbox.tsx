@@ -15,6 +15,7 @@ export interface CheckboxGroupContextValue {
   value: string[]
   name: string | undefined
   disabled: boolean
+  invalid: boolean
   toggle: (value: string, checked: boolean) => void
   register: (value: string, disabled: boolean) => () => void
 }
@@ -39,7 +40,7 @@ export interface CheckboxProps extends Omit<
   description?: ReactNode | undefined
   /** Value submitted with the form, and the item's key inside `CheckboxGroup`. */
   value?: string | undefined
-  /** Marks the checkbox `aria-invalid` and shows the invalid style. */
+  /** Marks the checkbox `aria-invalid` and shows the invalid style. Inside an invalid `CheckboxGroup` it is invalid too. */
   invalid?: boolean | undefined
 }
 
@@ -92,6 +93,7 @@ export function Checkbox({
   const descriptionId = description ? `${id}-description` : undefined
   const dataState = state === "indeterminate" ? "indeterminate" : state ? "checked" : "unchecked"
   const isDisabled = ownDisabled || (inGroup && group.disabled)
+  const isInvalid = invalid || (inGroup && group.invalid)
 
   return (
     <label
@@ -99,7 +101,7 @@ export function Checkbox({
       data-part="root"
       data-state={dataState}
       data-disabled={isDisabled || undefined}
-      data-invalid={invalid || undefined}
+      data-invalid={isInvalid || undefined}
       className={cx("parley-checkbox", className)}
     >
       <input
@@ -114,7 +116,7 @@ export function Checkbox({
         disabled={isDisabled || undefined}
         aria-labelledby={labelId}
         aria-describedby={descriptionId}
-        aria-invalid={invalid || undefined}
+        aria-invalid={isInvalid || undefined}
         onChange={handleChange}
         ref={composeRefs(ref, input)}
         {...rest}

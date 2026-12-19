@@ -152,6 +152,30 @@ describe("Slider", () => {
     expect(screen.getByRole("slider", { name: "Speed" }).getAttribute("aria-disabled")).toBe("true")
   })
 
+  test("invalid: the prop sets aria-invalid on every thumb and data-invalid on the root, and wins over the Field; otherwise the Field decides", () => {
+    const thumbs = () => screen.getAllByRole("slider")
+    const root = () => thumbs()[0]!.closest(".parley-slider")!
+    const { rerender } = render(<Slider label="Price" defaultValue={[10, 20]} invalid />)
+    for (const thumb of thumbs()) expect(thumb.getAttribute("aria-invalid")).toBe("true")
+    expect(root().hasAttribute("data-invalid")).toBe(true)
+    rerender(
+      <Field.Root invalid>
+        <Field.Label>Price</Field.Label>
+        <Slider defaultValue={[10, 20]} />
+      </Field.Root>,
+    )
+    for (const thumb of thumbs()) expect(thumb.getAttribute("aria-invalid")).toBe("true")
+    expect(root().hasAttribute("data-invalid")).toBe(true)
+    rerender(
+      <Field.Root invalid>
+        <Field.Label>Price</Field.Label>
+        <Slider defaultValue={[10, 20]} invalid={false} />
+      </Field.Root>,
+    )
+    for (const thumb of thumbs()) expect(thumb.hasAttribute("aria-invalid")).toBe(false)
+    expect(root().hasAttribute("data-invalid")).toBe(false)
+  })
+
   test("aria-labelledby names the thumbs when there is no visible label", () => {
     render(
       <>

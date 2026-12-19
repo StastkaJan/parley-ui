@@ -58,6 +58,10 @@
         box-shadow: var(--parley-shadow-sm);
       }
 
+      &[aria-invalid="true"] {
+        --_track-border: var(--parley-color-danger);
+      }
+
       &:checked {
         --_track: var(--parley-switch-track-on, var(--parley-color-primary));
 
