@@ -14,6 +14,10 @@
     line-height: var(--parley-line-height);
     background: var(--parley-alert-bg, color-mix(in oklch, var(--_tone) 10%, var(--parley-color-surface)));
 
+    &[data-tone="info"] {
+      --_tone: var(--parley-color-info);
+    }
+
     &[data-tone="success"] {
       --_tone: var(--parley-color-success);
     }

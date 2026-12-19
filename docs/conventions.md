@@ -95,7 +95,7 @@ Split these into parts or slots.
   - CSS selects on those attributes, never on DOM depth.
 - **Three theming levels**, each overridable without touching our CSS:
   1. **Global tokens** in `tokens.css` on `:root`. A `[data-parley-theme="<name>"]` scope overrides only the tokens it changes; the rest inherit:
-     - colour: `--parley-color-bg|surface|surface-raised|surface-sunken|text|text-muted|border|border-strong|ring|backdrop`, and `primary|danger|success|warning` each with a `-text` pair. All in `oklch`, with `light-dark()`
+     - colour: `--parley-color-bg|surface|surface-raised|surface-sunken|text|text-muted|border|border-strong|ring|backdrop`, and `primary|info|success|warning|danger` each with a `-text` pair. All in `oklch`, with `light-dark()`
      - shape: `--parley-radius-sm|md|lg|full`
      - space: `--parley-space-1..8`
      - type: `--parley-font-family|family-mono`, `--parley-font-size-xs|sm|md|lg|xl`, `--parley-font-weight-normal|medium|bold`, `--parley-line-height|line-height-tight`

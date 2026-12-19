@@ -1,4 +1,6 @@
 import {
+  Alert,
+  Badge,
   Button,
   Checkbox,
   Dialog,
@@ -85,6 +87,22 @@ export function MenuTones() {
         </Menu.Item>
       </Menu.Content>
     </Menu.Root>
+  )
+}
+
+export function UnsupportedTones() {
+  return (
+    <>
+      <Alert.Root tone="info">Saved</Alert.Root>
+      {/* @ts-expect-error Alert has no primary tone */}
+      <Alert.Root tone="primary">Saved</Alert.Root>
+      <Badge tone="warning">Beta</Badge>
+      {/* @ts-expect-error Badge has no info tone */}
+      <Badge tone="info">Beta</Badge>
+      <Button tone="success">Save</Button>
+      {/* @ts-expect-error Button has no warning tone */}
+      <Button tone="warning">Save</Button>
+    </>
   )
 }
 

@@ -101,4 +101,18 @@ describe("Alert", () => {
     )
     await expectNoAxeViolations()
   })
+
+  test("the info tone draws with --parley-color-info, not the primary colour", () => {
+    render(
+      <>
+        <Alert.Root data-testid="info">Note</Alert.Root>
+        <span data-testid="info-token" style={{ color: "var(--parley-color-info)" }} />
+        <span data-testid="primary-token" style={{ color: "var(--parley-color-primary)" }} />
+      </>,
+    )
+    const icon = screen.getByTestId("info").querySelector<SVGElement>('[data-part="icon"]')!
+    const color = (id: string) => getComputedStyle(screen.getByTestId(id)).color
+    expect(getComputedStyle(icon).color).toBe(color("info-token"))
+    expect(color("info-token")).not.toBe(color("primary-token"))
+  })
 })
