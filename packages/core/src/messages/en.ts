@@ -48,6 +48,7 @@ export const en = {
     empty: "No results",
     results: (count: number) => (count === 1 ? "1 result" : `${count} results`),
     highlighted: (label: string, selected: boolean) => (selected ? `${label}, selected` : label),
+    required: "Choose an option from the list",
   },
   select: {
     placeholder: "Select an option",
