@@ -51,7 +51,8 @@ A component not in this table needs its row added (owner OK) before work starts.
 - **Inputs with a wrapper** (Switch, Checkbox, Select, Slider, NumberField): `className` goes on the wrapper, rest props and `ref` on the native control. State it in the component README.
 - **Stateful props** come as a trio: `value` / `defaultValue` / `onValueChange`, or `open` / `defaultOpen` / `onOpenChange`, `checked` / …. `undefined` means uncontrolled.
 - **Events:**
-  - Change handlers are named `on<Thing>Change` and receive the value first: `(value, details)`.
+  - Change handlers are named `on<Thing>Change` and receive the new value only (Select and Combobox also pass the picked items). A details argument may be added later; that is not a breaking change.
+  - `Menu.Root onSelect(value)` and `Menu.Item onSelect()` differ on purpose: the item already knows its value.
   - Other events are `on<Action>`.
 - **Visual options** are string enums (`variant`, `size`) with one default, never piles of booleans.
   - Shared sizes: `sm | md | lg`.

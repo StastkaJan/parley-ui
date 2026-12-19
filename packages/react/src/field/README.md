@@ -14,7 +14,7 @@ Wraps one form control with its label, description and error, and wires their id
 | `Field.Root` | `invalid`, `required`, `disabled` (all `boolean`, default `false`), `controlId?: string` | `div`. Shares ids and state with the parts and the control |
 | `Field.Label` | `messages?: MessageOverrides<"field">` | A real `<label for>`. Adds the required mark when `required` |
 | `Field.Description` | | `p`, linked with `aria-describedby` |
-| `Field.Error` | | `p`, rendered only while `invalid`, linked with `aria-describedby`. Inside `Form`, no children means the native validation message, and the text is listed in `ErrorSummary` |
+| `Field.Error` | | `p`, rendered only while `invalid`, linked with `aria-describedby`. Inside `Form`, no children means the library's `formValidation` message ("Email is required", "Email is not valid") or the control's `setCustomValidity` text, and the text is listed in `ErrorSummary` |
 
 Inside `Form`, a control that fails native validation on submit makes its `Field.Root` invalid, and an empty `Field.Error` shows the validation message; see the Form README.
 

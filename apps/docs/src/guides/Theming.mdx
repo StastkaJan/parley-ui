@@ -48,7 +48,7 @@ Each component also reads its own variables, which are listed in its docs page u
 }
 ```
 
-**Limit:** overlays (Dialog, Popover, Menu, Tooltip, Toast …) render in a portal at the end of `<body>`. That puts them outside the wrapper, so a scoped theme does not reach them. If your app uses overlays, put the theme attribute on `<html>`, or declare the tokens on `:root`.
+Overlays (Dialog, Popover, Menu, Tooltip, Toast …) render in a portal at the end of `<body>`, outside the wrapper. They carry the nearest provider's theme as `data-parley-theme`, so a scoped theme still reaches them. **Limit:** they get the innermost theme only. With nested themes, put shared tokens on `:root` or repeat them in the inner theme.
 
 ## Rules the components follow
 

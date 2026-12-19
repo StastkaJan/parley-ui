@@ -3,7 +3,7 @@
 An accessible, styled React component library that you theme with plain CSS variables.
 - **Behaviour** comes from Zag.js state machines copied into this repo.
 - **Strings:** every built-in string is translatable, with English and Czech included.
-- **Accessibility:** tested against WCAG 2.2 AA. The docs publish dated results per component, listing the screen readers and browsers used, and each release links to them.
+- **Accessibility:** built to WCAG 2.2 AA. Every component is checked with axe in its unit tests, and the components whose behaviour differs between browsers also run keyboard end-to-end tests in Chromium, Firefox and WebKit. The screen-reader pass is still to do; the Accessibility guide lists the dated results.
 - **Planned:** other frameworks, and an AI chat and voice module.
 
 ## Docs
