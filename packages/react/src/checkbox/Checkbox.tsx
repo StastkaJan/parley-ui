@@ -94,11 +94,11 @@ export function Checkbox({
   const labelId = `${id}-label`
   const descriptionId = description ? `${id}-description` : undefined
   const fromField = useField({
-    id: ownId,
+    id: group ? undefined : ownId,
     "aria-describedby": [ownDescribedBy, descriptionId].filter(Boolean).join(" ") || undefined,
     "aria-label": rest["aria-label"],
   })
-  const field = inGroup ? {} : fromField
+  const field = group ? {} : fromField
   const isInvalid = invalid || !!field["aria-invalid"]
   const dataState = state === "indeterminate" ? "indeterminate" : state ? "checked" : "unchecked"
   const isDisabled = ownDisabled || (inGroup && group.disabled) || !!field.disabled
@@ -125,7 +125,7 @@ export function Checkbox({
         required={field.required}
         aria-labelledby={rest["aria-label"] === undefined ? labelId : undefined}
         aria-describedby={
-          inGroup
+          group
             ? [ownDescribedBy, descriptionId].filter(Boolean).join(" ") || undefined
             : field["aria-describedby"]
         }

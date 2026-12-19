@@ -1,6 +1,7 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
 import { useCallback, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react"
 import { Checkbox, CheckboxGroupContext, type CheckboxGroupContextValue } from "../checkbox/Checkbox"
+import { useField } from "../field"
 import { useControllableState, useFormReset } from "../utils"
 
 export interface CheckboxGroupProps extends Omit<ComponentProps<"fieldset">, "defaultValue" | "onChange"> {
@@ -32,8 +33,10 @@ export function CheckboxGroup({
   className,
   children,
   ref,
+  "aria-describedby": ownDescribedBy,
   ...rest
 }: CheckboxGroupProps) {
+  const describedBy = useField({ "aria-describedby": ownDescribedBy })["aria-describedby"]
   const [checked, setChecked] = useControllableState({ value, defaultValue, onChange: onValueChange })
   const root = useRef<HTMLFieldSetElement>(null)
   useFormReset(root, checked, setChecked)
@@ -77,6 +80,7 @@ export function CheckboxGroup({
       data-disabled={disabled || undefined}
       data-select-all={selectAll !== undefined || undefined}
       disabled={disabled || undefined}
+      aria-describedby={describedBy}
       className={cx("parley-checkbox-group", className)}
       ref={composeRefs(ref, root)}
       {...rest}
@@ -84,17 +88,19 @@ export function CheckboxGroup({
       <legend data-scope="checkbox-group" data-part="legend">
         {legend}
       </legend>
-      {selectAll !== undefined && (
-        <Checkbox
-          label={selectAll}
-          checked={parentState}
-          onCheckedChange={toggleAll}
-          disabled={disabled || enabled.length === 0}
-        />
-      )}
-      <div data-scope="checkbox-group" data-part="items">
-        <CheckboxGroupContext value={context}>{children}</CheckboxGroupContext>
-      </div>
+      <CheckboxGroupContext value={context}>
+        {selectAll !== undefined && (
+          <Checkbox
+            label={selectAll}
+            checked={parentState}
+            onCheckedChange={toggleAll}
+            disabled={disabled || enabled.length === 0}
+          />
+        )}
+        <div data-scope="checkbox-group" data-part="items">
+          {children}
+        </div>
+      </CheckboxGroupContext>
     </fieldset>
   )
 }

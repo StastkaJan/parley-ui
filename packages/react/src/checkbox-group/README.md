@@ -47,8 +47,11 @@ Rest props, `className` and `ref` go on the `<fieldset>`. Each child `Checkbox` 
 ## Messages
 None. All text comes from the consumer.
 
+**Inside `Field.Root`:** the group carries the field: the fieldset's `aria-describedby` lists your own ids, then `Field.Description` and `Field.Error`. Items and select all ignore the field (no field id, description, invalid or required on them), so ids stay unique and the description is read once.
+
 ## Tests
 - Group role named by the legend; items share `name`; Tab then Space toggles and reports the list.
 - Controlled: items follow `value`. Uncontrolled `defaultValue`; a form reset restores it; controlled, a reset reports the first list and the items follow `value` when the parent keeps it.
 - Select all: unchecked / mixed / checked, selects and clears enabled items only, is not in `FormData`.
 - `disabled` reaches every item; pass-through on the fieldset; axe with none, some and all checked, and disabled.
+- Inside `Field.Root`: the fieldset is described by `Field.Description` and `Field.Error`; no item and not select all takes the field's id, description, error, invalid or required.
