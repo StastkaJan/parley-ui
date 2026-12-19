@@ -30,7 +30,7 @@ interface ComboboxContextValue {
   api: combobox.Api
   messages: Messages["combobox"]
   required: boolean
-  reset: (() => void) | undefined
+  reset: () => void
 }
 
 const ComboboxContext = createContext<ComboboxContextValue | null>(null)
@@ -124,16 +124,21 @@ function Root<T = ComboboxItem>({
   const field = useField()
   const labelId = useFieldLabelId()
   const [query, setQuery] = useState("")
-  const collection = useMemo(() => {
-    const all = combobox.collection<T>({
-      items,
-      ...(itemToString && { itemToString }),
-      ...(itemToValue && { itemToValue }),
-      ...(isItemDisabled && { isItemDisabled }),
-      ...(groupBy && { groupBy }),
-    })
-    return filter && query ? all.filter((text) => filter(text, query)) : all
-  }, [items, itemToString, itemToValue, isItemDisabled, groupBy, filter, query])
+  const all = useMemo(
+    () =>
+      combobox.collection<T>({
+        items,
+        ...(itemToString && { itemToString }),
+        ...(itemToValue && { itemToValue }),
+        ...(isItemDisabled && { isItemDisabled }),
+        ...(groupBy && { groupBy }),
+      }),
+    [items, itemToString, itemToValue, isItemDisabled, groupBy],
+  )
+  const collection = useMemo(
+    () => (filter && query ? all.filter((text) => filter(text, query)) : all),
+    [all, filter, query],
+  )
 
   const service = useMachine(
     combobox.machine as combobox.Machine<T>,
@@ -174,14 +179,14 @@ function Root<T = ComboboxItem>({
     } as Parameters<typeof useMachine<combobox.Machine<T>>>[1],
   )
   const api = combobox.connect(service, normalizeProps) as combobox.Api
-  const reset =
-    value === undefined || inputValue === undefined
-      ? () => {
-          if (value === undefined) service.context.set("value", service.context.initial("value"))
-          if (inputValue === undefined)
-            service.context.set("inputValue", service.context.initial("inputValue"))
-        }
-      : undefined
+  const reset = () => {
+    const firstValue = service.context.initial("value")
+    const firstText = service.context.initial("inputValue")
+    if (value === undefined) service.context.set("value", firstValue)
+    else onValueChange?.(firstValue, all.findMany(firstValue))
+    if (inputValue !== undefined) onInputValueChange?.(firstText)
+    else if (value === undefined) service.context.set("inputValue", firstText)
+  }
 
   return (
     <ComboboxContext value={{ api, messages: m, required: required ?? !!field.required, reset }}>
