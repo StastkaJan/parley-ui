@@ -67,6 +67,22 @@ describe("PasswordInput", () => {
     expect(onVisibleChange).toHaveBeenCalledWith(false)
   })
 
+  test("submitting the form hides the password again", async () => {
+    const onVisibleChange = vi.fn()
+    render(
+      <form aria-label="Sign in" onSubmit={(e) => e.preventDefault()}>
+        <Labelled onVisibleChange={onVisibleChange} />
+        <button type="submit">Sign in</button>
+      </form>,
+    )
+    await userEvent.click(toggle())
+    expect(input().type).toBe("text")
+    await userEvent.click(screen.getByRole("button", { name: "Sign in" }))
+    expect(input().type).toBe("password")
+    expect(toggle().getAttribute("aria-pressed")).toBe("false")
+    expect(onVisibleChange).toHaveBeenLastCalledWith(false)
+  })
+
   test("controlled: visible follows the prop", async () => {
     function Controlled() {
       const [visible, setVisible] = useState(false)
