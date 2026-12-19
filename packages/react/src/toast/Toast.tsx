@@ -2,7 +2,7 @@ import type { MessageOverrides } from "@parley-ui/core/messages"
 import { cx } from "@parley-ui/core/utils"
 import * as toast from "@zag-js/toast"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
-import { useId, type ReactNode } from "react"
+import { useId, type ComponentProps, type ReactNode } from "react"
 import { Button } from "../button"
 import { useLocale, useMessages, useTheme } from "../provider"
 
@@ -62,17 +62,15 @@ export function createToaster({
   }) as unknown as ToasterStore
 }
 
-export interface ToasterProps {
+export interface ToasterProps extends Omit<ComponentProps<"div">, "children"> {
   /** The store from `createToaster`. */
   toaster: ToasterStore
   /** Overrides the `toast` messages. */
   messages?: MessageOverrides<"toast"> | undefined
-  /** Class on the region. */
-  className?: string | undefined
 }
 
-/** Renders the toasts of a store in a live region. Put one near the root of the app. */
-export function Toaster({ toaster, messages, className }: ToasterProps) {
+/** Renders the toasts of a store in a live region. Put one near the root of the app. `className`, rest props and `ref` go on the region. */
+export function Toaster({ toaster, messages, className, ref, ...rest }: ToasterProps) {
   const { dir } = useLocale()
   const m = useMessages("toast", messages)
   const theme = useTheme()
@@ -86,10 +84,16 @@ export function Toaster({ toaster, messages, className }: ToasterProps) {
   return (
     <Portal>
       <div
-        {...api.getGroupProps()}
-        aria-label={`${m.region} (${hotkey})`}
-        className={cx("parley-toaster", className)}
+        {...mergeProps(
+          api.getGroupProps(),
+          {
+            "aria-label": `${m.region} (${hotkey})`,
+            className: cx("parley-toaster", className),
+          },
+          rest,
+        )}
         data-parley-theme={theme}
+        ref={ref}
       >
         {api.getToasts().map((actor, index) => (
           <ToastItem key={actor.id} actor={actor} index={index} parent={service} close={m.close} dir={dir} />

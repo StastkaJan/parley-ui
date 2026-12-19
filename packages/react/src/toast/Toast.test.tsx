@@ -1,5 +1,6 @@
 import { act, render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
+import { createRef } from "react"
 import { describe, expect, test, vi } from "vitest"
 import { Dialog } from "../dialog"
 import { ParleyProvider } from "../provider"
@@ -143,6 +144,26 @@ describe("Toast", () => {
       </ParleyProvider>,
     )
     expect(screen.getByRole("region", { name: "Zprávy (Alt+T)" })).toBeTruthy()
+  })
+
+  test("pass-through: className, rest props and ref on the region, which keeps its machine props", async () => {
+    const toaster = createToaster({ duration: 10_000 })
+    const ref = createRef<HTMLDivElement>()
+    const onKeyDown = vi.fn()
+    render(<Toaster toaster={toaster} ref={ref} className="mine" data-testid="t" onKeyDown={onKeyDown} />)
+    const el = region()
+    expect(ref.current).toBe(el)
+    expect(el.className).toBe("parley-toaster mine")
+    expect(el.dataset.testid).toBe("t")
+    expect(el.getAttribute("aria-live")).toBe("polite")
+    expect(el.dataset.part).toBe("group")
+    act(() => {
+      toaster.create({ title: "Saved" })
+    })
+    const close = await screen.findByRole("button", { name: "Close" })
+    close.focus()
+    await userEvent.keyboard("{Shift>}{/Shift}")
+    expect(onKeyDown).toHaveBeenCalled()
   })
 
   test("axe with a toast shown", async () => {
