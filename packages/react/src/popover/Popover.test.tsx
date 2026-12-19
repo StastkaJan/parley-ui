@@ -169,6 +169,20 @@ describe("Popover", () => {
     await vi.waitFor(() => expect(screen.queryByRole("dialog", { name: "Settings" })).toBeNull())
   })
 
+  test("on the first open, focus enters a content already labelled by its Title", async () => {
+    render(<Example />)
+    let labelledBy: string | null = null
+    const onFocusIn = (event: FocusEvent) => {
+      const content = (event.target as Element).closest('[data-part="content"]')
+      if (content && labelledBy === null) labelledBy = content.getAttribute("aria-labelledby")
+    }
+    document.addEventListener("focusin", onFocusIn)
+    await userEvent.click(screen.getByRole("button", { name: "Filters" }))
+    await vi.waitFor(() => expect(labelledBy).not.toBeNull())
+    document.removeEventListener("focusin", onFocusIn)
+    expect(labelledBy).toBe(screen.getByText("Filters", { selector: "h2" }).id)
+  })
+
   test("without a Title the popover is named by its trigger (axe aria-dialog-name)", async () => {
     render(
       <Popover.Root defaultOpen>
