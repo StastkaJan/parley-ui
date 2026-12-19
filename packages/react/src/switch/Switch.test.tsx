@@ -112,6 +112,23 @@ describe("Switch", () => {
     expect(onCheckedChange).toHaveBeenLastCalledWith(true)
   })
 
+  test("a reset the page cancels with preventDefault changes and reports nothing", async () => {
+    const onCheckedChange = vi.fn()
+    render(
+      <form data-testid="form" onReset={(event) => event.preventDefault()}>
+        <Switch label="Wi-Fi" defaultChecked onCheckedChange={onCheckedChange} />
+      </form>,
+    )
+    const control = screen.getByRole("switch")
+    await userEvent.click(control)
+    onCheckedChange.mockClear()
+    ;(screen.getByTestId("form") as HTMLFormElement).reset()
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(control).not.toBeChecked()
+    expect(control.dataset.state).toBe("unchecked")
+    expect(onCheckedChange).not.toHaveBeenCalled()
+  })
+
   test("controlled: a form reset reports the first value, and the DOM follows the prop when the parent keeps it", async () => {
     const onCheckedChange = vi.fn()
     const ui = (checked: boolean) => (

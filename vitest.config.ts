@@ -7,7 +7,7 @@ const vendor = "packages/core/src/vendor/zag"
 
 export default defineConfig({
   resolve: { alias: aliases },
-  optimizeDeps: { include: ["react-dom/server"] },
+  optimizeDeps: { include: ["react-dom/client", "react-dom/server"] },
   test: {
     projects: [
       {

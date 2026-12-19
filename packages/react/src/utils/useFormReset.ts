@@ -20,9 +20,12 @@ export function useFormReset<T>(
     const form = ref.current?.form
     if (!form) return
     let timer: ReturnType<typeof setTimeout> | undefined
-    const handleReset = () => {
-      latest.current?.(initial)
-      timer = setTimeout(rerender)
+    const handleReset = (event: Event) => {
+      timer = setTimeout(() => {
+        if (event.defaultPrevented) return
+        latest.current?.(initial)
+        rerender()
+      })
     }
     form.addEventListener("reset", handleReset)
     return () => {
