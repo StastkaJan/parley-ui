@@ -72,23 +72,51 @@ describe("NumberField", () => {
     await expectValue("6.5")
   })
 
-  test("clamps to min and max on blur; empty stays empty", async () => {
+  test("out of range is not clamped on blur: it stays, invalid, until fixed; empty stays empty", async () => {
     const onValueChange = vi.fn()
     render(<Days onValueChange={onValueChange} />)
     await userEvent.clear(box())
     await userEvent.type(box(), "150")
     expect(box().getAttribute("aria-invalid")).toBe("true")
     await userEvent.tab()
-    await expectValue("90")
-    expect(box().hasAttribute("aria-invalid")).toBe(false)
+    await new Promise((r) => setTimeout(r, 50))
+    expect(box().value).toBe("150")
+    expect(box().getAttribute("aria-invalid")).toBe("true")
+    expect(box().validationMessage).toBe("Enter 90 or less")
     await userEvent.clear(box())
     await userEvent.type(box(), "0")
     await userEvent.tab()
-    await expectValue("1")
+    await new Promise((r) => setTimeout(r, 50))
+    expect(box().value).toBe("0")
+    expect(box().validationMessage).toBe("Enter 1 or more")
+    await userEvent.clear(box())
+    await userEvent.type(box(), "45")
+    await userEvent.tab()
+    expect(box().hasAttribute("aria-invalid")).toBe(false)
+    expect(box().validationMessage).toBe("")
     await userEvent.clear(box())
     await userEvent.tab()
     await expectValue("")
     expect(onValueChange).toHaveBeenLastCalledWith(null)
+  })
+
+  test("typing over max and clicking submit blocks the submit, shows the error and keeps the typed value", async () => {
+    const onSubmit = vi.fn((e: { preventDefault: () => void }) => e.preventDefault())
+    render(
+      <Form onSubmit={onSubmit}>
+        <Field.Root>
+          <Field.Label>Count</Field.Label>
+          <NumberField name="n" max={10} />
+          <Field.Error />
+        </Field.Root>
+        <button type="submit">Send</button>
+      </Form>,
+    )
+    await userEvent.type(box(), "500")
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(box()).toHaveAccessibleDescription("Enter 10 or less")
+    expect(box().value).toBe("500")
   })
 
   test("Enter with a value over max blocks a Form submit and shows the error; under min too", async () => {
