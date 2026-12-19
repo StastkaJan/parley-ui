@@ -19,7 +19,7 @@ type Language = (typeof languages)[number]
 
 function Example({ invalid, ...props }: Partial<ComboboxRootProps<Language>> & { invalid?: boolean }) {
   return (
-    <form data-testid="form">
+    <form data-testid="form" onSubmit={(e) => e.preventDefault()}>
       <Field.Root invalid={!!invalid}>
         <Field.Label>Language</Field.Label>
         <Combobox.Root items={languages} {...props}>
@@ -57,16 +57,16 @@ describe("Combobox", () => {
     const onValueChange = vi.fn()
     render(<Example onValueChange={onValueChange} />)
     input().focus()
-    await userEvent.keyboard("{ArrowDown}")
+    await realUser.keyboard("{ArrowDown}")
     expect(listbox()).toBeTruthy()
     expect(input().getAttribute("aria-expanded")).toBe("true")
     await vi.waitFor(() => expect(activeOption()).toBe(option("Čeština")))
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}")
+    await realUser.keyboard("{ArrowDown}{ArrowDown}")
     expect(activeOption()).toBe(option("Polski"))
     expect(document.activeElement).toBe(input())
-    await userEvent.keyboard("{ArrowUp}")
+    await realUser.keyboard("{ArrowUp}")
     expect(activeOption()).toBe(option("English"))
-    await userEvent.keyboard("{Enter}")
+    await realUser.keyboard("{Enter}")
     await waitClosed()
     expect(onValueChange).toHaveBeenLastCalledWith(["en"], [languages[1]])
     expect(input()).toHaveValue("English")
@@ -85,7 +85,7 @@ describe("Combobox", () => {
     await realUser.type(input(), "xyz")
     await vi.waitFor(() => expect(texts()).toHaveLength(0))
     expect(screen.getByText("No results")).toBeVisible()
-    await userEvent.keyboard("{Escape}")
+    await realUser.keyboard("{Escape}")
     await waitClosed()
     expect(input().getAttribute("aria-expanded")).toBe("false")
     expect(document.activeElement).toBe(input())
@@ -119,9 +119,9 @@ describe("Combobox", () => {
     render(<Example multiple name="lang" onValueChange={onValueChange} />)
     expect(document.querySelector<HTMLElement>("[data-part=clear-trigger]")?.hidden).toBe(true)
     input().focus()
-    await userEvent.keyboard("{ArrowDown}")
+    await realUser.keyboard("{ArrowDown}")
     await vi.waitFor(() => expect(activeOption()).toBe(option("Čeština")))
-    await userEvent.keyboard("{Enter}{ArrowDown}{Enter}")
+    await realUser.keyboard("{Enter}{ArrowDown}{Enter}")
     expect(listbox().getAttribute("aria-multiselectable")).toBe("true")
     expect(onValueChange).toHaveBeenLastCalledWith(["cs", "en"], [languages[0], languages[1]])
     expect(new FormData(screen.getByTestId("form") as HTMLFormElement).getAll("lang")).toEqual(["cs", "en"])
@@ -276,7 +276,7 @@ describe("Combobox", () => {
           if (action === "pick") {
             await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))
             await userEvent.click(option("Polski"))
-            await userEvent.keyboard("{Escape}")
+            await realUser.keyboard("{Escape}")
             await waitClosed()
             expect(new FormData(form).getAll("lang")).toEqual(multiple ? ["en", "pl"] : ["pl"])
           } else {
@@ -309,7 +309,7 @@ describe("Combobox", () => {
     expect(input().readOnly).toBe(true)
     await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))
     input().focus()
-    await userEvent.keyboard("{ArrowDown}{Enter}")
+    await realUser.keyboard("{ArrowDown}{Enter}")
     expect(screen.queryByRole("listbox")).toBeNull()
     expect(new FormData(screen.getByTestId("form") as HTMLFormElement).getAll("lang")).toEqual(["en"])
   })
@@ -358,7 +358,7 @@ describe("Combobox", () => {
     await realUser.clear(input())
     await realUser.type(input(), "eng")
     expect(screen.getByTestId("out").textContent).toBe("sk|true|eng")
-    await userEvent.keyboard("{ArrowDown}{Enter}")
+    await realUser.keyboard("{ArrowDown}{Enter}")
     expect(screen.getByTestId("out").textContent).toBe("en|false|English")
   })
 
@@ -436,7 +436,7 @@ describe("Combobox", () => {
     await expectNoAxeViolations()
     rerender(<Example groupBy={(item) => item.family} defaultValue={["en"]} />)
     await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))
-    await userEvent.keyboard("{ArrowDown}")
+    await realUser.keyboard("{ArrowDown}")
     await expectNoAxeViolations()
     await realUser.clear(input())
     await realUser.type(input(), "zzz")
