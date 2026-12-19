@@ -1,5 +1,6 @@
 import * as presence from "@zag-js/presence"
 import { normalizeProps, useMachine } from "@zag-js/react"
+import { useCallback } from "react"
 
 export interface UsePresenceProps {
   /** Whether the content should be shown. */
@@ -18,11 +19,17 @@ export interface UsePresenceProps {
 export function usePresence({ present, keepMounted = false, onExitComplete }: UsePresenceProps) {
   const service = useMachine(presence.machine, { present, onExitComplete })
   const api = presence.connect(service, normalizeProps)
+  const ref = useCallback(
+    (node: HTMLElement | null) => {
+      if (node) service.send({ type: "NODE.SET", node })
+    },
+    [service],
+  )
   return {
     /** Render the content when true. */
     mounted: api.present || keepMounted,
     props: {
-      ref: (node: HTMLElement | null) => api.setNode(node),
+      ref,
       hidden: !api.present,
     },
   }

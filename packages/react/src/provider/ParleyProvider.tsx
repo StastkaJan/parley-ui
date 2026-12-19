@@ -16,7 +16,7 @@ export interface ParleyProviderProps {
   locale?: string
   /** Text direction for arrow keys and placement. Inherits from an outer provider. Machines do not read the page's `dir` attribute, so set this for right-to-left pages. */
   dir?: "ltr" | "rtl"
-  /** Sets `data-parley-theme` on a `display: contents` wrapper, so a CSS theme applies only inside. */
+  /** Sets `data-parley-theme` on the provider's `display: contents` wrapper, so a CSS theme applies only inside. */
   theme?: string
   children?: ReactNode
 }
@@ -32,11 +32,9 @@ export function ParleyProvider({ messages, locale, dir, theme, children }: Parle
     }),
     [parent, messages, locale, dir],
   )
-  const content = <ParleyContext value={value}>{children}</ParleyContext>
-  if (theme === undefined && dir === undefined) return content
   return (
     <div data-parley-theme={theme} dir={dir} style={{ display: "contents" }}>
-      {content}
+      <ParleyContext value={value}>{children}</ParleyContext>
     </div>
   )
 }
