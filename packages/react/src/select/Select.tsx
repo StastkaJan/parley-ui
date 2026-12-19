@@ -18,6 +18,8 @@ interface SelectContextValue {
   api: select.Api
   messages: Messages["select"]
   readOnly: boolean
+  label: { "aria-label"?: string | undefined; "aria-labelledby"?: string | undefined }
+  describedBy: string | undefined
 }
 
 const SelectContext = createContext<SelectContextValue | null>(null)
@@ -89,6 +91,9 @@ function Root<T = SelectItem>({
   messages,
   className,
   children,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
   ...rest
 }: SelectRootProps<T>) {
   const { dir } = useLocale()
@@ -132,7 +137,15 @@ function Root<T = SelectItem>({
   const api = select.connect(service, normalizeProps) as select.Api
 
   return (
-    <SelectContext value={{ api, messages: m, readOnly }}>
+    <SelectContext
+      value={{
+        api,
+        messages: m,
+        readOnly,
+        label: { "aria-label": ariaLabel, ...(ariaLabelledBy && { "aria-labelledby": ariaLabelledBy }) },
+        describedBy: [field["aria-describedby"], ariaDescribedBy].filter(Boolean).join(" ") || undefined,
+      }}
+    >
       <div {...mergeProps(api.getRootProps(), { className: cx("parley-select", className) }, rest)}>
         {children}
         <select {...api.getHiddenSelectProps()}>
@@ -153,12 +166,12 @@ function Root<T = SelectItem>({
 
 /** The button that shows the value (or the `select.placeholder` message) and opens the list. `role="combobox"`. */
 function Trigger({ className, ...rest }: Omit<ComponentProps<"button">, "children">) {
-  const { api, messages, readOnly } = useSelectContext("Trigger")
-  const describedBy = useField()["aria-describedby"]
+  const { api, messages, readOnly, label, describedBy } = useSelectContext("Trigger")
   return (
     <button
       {...mergeProps(
         api.getTriggerProps(),
+        label,
         { "aria-readonly": readOnly || undefined },
         describedBy ? { "aria-describedby": describedBy } : {},
         { className: cx("parley-select-trigger", className) },

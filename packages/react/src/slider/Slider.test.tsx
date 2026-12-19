@@ -268,6 +268,24 @@ describe("Slider", () => {
     expect(screen.getByRole("slider", { name: "Cena Nejvýš" })).toBeTruthy()
   })
 
+  test("wrapper rule: style and ref on the root; aria-label and aria-describedby on the thumbs", () => {
+    const ref = createRef<HTMLDivElement>()
+    const { rerender } = render(
+      <>
+        <p id="hint">Room loudness</p>
+        <Slider aria-label="Volume" aria-describedby="hint" style={{ marginTop: "7px" }} ref={ref} />
+      </>,
+    )
+    expect(ref.current?.className).toBe("parley-slider")
+    expect(ref.current?.style.marginTop).toBe("7px")
+    expect(ref.current?.hasAttribute("aria-label")).toBe(false)
+    expect(ref.current?.hasAttribute("aria-describedby")).toBe(false)
+    expect(screen.getByRole("slider", { name: "Volume" })).toHaveAccessibleDescription("Room loudness")
+    rerender(<Slider aria-label="Price" defaultValue={[10, 90]} />)
+    expect(screen.getByRole("slider", { name: "Price Minimum" })).toBeTruthy()
+    expect(screen.getByRole("slider", { name: "Price Maximum" })).toBeTruthy()
+  })
+
   test("pass-through: className, rest props and ref on the root", () => {
     const ref = createRef<HTMLDivElement>()
     render(<Slider ref={ref} label="Volume" className="mine" data-testid="root" />)

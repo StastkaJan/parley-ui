@@ -16,7 +16,7 @@ export interface SliderMark {
 
 export interface SliderProps extends Omit<
   ComponentProps<"div">,
-  "defaultValue" | "dir" | "onChange" | "aria-label" | "children"
+  "defaultValue" | "dir" | "onChange" | "children"
 > {
   /** Controlled values, one per thumb; two values make a range. `undefined` means uncontrolled. */
   value?: number[] | undefined
@@ -65,7 +65,9 @@ export function Slider({
   invalid,
   messages,
   className,
+  "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
   ...rest
 }: SliderProps) {
   const field = useField()
@@ -100,7 +102,9 @@ export function Slider({
     getAriaValueText: formatValue
       ? (details: slider.ValueTextDetails) => formatValue(details.value, details.index)
       : undefined,
-    "aria-label": thumbs.map(thumbName),
+    "aria-label": thumbs.map((index) =>
+      labelId ? thumbName(index) : [ariaLabel, thumbName(index)].filter(Boolean).join(" ") || undefined,
+    ),
     "aria-labelledby": thumbs.map(
       (index) => [labelId, thumbName(index) && thumbId(index)].filter(Boolean).join(" ") || undefined,
     ),
@@ -121,7 +125,8 @@ export function Slider({
           <div
             key={index}
             {...mergeProps(api.getThumbProps({ index }), {
-              "aria-describedby": field["aria-describedby"],
+              "aria-describedby":
+                [field["aria-describedby"], ariaDescribedBy].filter(Boolean).join(" ") || undefined,
               "aria-invalid": isInvalid || undefined,
               onKeyDown: (event: KeyboardEvent) => crossAxis[event.key]?.(index),
             })}

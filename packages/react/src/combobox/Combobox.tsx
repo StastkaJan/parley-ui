@@ -31,6 +31,8 @@ interface ComboboxContextValue {
   messages: Messages["combobox"]
   required: boolean
   reset: () => void
+  label: { "aria-label"?: string | undefined; "aria-labelledby"?: string | undefined }
+  describedBy: string | undefined
 }
 
 const ComboboxContext = createContext<ComboboxContextValue | null>(null)
@@ -117,6 +119,9 @@ function Root<T = ComboboxItem>({
   messages,
   className,
   children,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
   ...rest
 }: ComboboxRootProps<T>) {
   const { dir } = useLocale()
@@ -192,7 +197,16 @@ function Root<T = ComboboxItem>({
   }
 
   return (
-    <ComboboxContext value={{ api, messages: m, required: required ?? !!field.required, reset }}>
+    <ComboboxContext
+      value={{
+        api,
+        messages: m,
+        required: required ?? !!field.required,
+        reset,
+        label: { "aria-label": ariaLabel, ...(ariaLabelledBy && { "aria-labelledby": ariaLabelledBy }) },
+        describedBy: [field["aria-describedby"], ariaDescribedBy].filter(Boolean).join(" ") || undefined,
+      }}
+    >
       <div {...mergeProps(api.getRootProps(), { className: cx("parley-combobox", className) }, rest)}>
         {children}
         {name && api.value.map((v) => <input key={v} type="hidden" name={name} value={v} />)}
@@ -213,8 +227,7 @@ function Control({ className, ...rest }: ComponentProps<"div">) {
 
 /** The editable text input (`role="combobox"`). Focus stays here; the list uses `aria-activedescendant`. */
 function Input({ className, ref, ...rest }: Omit<ComponentProps<"input">, "value" | "defaultValue">) {
-  const { api, messages, required, reset } = useComboboxContext("Input")
-  const describedBy = useField()["aria-describedby"]
+  const { api, messages, required, reset, label, describedBy } = useComboboxContext("Input")
   const input = useRef<HTMLInputElement>(null)
   const missing = required && api.value.length === 0
   useLayoutEffect(() => {
@@ -225,6 +238,7 @@ function Input({ className, ref, ...rest }: Omit<ComponentProps<"input">, "value
     <input
       {...mergeProps(
         api.getInputProps(),
+        label,
         { "aria-required": required || undefined },
         describedBy ? { "aria-describedby": describedBy } : {},
         { className: cx("parley-combobox-input", className) },
