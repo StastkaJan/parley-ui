@@ -18,7 +18,7 @@ export function Textarea({
   "aria-describedby": describedBy,
   ...rest
 }: TextareaProps) {
-  const field = useField({ id, "aria-describedby": describedBy })
+  const field = useField({ id, "aria-describedby": describedBy, "aria-label": rest["aria-label"] })
   return (
     <textarea
       data-scope="textarea"

@@ -26,8 +26,8 @@ export interface RadioGroupRootProps extends Omit<ComponentProps<"fieldset">, "d
   value?: string | null | undefined
   /** Starting value when uncontrolled. */
   defaultValue?: string | null | undefined
-  /** Called with the newly selected value. */
-  onValueChange?: (value: string) => void
+  /** Called with the newly selected value, or `null` when a form reset clears the selection. */
+  onValueChange?: (value: string | null) => void
   /** Form field name shared by the radios. Defaults to a generated one. */
   name?: string
   /** Layout direction. Arrow keys work in both directions either way. */
@@ -60,10 +60,10 @@ function Root({
   const [current, setValue] = useControllableState<string | null>({
     value,
     defaultValue,
-    onChange: (next) => next !== null && onValueChange?.(next),
+    onChange: onValueChange,
   })
   const root = useRef<HTMLFieldSetElement>(null)
-  useFormReset(root, value === undefined ? () => setValue(defaultValue) : undefined)
+  useFormReset(root, current, setValue)
   const context = useMemo<RadioGroupContextValue>(
     () => ({ name: name ?? generatedName, value: current, setValue, disabled, required, invalid }),
     [name, generatedName, current, setValue, disabled, required, invalid],
@@ -112,6 +112,7 @@ function Item({
   disabled = false,
   className,
   onChange,
+  ref,
   ...rest
 }: RadioGroupItemProps) {
   const ctx = useRadioGroupContext("Item")
@@ -121,6 +122,8 @@ function Item({
   const checked = ctx.value === value
   const state = checked ? "checked" : "unchecked"
   const isDisabled = disabled || ctx.disabled
+  const input = useRef<HTMLInputElement>(null)
+  useFormReset(input, checked)
   return (
     <label
       data-scope="radio-group"
@@ -146,6 +149,7 @@ function Item({
           onChange?.(event)
           if (event.target.checked) ctx.setValue(value)
         }}
+        ref={composeRefs(ref, input)}
         {...rest}
       />
       <span data-scope="radio-group" data-part="label" id={labelId}>

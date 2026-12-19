@@ -15,7 +15,7 @@ export function NativeSelect({
   "aria-describedby": describedBy,
   ...rest
 }: NativeSelectProps) {
-  const field = useField({ id, "aria-describedby": describedBy })
+  const field = useField({ id, "aria-describedby": describedBy, "aria-label": rest["aria-label"] })
   return (
     <span
       data-scope="native-select"

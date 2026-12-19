@@ -112,6 +112,24 @@ describe("Switch", () => {
     expect(onCheckedChange).toHaveBeenLastCalledWith(true)
   })
 
+  test("controlled: a form reset reports the first value, and the DOM follows the prop when the parent keeps it", async () => {
+    const onCheckedChange = vi.fn()
+    const ui = (checked: boolean) => (
+      <form aria-label="Settings">
+        <Switch label="Voice" checked={checked} onCheckedChange={onCheckedChange} />
+        <button type="reset">Reset</button>
+      </form>
+    )
+    const { rerender } = render(ui(false))
+    rerender(ui(true))
+    const control = screen.getByRole("switch")
+    expect(control).toBeChecked()
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }))
+    expect(onCheckedChange).toHaveBeenLastCalledWith(false)
+    await vi.waitFor(() => expect(control).toBeChecked())
+    expect(control.dataset.state).toBe("checked")
+  })
+
   test("pass-through: className on the label, rest props and ref on the input", () => {
     const ref = createRef<HTMLInputElement>()
     render(<Switch label="Voice" ref={ref} className="mine" data-testid="s" id="x" />)

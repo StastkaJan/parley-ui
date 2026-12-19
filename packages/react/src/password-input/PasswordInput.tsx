@@ -31,7 +31,7 @@ export function PasswordInput({
   ref,
   ...rest
 }: PasswordInputProps) {
-  const field = useField({ id, "aria-describedby": describedBy })
+  const field = useField({ id, "aria-describedby": describedBy, "aria-label": rest["aria-label"] })
   const fallbackId = useId()
   const inputId = field.id ?? fallbackId
   const disabled = rest.disabled ?? field.disabled

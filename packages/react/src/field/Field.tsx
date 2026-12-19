@@ -7,6 +7,7 @@ import {
   useId,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type ComponentProps,
 } from "react"
@@ -15,14 +16,17 @@ import { useMessages } from "../provider"
 interface FieldContextValue {
   controlId: string
   labelId: string
+  labelledBy: string | undefined
   descriptionId: string | undefined
   errorId: string | undefined
   invalid: boolean
   required: boolean
   disabled: boolean
-  register: (part: "description" | "error", present: boolean) => void
+  register: (part: Part, present: boolean) => void
   setOwnControlId: (id: string | undefined) => void
 }
+
+type Part = "label" | "description" | "error"
 
 const FieldContext = createContext<FieldContextValue | null>(null)
 
@@ -37,11 +41,18 @@ export interface UseFieldProps {
   id?: string | undefined
   /** The control's own `aria-describedby`; listed before the Field's description and error, without duplicates. */
   "aria-describedby"?: string | undefined
+  /** The control's own `aria-label`; when set, the Field does not add `aria-labelledby`. */
+  "aria-label"?: string | undefined
 }
 
 /** Props a form control spreads to join the surrounding `Field`: id, description, invalid, required, disabled. Pass the control's own `id` and `aria-describedby` in rather than spreading them after. Outside a Field it returns only those. */
-export function useField({ id, "aria-describedby": ownDescribedBy }: UseFieldProps = {}): {
+export function useField({
+  id,
+  "aria-describedby": ownDescribedBy,
+  "aria-label": ownLabel,
+}: UseFieldProps = {}): {
   id?: string
+  "aria-labelledby"?: string
   "aria-describedby"?: string
   "aria-invalid"?: true
   required?: true
@@ -60,6 +71,7 @@ export function useField({ id, "aria-describedby": ownDescribedBy }: UseFieldPro
   ].join(" ")
   return {
     ...(controlId ? { id: controlId } : {}),
+    ...(ctx?.labelledBy && ownLabel === undefined ? { "aria-labelledby": ctx.labelledBy } : {}),
     ...(describedBy ? { "aria-describedby": describedBy } : {}),
     ...(ctx?.invalid ? { "aria-invalid": true as const } : {}),
     ...(ctx?.required ? { required: true as const } : {}),
@@ -88,17 +100,21 @@ function Root({
   ...rest
 }: FieldRootProps) {
   const base = useId()
-  const [parts, setParts] = useState({ description: false, error: false })
+  const [parts, setParts] = useState({ label: true, description: false, error: false })
   const [ownControlId, setOwnControlId] = useState<string | undefined>(undefined)
-  const register = useCallback(
-    (part: "description" | "error", present: boolean) =>
-      setParts((prev) => (prev[part] === present ? prev : { ...prev, [part]: present })),
-    [],
-  )
+  const labelSeen = useRef(false)
+  const register = useCallback((part: Part, present: boolean) => {
+    if (part === "label" && present) labelSeen.current = true
+    setParts((prev) => (prev[part] === present ? prev : { ...prev, [part]: present }))
+  }, [])
+  useLayoutEffect(() => {
+    if (!labelSeen.current) register("label", false)
+  }, [register])
   const value = useMemo<FieldContextValue>(
     () => ({
       controlId: ownControlId ?? controlId ?? `${base}-control`,
       labelId: `${base}-label`,
+      labelledBy: parts.label ? `${base}-label` : undefined,
       descriptionId: parts.description ? `${base}-description` : undefined,
       errorId: parts.error ? `${base}-error` : undefined,
       invalid,
@@ -131,7 +147,7 @@ export interface FieldLabelProps extends ComponentProps<"label"> {
 
 /** The control's label: a real `<label for>`. Shows the required mark (hidden from screen readers; the control says "required"). */
 function Label({ className, children, messages, ...rest }: FieldLabelProps) {
-  const ctx = useFieldContext("Label")
+  const ctx = usePart("label", true)
   const m = useMessages("field", messages)
   return (
     <label
@@ -153,8 +169,8 @@ function Label({ className, children, messages, ...rest }: FieldLabelProps) {
   )
 }
 
-function usePart(part: "description" | "error", present: boolean) {
-  const ctx = useFieldContext(part === "description" ? "Description" : "Error")
+function usePart(part: Part, present: boolean) {
+  const ctx = useFieldContext(part === "label" ? "Label" : part === "description" ? "Description" : "Error")
   const { register } = ctx
   useLayoutEffect(() => {
     register(part, present)

@@ -7,6 +7,9 @@ import { Avatar } from "."
 const ok =
   "data:image/svg+xml;utf8," +
   encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8"/>')
+const other =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="8"/>')
 const broken = "/does-not-exist.png"
 
 describe("Avatar", () => {
@@ -51,6 +54,20 @@ describe("Avatar", () => {
     expect(screen.getByText("JN")).not.toBeVisible()
     rerender(<Photo image={false} />)
     await vi.waitFor(() => expect(screen.getByText("JN")).toBeVisible())
+  })
+
+  test("a consumer id on the image: a src change is still tracked and reported", async () => {
+    const onStatusChange = vi.fn()
+    const photo = (src: string) => (
+      <Avatar.Root onStatusChange={onStatusChange}>
+        <Avatar.Image id="jana-photo" src={src} alt="Jana" />
+        <Avatar.Fallback>JN</Avatar.Fallback>
+      </Avatar.Root>
+    )
+    const { rerender } = render(photo(ok))
+    await vi.waitFor(() => expect(onStatusChange).toHaveBeenCalledWith("loaded"))
+    rerender(photo(other))
+    await vi.waitFor(() => expect(onStatusChange.mock.calls).toEqual([["loaded"], ["loaded"]]))
   })
 
   test("anatomy and pass-through", () => {

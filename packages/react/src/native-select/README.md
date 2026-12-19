@@ -13,7 +13,7 @@ A styled native `<select>`.
 |---|---|---|---|
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Height from `--parley-size-control-*` |
 
-**Wrapper rule:** `className` goes on the wrapper `span`; rest props (`value`, `defaultValue`, `onChange`, `name`, `autoComplete`, `multiple`, …) and `ref` go to the `<select>`. Inside `Field.Root` the select takes `id`, `aria-describedby`, `aria-invalid`, `required` and `disabled` from `useField()`; explicit props win. Its own `id` becomes the Field's control id, so the label follows it; its own `aria-describedby` ids come first, then the description and error, without duplicates. Controlled and uncontrolled work as on a native select. Children are native `<option>` and `<optgroup>` elements. For a placeholder, add `<option value="" disabled>` and `defaultValue=""`.
+**Wrapper rule:** `className` goes on the wrapper `span`; rest props (`value`, `defaultValue`, `onChange`, `name`, `autoComplete`, `multiple`, …) and `ref` go to the `<select>`. Inside `Field.Root` the select takes `id`, `aria-labelledby` (unless it has its own `aria-label`), `aria-describedby`, `aria-invalid`, `required` and `disabled` from `useField()`; explicit props win. Its own `id` becomes the Field's control id, so the label follows it; its own `aria-describedby` ids come first, then the description and error, without duplicates. Controlled and uncontrolled work as on a native select. Children are native `<option>` and `<optgroup>` elements. For a placeholder, add `<option value="" disabled>` and `defaultValue=""`.
 
 ## Anatomy
 `span.parley-native-select[data-scope="native-select"][data-part="root"][data-size][data-disabled]` (chevron is the wrapper's `::after`) > `select[data-part="select"]`
