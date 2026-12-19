@@ -21,7 +21,19 @@ test.describe("foundation: Zag dialog + presence in a real browser", () => {
     await expect(focused(page)).toHaveAccessibleName("Close")
     await expect(page.locator("#storybook-root")).toHaveAttribute("inert")
 
+    const exit = dialog.evaluate(
+      (el) =>
+        new Promise<string>((resolve) => {
+          setTimeout(() => resolve("no exit animation"), 2000)
+          const onEnd = (event: AnimationEvent) => {
+            if (event.target === el && event.animationName === "parley-proof-out")
+              resolve(`${event.animationName} ${el.isConnected}`)
+          }
+          window.addEventListener("animationend", onEnd, { capture: true })
+        }),
+    )
     await page.keyboard.press("Escape")
+    expect(await exit).toBe("parley-proof-out true")
     await expect(dialog).toHaveCount(0)
     await expect(trigger).toBeFocused()
     await expect(page.locator("#storybook-root")).not.toHaveAttribute("inert")
