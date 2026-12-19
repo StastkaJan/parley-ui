@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
-import { createRef, useState } from "react"
+import { Fragment, StrictMode, createRef, useState } from "react"
 import { describe, expect, test, vi } from "vitest"
 import { ParleyProvider } from "../provider"
 import { expectNoAxeViolations } from "../test/axe"
@@ -128,9 +128,12 @@ describe("ToggleGroup", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "After" }))
   })
 
-  test("consumer ids on root and items keep Tab and arrow keys working", async () => {
+  test.each([
+    ["", Fragment],
+    [" in StrictMode", StrictMode],
+  ])("consumer ids on root and items keep Tab and arrow keys working%s", async (_, Wrapper) => {
     render(
-      <>
+      <Wrapper>
         <button type="button">Before</button>
         <ToggleGroup.Root aria-label="Alignment" id="align">
           <ToggleGroup.Item value="left" id="align-left">
@@ -141,7 +144,7 @@ describe("ToggleGroup", () => {
           </ToggleGroup.Item>
           <ToggleGroup.Item value="right">Right</ToggleGroup.Item>
         </ToggleGroup.Root>
-      </>,
+      </Wrapper>,
     )
     expect(screen.getByRole("radiogroup").id).toBe("align")
     expect(item("Left").id).toBe("align-left")
