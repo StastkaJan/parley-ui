@@ -7,6 +7,13 @@ import { Field } from "../field"
 import { expectNoAxeViolations } from "../test/axe"
 import { Switch } from "."
 
+const decode = async (base64: string) => {
+  const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
+  const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!
+  context.drawImage(bitmap, 0, 0)
+  return context.getImageData(0, 0, bitmap.width, bitmap.height)
+}
+
 describe("Switch", () => {
   test("a native checkbox with role switch, named by its label, described by its description", () => {
     render(<Switch label="Voice input" description="Uses your microphone." />)
@@ -192,14 +199,24 @@ describe("Switch", () => {
         }
         return page.screenshot({ element: screen.getByTestId(id), save: false })
       }
-      const shots: Record<string, string> = {}
-      for (const id of cases) shots[id] = await shot(id)
-      expect(shots["on-focused"]).not.toBe(shots.on)
-      expect(shots["off-invalid"]).not.toBe(shots.off)
-      expect(shots["on-invalid"]).not.toBe(shots.on)
-      expect(shots["on-invalid"]).not.toBe(shots["on-focused"])
-      expect(shots["on-invalid-focused"]).not.toBe(shots["on-focused"])
-      expect(shots["on-invalid-focused"]).not.toBe(shots["on-invalid"])
+      const shots: Record<string, ImageData> = {}
+      for (const id of cases) shots[id] = await decode(await shot(id))
+      const strongDiff = (a: string, b: string) => {
+        const [x, y] = [shots[a]!, shots[b]!]
+        expect([x.width, x.height]).toEqual([y.width, y.height])
+        let count = 0
+        for (let i = 0; i < x.data.length; i += 4) {
+          const delta = Math.max(...[0, 1, 2].map((c) => Math.abs(x.data[i + c]! - y.data[i + c]!)))
+          if (delta > 128) count++
+        }
+        return count
+      }
+      expect(strongDiff("on-focused", "on")).toBeGreaterThanOrEqual(50)
+      expect(strongDiff("off-invalid", "off")).toBeGreaterThanOrEqual(50)
+      expect(strongDiff("on-invalid", "on")).toBeGreaterThanOrEqual(50)
+      expect(strongDiff("on-invalid", "on-focused")).toBeGreaterThanOrEqual(50)
+      expect(strongDiff("on-invalid-focused", "on-focused")).toBeGreaterThanOrEqual(50)
+      expect(strongDiff("on-invalid-focused", "on-invalid")).toBeGreaterThanOrEqual(50)
     } finally {
       await cdp().send("Emulation.setEmulatedMedia", { features: [] })
     }
