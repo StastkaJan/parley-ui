@@ -176,6 +176,12 @@ export function ErrorSummary({ messages, className, ref, ...rest }: ErrorSummary
     else if (wasVisible.current) returnFocus()
     wasVisible.current = visible
   }, [visible, attempt, returnFocus])
+  useEffect(
+    () => () => {
+      if (wasVisible.current) returnFocus()
+    },
+    [returnFocus],
+  )
 
   if (!visible) return null
   return (

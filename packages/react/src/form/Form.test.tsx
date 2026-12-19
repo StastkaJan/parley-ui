@@ -271,6 +271,29 @@ describe("Form + ErrorSummary", () => {
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Save draft" }))
   })
 
+  test("focus return: the app unmounting a focused summary gives focus back to the submitter", async () => {
+    function Removable() {
+      const [show, setShow] = useState(true)
+      return (
+        <Form onSubmit={(e) => (e.preventDefault(), setTimeout(() => setShow(false), 50))}>
+          {show && <ErrorSummary />}
+          <Field.Root invalid>
+            <Field.Label>Username</Field.Label>
+            <Input defaultValue="ada" />
+            <Field.Error>That username is taken</Field.Error>
+          </Field.Root>
+          <Button type="submit">Send</Button>
+        </Form>
+      )
+    }
+    render(<Removable />)
+    const send = screen.getByRole("button", { name: "Send" })
+    await userEvent.click(send)
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    await vi.waitFor(() => expect(summary()).toBeNull())
+    expect(document.activeElement).toBe(send)
+  })
+
   test("focus return: a submitter remounted while pending falls back to the new submit button", async () => {
     render(<Later pattern="remount" />)
     await userEvent.click(screen.getByRole("button", { name: "Send" }))
