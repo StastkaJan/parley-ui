@@ -246,36 +246,48 @@ describe("Combobox", () => {
     "form reset keeps the input and form data in step, multiple=%s",
     (multiple) => {
       test.each([
-        [false, false],
-        [true, false],
-        [false, true],
-        [true, true],
-      ])("value controlled %s, text controlled %s", async (valueControlled, textControlled) => {
-        function Parent() {
-          const [value, setValue] = useState(["en"])
-          const [text, setText] = useState(multiple ? "" : "English")
-          return (
-            <Example
-              name="lang"
-              multiple={multiple}
-              {...(valueControlled
-                ? { value, onValueChange: (v: string[]) => setValue(v) }
-                : { defaultValue: ["en"] })}
-              {...(textControlled && { inputValue: text, onInputValueChange: setText })}
-            />
-          )
-        }
-        render(<Parent />)
-        const form = screen.getByTestId("form") as HTMLFormElement
-        await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))
-        await userEvent.click(option("Polski"))
-        await userEvent.keyboard("{Escape}")
-        await waitClosed()
-        expect(new FormData(form).getAll("lang")).toEqual(multiple ? ["en", "pl"] : ["pl"])
-        form.reset()
-        await vi.waitFor(() => expect(new FormData(form).getAll("lang")).toEqual(["en"]))
-        await vi.waitFor(() => expect(input().value).toBe(multiple ? "" : "English"))
-      })
+        [false, false, "pick"],
+        [true, false, "pick"],
+        [false, true, "pick"],
+        [true, true, "pick"],
+        [false, false, "type"],
+        [true, false, "type"],
+        [false, true, "type"],
+        [true, true, "type"],
+      ])(
+        "value controlled %s, text controlled %s, %s then reset",
+        async (valueControlled, textControlled, action) => {
+          function Parent() {
+            const [value, setValue] = useState(["en"])
+            const [text, setText] = useState(multiple ? "" : "English")
+            return (
+              <Example
+                name="lang"
+                multiple={multiple}
+                {...(valueControlled
+                  ? { value, onValueChange: (v: string[]) => setValue(v) }
+                  : { defaultValue: ["en"] })}
+                {...(textControlled && { inputValue: text, onInputValueChange: setText })}
+              />
+            )
+          }
+          render(<Parent />)
+          const form = screen.getByTestId("form") as HTMLFormElement
+          if (action === "pick") {
+            await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))
+            await userEvent.click(option("Polski"))
+            await userEvent.keyboard("{Escape}")
+            await waitClosed()
+            expect(new FormData(form).getAll("lang")).toEqual(multiple ? ["en", "pl"] : ["pl"])
+          } else {
+            await realUser.type(input(), "xyz")
+            await vi.waitFor(() => expect(input().value).toContain("xyz"))
+          }
+          form.reset()
+          await vi.waitFor(() => expect(new FormData(form).getAll("lang")).toEqual(["en"]))
+          await vi.waitFor(() => expect(input().value).toBe(multiple ? "" : "English"))
+        },
+      )
     },
   )
 
