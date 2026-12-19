@@ -91,6 +91,21 @@ describe("Button", () => {
     expect(onSubmit).toHaveBeenCalledOnce()
   })
 
+  test("a loading submit button does not submit its form, by click or by Enter in a field", async () => {
+    const onSubmit = vi.fn((e: SubmitEvent) => e.preventDefault())
+    render(
+      <form aria-label="Profile" onSubmit={(e) => onSubmit(e.nativeEvent as SubmitEvent)}>
+        <input aria-label="Name" />
+        <Button type="submit" loading>
+          Save
+        </Button>
+      </form>,
+    )
+    await userEvent.click(screen.getByRole("button"))
+    await userEvent.type(screen.getByRole("textbox"), "Jana{Enter}")
+    expect(onSubmit).not.toHaveBeenCalled()
+  })
+
   test("iconOnly needs a name", () => {
     // @ts-expect-error an icon-only button without aria-label or aria-labelledby
     const missing = <Button iconOnly>×</Button>
