@@ -49,10 +49,13 @@ describe("Progress", () => {
     expect(document.querySelector('[data-part="value-text"]')).toBeNull()
   })
 
-  test("max 0 shows 0 %, not NaN, and is not complete", () => {
-    render(<Progress label="Upload" value={0} max={0} showValue />)
+  test("max 0 shows 0 %, not NaN, is not complete, and the native bar is empty", () => {
+    const { rerender } = render(<Progress label="Upload" value={0} max={0} showValue />)
     expect(screen.getByText("0%")).toBeTruthy()
     expect(screen.getByRole("progressbar").dataset.state).toBe("loading")
+    rerender(<Progress label="Upload" value={5} max={0} showValue />)
+    expect((screen.getByRole("progressbar") as HTMLProgressElement).position).toBe(0)
+    expect(screen.getByText("0%")).toBeTruthy()
   })
 
   test("formatValue: the visible text and aria-valuetext", () => {

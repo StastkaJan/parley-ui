@@ -62,7 +62,7 @@ export function Progress({
         data-state={state}
         id={controlId}
         max={max}
-        value={value ?? undefined}
+        value={indeterminate ? undefined : max > 0 ? value : 0}
         aria-valuetext={formatValue ? text : undefined}
         aria-describedby={field["aria-describedby"]}
         {...rest}
