@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
-import { createRef, useState } from "react"
+import { createRef, StrictMode, useState } from "react"
 import { describe, expect, test, vi } from "vitest"
 import { Button } from "../button"
 import { Checkbox } from "../checkbox"
@@ -287,6 +287,41 @@ describe("Form + ErrorSummary", () => {
       )
     }
     render(<Removable />)
+    const send = screen.getByRole("button", { name: "Send" })
+    await userEvent.click(send)
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    await vi.waitFor(() => expect(summary()).toBeNull())
+    expect(document.activeElement).toBe(send)
+  })
+
+  test("focus return under StrictMode: a summary that mounts already visible still gives focus back", async () => {
+    function Flash() {
+      const [taken, setTaken] = useState(false)
+      const [show, setShow] = useState(false)
+      return (
+        <Form
+          onSubmit={(e) => {
+            e.preventDefault()
+            setTaken(true)
+            setTimeout(() => setShow(true), 20)
+            setTimeout(() => (setTaken(false), setShow(false)), 300)
+          }}
+        >
+          {show && <ErrorSummary />}
+          <Field.Root invalid={taken}>
+            <Field.Label>Username</Field.Label>
+            <Input defaultValue="ada" />
+            <Field.Error>That username is taken</Field.Error>
+          </Field.Root>
+          <Button type="submit">Send</Button>
+        </Form>
+      )
+    }
+    render(
+      <StrictMode>
+        <Flash />
+      </StrictMode>,
+    )
     const send = screen.getByRole("button", { name: "Send" })
     await userEvent.click(send)
     await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
