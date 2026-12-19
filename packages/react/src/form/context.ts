@@ -13,6 +13,8 @@ export interface FormContextValue {
   register: (id: string, error: Omit<FormError, "id"> | undefined) => void
   shown: FormError[]
   attempt: number
+  /** After the summary hid with focus on `<body>`: focuses the last submitter, or the form's first enabled submit button. */
+  returnFocus: () => void
 }
 
 export const FormContext = createContext<FormContextValue | null>(null)
