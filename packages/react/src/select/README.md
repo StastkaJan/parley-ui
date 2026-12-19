@@ -12,7 +12,7 @@ A button that opens a list of options to pick from, with custom option rendering
 | Part | Props | Notes |
 |---|---|---|
 | `Select.Root` | `items`, `itemToString?`, `itemToValue?`, `isItemDisabled?`, `groupBy?`, `value?` / `defaultValue?` / `onValueChange?(value, items)`, `open?` / `defaultOpen?` / `onOpenChange?(open)`, `multiple?`, `disabled?`, `readOnly?`, `invalid?`, `required?`, `name?`, `messages?` + div props | Renders the wrapper `<div>` and the hidden `<select>` |
-| `Select.Trigger` | button props | `role="combobox"`. Shows the picked labels, or the `select.placeholder` message. Gets its description, invalid and disabled state from `Field` |
+| `Select.Trigger` | button props | `role="combobox"`. Shows the picked labels, or the `select.placeholder` message. Gets its description, invalid and disabled state from `Field`. `aria-readonly="true"` when `readOnly` |
 | `Select.Content` | div props, `children?: (item) => ReactNode` | Portal, positioner and the `role="listbox"` panel. Mounted only while open or animating out |
 | `Select.Item` | `item`, div props, `children?` | `role="option"` with a check mark while selected. Default content is the item's text |
 
@@ -61,5 +61,6 @@ A button that opens a list of options to pick from, with custom option rendering
 - A button combobox named and described by `Field`, showing the placeholder.
 - Enter opens with focus in the list; arrows skip disabled; Enter picks, closes and returns focus; End and typeahead move the highlight; Escape closes without picking.
 - Click open and pick; disabled can't be picked; `multiple` keeps the list open and submits every value; `required` with no value fails native validation.
+- `readOnly`: the trigger is `aria-readonly`, does not open by click or keys, and the value stays. RTL: the provider's `dir` reaches the root and the portalled list.
 - Groups are named; controlled `value` and `open`; invalid and disabled from `Field`; pass-through; messages from the prop and the provider; parts outside the root throw; axe closed, open with groups and a selection, invalid.
 - E2E (`e2e/select.spec.ts`): keyboard, typeahead, Escape, selection, form value and axe while open, in Chromium, Firefox and WebKit.

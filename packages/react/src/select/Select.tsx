@@ -17,6 +17,7 @@ export interface SelectItem {
 interface SelectContextValue {
   api: select.Api
   messages: Messages["select"]
+  readOnly: boolean
 }
 
 const SelectContext = createContext<SelectContextValue | null>(null)
@@ -131,7 +132,7 @@ function Root<T = SelectItem>({
   const api = select.connect(service, normalizeProps) as select.Api
 
   return (
-    <SelectContext value={{ api, messages: m }}>
+    <SelectContext value={{ api, messages: m, readOnly }}>
       <div {...mergeProps(api.getRootProps(), { className: cx("parley-select", className) }, rest)}>
         {children}
         <select {...api.getHiddenSelectProps()}>
@@ -152,12 +153,13 @@ function Root<T = SelectItem>({
 
 /** The button that shows the value (or the `select.placeholder` message) and opens the list. `role="combobox"`. */
 function Trigger({ className, ...rest }: Omit<ComponentProps<"button">, "children">) {
-  const { api, messages } = useSelectContext("Trigger")
+  const { api, messages, readOnly } = useSelectContext("Trigger")
   const describedBy = useField()["aria-describedby"]
   return (
     <button
       {...mergeProps(
         api.getTriggerProps(),
+        { "aria-readonly": readOnly || undefined },
         describedBy ? { "aria-describedby": describedBy } : {},
         { className: cx("parley-select-trigger", className) },
         rest,
