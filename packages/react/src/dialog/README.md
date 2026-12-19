@@ -22,6 +22,18 @@ A window on top of the page that needs the user's attention. Built on the Zag `d
 
 Controlled and uncontrolled work through the machine's `open` / `defaultOpen`. Every part accepts `className`, rest props and `ref`; handlers merge with the machine's.
 
+### Delete flows: set `finalFocus`
+On close, focus returns to the element that opened the dialog. If that element is gone (a "Delete row" button whose row was just deleted), focus falls to `<body>` and keyboard and screen reader users lose their place. Pass `finalFocus` with an element that survives:
+
+```tsx
+const heading = useRef<HTMLHeadingElement>(null)
+<h2 ref={heading} tabIndex={-1}>Rows</h2>
+<AlertDialog.Root open={target !== null} onOpenChange={(open) => !open && setTarget(null)} finalFocus={() => heading.current}>
+  …
+  <AlertDialog.Action onClick={() => { deleteRow(target); setTarget(null) }}>Delete</AlertDialog.Action>
+</AlertDialog.Root>
+```
+
 ## Anatomy
 `[data-scope="dialog"]` with `data-part` = `trigger`, `backdrop` (`.parley-dialog-backdrop`), `positioner` (`.parley-dialog-positioner`), `content` (`.parley-dialog[data-state][data-size]`), `title`, `description`, `body`, `footer`, `close-trigger`. The backdrop and positioner are portaled to `document.body` and carry the nearest `ParleyProvider` theme as `data-parley-theme`, so a theme scope still applies.
 
