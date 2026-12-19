@@ -89,8 +89,8 @@ Start with Combobox: its README has a 9-step script. Each README's **Screen read
 - A Menu closes on Tab and returns focus to the trigger; APG moves focus to the next element.
 - ContextMenu opens with Shift+F10 through the browser's `contextmenu` event, so it depends on the browser. Under Playwright it was confirmed only in Chromium.
 - Accordion panels close without animation.
-- Unit tests run in Chromium only. Four runs of the 555 unit tests in WebKit (2026-12-19) each failed 8 or 9:
-  - every run: the forced-colours tests of Button, Switch and ScrollArea (they use a Chromium-only protocol by design); ContextMenu Shift+F10 and submenu arrow keys; the Select and NumberField keyboard tests.
-  - some runs: the Fieldset Tab walk (3 of 4), the Combobox keyboard test (2 of 4), Combobox filtering (1 of 4) and the Collapsible Tab walk (1 of 4).
+- Unit tests run in Chromium only. Run in WebKit (2026-12-19), about 7–11 tests of the unit suite fail per run:
+  - nearly every run: the forced-colours tests of Button, Switch and ScrollArea (they use a Chromium-only protocol by design); ContextMenu Shift+F10 and submenu arrow keys; the Select and NumberField keyboard tests.
+  - some runs: the Combobox keyboard and filtering tests, the Slider keyboard, min/max/step and RTL tests (a second quick key press is lost, as in NumberField), and the Fieldset and Collapsible Tab walks.
 
-  The same Select, Combobox and NumberField keyboard flows pass in WebKit end-to-end (e2e specs, 5 repeats), and so do the Menu submenu arrow keys that ContextMenu shares. Those unit failures come from synthetic key events in Vitest's WebKit runner, not from Safari. Fieldset and Collapsible have no e2e spec, so their WebKit failures are not explained yet. ContextMenu Shift+F10 depends on the browser (see above).
+  The same Select, Combobox, NumberField and Slider keyboard flows, quick double presses included, pass in WebKit end-to-end (e2e specs, 5 repeats each), and so do the Menu submenu arrow keys that ContextMenu shares. Those unit failures come from synthetic key events in Vitest's WebKit runner, not from Safari. Fieldset and Collapsible have no e2e spec, so their WebKit failures are not explained yet. ContextMenu Shift+F10 depends on the browser (see above).
