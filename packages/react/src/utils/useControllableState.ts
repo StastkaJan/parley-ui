@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useInsertionEffect, useRef, useState } from "react"
 
 export interface UseControllableStateProps<T> {
   /** Controlled value. `undefined` means uncontrolled. */
@@ -32,7 +32,7 @@ export function useControllableState<T>({
   }, [controlled])
 
   const latest = useRef({ current, controlled, onChange })
-  useLayoutEffect(() => {
+  useInsertionEffect(() => {
     latest.current = { current, controlled, onChange }
   })
 
