@@ -194,7 +194,7 @@ describe("Combobox", () => {
     await vi.waitFor(() => expect(input().value).toBe("English"))
   })
 
-  test("form reset, fully controlled: reports the first value and the first text", async () => {
+  test("form reset, fully controlled: reports the first value and nothing about the text (it follows the value)", async () => {
     const onValueChange = vi.fn()
     const onInputValueChange = vi.fn()
     const { rerender } = render(
@@ -215,8 +215,69 @@ describe("Combobox", () => {
     )
     ;(screen.getByTestId("form") as HTMLFormElement).reset()
     await vi.waitFor(() => expect(onValueChange).toHaveBeenCalledWith(["en"], [languages[1]]))
-    expect(onInputValueChange).toHaveBeenCalledWith("English")
+    await new Promise((r) => setTimeout(r, 50))
+    expect(onInputValueChange).not.toHaveBeenCalled()
   })
+
+  test("form reset, fully controlled, the parent rejects the value but would take any text: input and form data stay in step", async () => {
+    function Parent() {
+      const [value, setValue] = useState(["en"])
+      const [text, setText] = useState("English")
+      return (
+        <>
+          <Example name="lang" value={value} inputValue={text} onInputValueChange={setText} />
+          <button type="button" onClick={() => (setValue(["pl"]), setText("Polski"))}>
+            Pick Polski
+          </button>
+        </>
+      )
+    }
+    render(<Parent />)
+    await userEvent.click(screen.getByRole("button", { name: "Pick Polski" }))
+    await vi.waitFor(() => expect(input().value).toBe("Polski"))
+    const form = screen.getByTestId("form") as HTMLFormElement
+    form.reset()
+    await new Promise((r) => setTimeout(r, 50))
+    expect(new FormData(form).getAll("lang")).toEqual(["pl"])
+    expect(input().value).toBe("Polski")
+  })
+
+  describe.each([false, true])(
+    "form reset keeps the input and form data in step, multiple=%s",
+    (multiple) => {
+      test.each([
+        [false, false],
+        [true, false],
+        [false, true],
+        [true, true],
+      ])("value controlled %s, text controlled %s", async (valueControlled, textControlled) => {
+        function Parent() {
+          const [value, setValue] = useState(["en"])
+          const [text, setText] = useState(multiple ? "" : "English")
+          return (
+            <Example
+              name="lang"
+              multiple={multiple}
+              {...(valueControlled
+                ? { value, onValueChange: (v: string[]) => setValue(v) }
+                : { defaultValue: ["en"] })}
+              {...(textControlled && { inputValue: text, onInputValueChange: setText })}
+            />
+          )
+        }
+        render(<Parent />)
+        const form = screen.getByTestId("form") as HTMLFormElement
+        await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))
+        await userEvent.click(option("Polski"))
+        await userEvent.keyboard("{Escape}")
+        await waitClosed()
+        expect(new FormData(form).getAll("lang")).toEqual(multiple ? ["en", "pl"] : ["pl"])
+        form.reset()
+        await vi.waitFor(() => expect(new FormData(form).getAll("lang")).toEqual(["en"]))
+        await vi.waitFor(() => expect(input().value).toBe(multiple ? "" : "English"))
+      })
+    },
+  )
 
   test("form reset, controlled value the parent keeps: the input and the form data still match the props", async () => {
     const onValueChange = vi.fn()
