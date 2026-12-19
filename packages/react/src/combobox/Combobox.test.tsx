@@ -107,7 +107,7 @@ describe("Combobox", () => {
 
   test("after a filtered pick, reopening shows every item again", async () => {
     render(<Example />)
-    await userEvent.type(input(), "slo")
+    await realUser.type(input(), "slo")
     await userEvent.click(option("Slovenčina"))
     await waitClosed()
     await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))
@@ -147,10 +147,10 @@ describe("Combobox", () => {
   test("required, single: typed text without a pick is invalid", async () => {
     render(<Example required name="lang" />)
     const form = screen.getByTestId("form") as HTMLFormElement
-    await userEvent.type(input(), "zzz")
+    await realUser.type(input(), "zzz")
     expect(form.checkValidity()).toBe(false)
-    await userEvent.clear(input())
-    await userEvent.type(input(), "eng")
+    await realUser.clear(input())
+    await realUser.type(input(), "eng")
     await userEvent.click(option("English"))
     expect(form.checkValidity()).toBe(true)
   })
@@ -172,8 +172,8 @@ describe("Combobox", () => {
 
   test("form reset restores defaultInputValue over typed text", async () => {
     render(<Example name="lang" defaultInputValue="Pol" />)
-    await userEvent.clear(input())
-    await userEvent.type(input(), "xyz")
+    await realUser.clear(input())
+    await realUser.type(input(), "xyz")
     ;(screen.getByTestId("form") as HTMLFormElement).reset()
     await vi.waitFor(() => expect(input().value).toBe("Pol"))
   })
@@ -282,8 +282,8 @@ describe("Combobox", () => {
     }
     render(<Controlled />)
     expect(input()).toHaveValue("Slovenčina")
-    await userEvent.clear(input())
-    await userEvent.type(input(), "eng")
+    await realUser.clear(input())
+    await realUser.type(input(), "eng")
     expect(screen.getByTestId("out").textContent).toBe("sk|true|eng")
     await userEvent.keyboard("{ArrowDown}{Enter}")
     expect(screen.getByTestId("out").textContent).toBe("en|false|English")
@@ -348,7 +348,7 @@ describe("Combobox", () => {
         <Example />
       </ParleyProvider>,
     )
-    await userEvent.type(input(), "zzz")
+    await realUser.type(input(), "zzz")
     expect(screen.getByText("Nic")).toBeTruthy()
   })
 
@@ -365,8 +365,8 @@ describe("Combobox", () => {
     await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))
     await userEvent.keyboard("{ArrowDown}")
     await expectNoAxeViolations()
-    await userEvent.clear(input())
-    await userEvent.type(input(), "zzz")
+    await realUser.clear(input())
+    await realUser.type(input(), "zzz")
     await expectNoAxeViolations()
     rerender(<Example invalid />)
     await expectNoAxeViolations()
