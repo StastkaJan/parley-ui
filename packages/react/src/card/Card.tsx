@@ -52,10 +52,8 @@ function Description({ className, ...rest }: ComponentProps<"p">) {
 }
 
 /** The main content. */
-function Content({ className, ...rest }: ComponentProps<"div">) {
-  return (
-    <div data-scope="card" data-part="content" className={cx("parley-card-content", className)} {...rest} />
-  )
+function Body({ className, ...rest }: ComponentProps<"div">) {
+  return <div data-scope="card" data-part="body" className={cx("parley-card-body", className)} {...rest} />
 }
 
 /** Actions or meta at the bottom. */
@@ -65,5 +63,5 @@ function Footer({ className, ...rest }: ComponentProps<"div">) {
   )
 }
 
-/** A content surface: `Card.Root`, `Card.Header`, `Card.Title`, `Card.Description`, `Card.Content`, `Card.Footer`. */
-export const Card = { Root, Header, Title, Description, Content, Footer }
+/** A content surface: `Card.Root`, `Card.Header`, `Card.Title`, `Card.Description`, `Card.Body`, `Card.Footer`. */
+export const Card = { Root, Header, Title, Description, Body, Footer }

@@ -2,6 +2,6 @@
 "parley-ui": minor
 ---
 
-**What:** `Card` (`Root`, `Header`, `Title`, `Description`, `Content`, `Footer`): a plain-markup content surface with `outline`, `elevated` and `filled` variants and a `headingLevel` on the title.
+**What:** `Card` (`Root`, `Header`, `Title`, `Description`, `Body`, `Footer`): a plain-markup content surface with `outline`, `elevated` and `filled` variants and a `headingLevel` on the title.
 **Why:** Tier A, docs/plan.md phase 1.
 **How to migrate:** nothing to migrate; new component.

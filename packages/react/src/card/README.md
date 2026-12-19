@@ -7,7 +7,7 @@ A surface that groups content about one subject.
 - **Don't use** as a clickable whole: put a link or button inside (for example in the title or footer). Don't use for messages about status (Alert) or for grouping form controls (Fieldset).
 
 ## API
-`<Card.Root variant?>` > `<Card.Header>` (> `<Card.Title headingLevel?>`, `<Card.Description>`), `<Card.Content>`, `<Card.Footer>`
+`<Card.Root variant?>` > `<Card.Header>` (> `<Card.Title headingLevel?>`, `<Card.Description>`), `<Card.Body>`, `<Card.Footer>`
 
 | Part | Props | Notes |
 |---|---|---|
@@ -15,13 +15,13 @@ A surface that groups content about one subject.
 | `Card.Header` | | `div` |
 | `Card.Title` | `headingLevel?: 2 \| 3 \| 4 \| 5 \| 6` (default `3`) | `h2`…`h6`; pick the level that fits the page outline |
 | `Card.Description` | | `p` |
-| `Card.Content` | | `div` |
+| `Card.Body` | | `div` |
 | `Card.Footer` | | `div`, a wrapping row for actions |
 
 All parts are optional and work on their own. Every part accepts `className`, rest props and `ref`. To label the card as a region, pass `role="region"` and `aria-labelledby` pointing at the title's `id`.
 
 ## Anatomy
-`div.parley-card[data-scope="card"][data-part="root"][data-variant]` > `div.parley-card-header[data-part="header"]` (> `h3.parley-card-title[data-part="title"]`, `p.parley-card-description[data-part="description"]`), `div.parley-card-content[data-part="content"]`, `div.parley-card-footer[data-part="footer"]`
+`div.parley-card[data-scope="card"][data-part="root"][data-variant]` > `div.parley-card-header[data-part="header"]` (> `h3.parley-card-title[data-part="title"]`, `p.parley-card-description[data-part="description"]`), `div.parley-card-body[data-part="body"]`, `div.parley-card-footer[data-part="footer"]`
 
 ## Keyboard
 None. The card is not focusable; controls inside it keep their own keyboard behaviour.
