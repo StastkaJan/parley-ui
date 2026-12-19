@@ -4,8 +4,10 @@ import { createRef, useState } from "react"
 import { describe, expect, test, vi } from "vitest"
 import { Button } from "../button"
 import { Checkbox } from "../checkbox"
+import { Combobox } from "../combobox"
 import { Field } from "../field"
 import { Input } from "../input"
+import { NumberField } from "../number-field"
 import { ParleyProvider } from "../provider"
 import { expectNoAxeViolations } from "../test/axe"
 import { ErrorSummary, Form, type FormProps } from "."
@@ -140,7 +142,7 @@ describe("Form + ErrorSummary", () => {
     expect(summary()).toBeNull()
   })
 
-  test("native hooks: invalid events fire, setCustomValidity text is used as is", async () => {
+  test("native hooks: invalid events fire, setCustomValidity text is used as is inline and after the label in the summary", async () => {
     const onInvalid = vi.fn()
     render(
       <Form>
@@ -161,7 +163,8 @@ describe("Form + ErrorSummary", () => {
     await userEvent.type(screen.getByRole("textbox"), "x")
     await userEvent.click(screen.getByRole("button", { name: "Send" }))
     expect(onInvalid).toHaveBeenCalledOnce()
-    expect(links()).toEqual(["Code x is taken"])
+    expect(screen.getByRole("textbox")).toHaveAccessibleDescription("Code x is taken")
+    expect(links()).toEqual(["Code: Code x is taken"])
   })
 
   test("errors set by the app after submit (server errors) join the summary and move focus to it", async () => {
@@ -240,6 +243,29 @@ describe("Form + ErrorSummary", () => {
     await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
     await userEvent.click(screen.getByRole("link"))
     expect(document.activeElement).toBe(screen.getByRole("checkbox", { name: "I accept the terms" }))
+  })
+
+  test("custom validity messages are named by their control's label in the summary, not inline", async () => {
+    render(
+      <Form>
+        <ErrorSummary />
+        <Field.Root required>
+          <Field.Label>Language</Field.Label>
+          <Combobox.Root items={[{ value: "en", label: "English" }]}>
+            <Combobox.Input />
+          </Combobox.Root>
+        </Field.Root>
+        <Field.Root>
+          <Field.Label>Count</Field.Label>
+          <NumberField defaultValue={9} max={5} />
+          <Field.Error />
+        </Field.Root>
+        <Button type="submit">Send</Button>
+      </Form>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["Language: Choose an option from the list", "Count: Enter 5 or less"])
+    expect(screen.getByRole("spinbutton", { name: "Count" })).toHaveAccessibleDescription("Enter 5 or less")
   })
 
   test("a failed submit the summary cannot list (control without an id) focuses the control", async () => {

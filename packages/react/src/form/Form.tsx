@@ -79,14 +79,20 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
     setSubmitted(false)
   }
 
+  const custom = m.custom
   const value = useMemo<FormContextValue>(() => {
     const unlisted = Object.entries(errors).flatMap(([id, message]) => {
       const node = registered.some((e) => e.id === id) ? null : document.getElementById(id)
       return node ? [{ id, message, node }] : []
     })
-    const shown = submitted ? [...registered, ...unlisted].sort(byPosition) : []
+    const named = (error: FormError) => {
+      const control = document.getElementById(error.id) as Control | null
+      const label = control?.validity?.customError && error.message === errors[error.id] && labelText(control)
+      return label ? { ...error, message: custom(label, error.message) } : error
+    }
+    const shown = submitted ? [...registered, ...unlisted].sort(byPosition).map(named) : []
     return { errors, register, shown, attempt }
-  }, [errors, register, submitted, registered, attempt])
+  }, [errors, register, submitted, registered, attempt, custom])
 
   return (
     <FormContext value={value}>

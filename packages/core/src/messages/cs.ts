@@ -71,5 +71,6 @@ export const cs: Messages = {
     summaryTitle: "Vyskytl se problém",
     valueMissing: (label) => `Pole ${label} je povinné`,
     invalid: (label) => `Pole ${label} není platné`,
+    custom: (label, message) => `${label}: ${message}`,
   },
 }
