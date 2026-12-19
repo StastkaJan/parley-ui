@@ -326,6 +326,25 @@ describe("Form + ErrorSummary", () => {
     expect(screen.getByRole("spinbutton", { name: "Count" })).toHaveAccessibleDescription("Enter 5 or less")
   })
 
+  test("the summary names a control by aria-labelledby, then aria-label, then its label, then its name", async () => {
+    render(
+      <Form>
+        <ErrorSummary />
+        <span id="hint">Voucher</span>
+        <input id="a" aria-labelledby="hint" name="voucher" />
+        <input id="b" aria-label="Promo code" name="promo" />
+        <label htmlFor="c">Coupon</label>
+        <input id="c" name="coupon" />
+        <input id="d" name="gift" />
+        <Button type="submit">Send</Button>
+      </Form>,
+    )
+    for (const id of ["a", "b", "c", "d"])
+      (document.getElementById(id) as HTMLInputElement).setCustomValidity("Taken")
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["Voucher: Taken", "Promo code: Taken", "Coupon: Taken", "gift: Taken"])
+  })
+
   test("a failed submit the summary cannot list (control without an id) focuses the control", async () => {
     render(
       <Form>

@@ -7,10 +7,24 @@ import { FormContext, type FormContextValue, type FormError } from "./context"
 type FormHandler<K extends "onSubmit" | "onChange" | "onReset"> = NonNullable<ComponentProps<"form">[K]>
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
+function visibleText(el: Element | null | undefined): string {
+  const copy = el?.cloneNode(true) as HTMLElement | undefined
+  copy?.querySelectorAll("[aria-hidden='true']").forEach((n) => n.remove())
+  return copy?.textContent.trim() ?? ""
+}
+
 function labelText(control: Control): string {
-  const label = control.labels?.[0]?.cloneNode(true) as HTMLElement | undefined
-  label?.querySelectorAll("[aria-hidden='true']").forEach((n) => n.remove())
-  return label?.textContent.trim() || control.name
+  const ids = control.getAttribute("aria-labelledby")?.split(/\s+/) ?? []
+  const labelledBy = ids
+    .map((id) => visibleText(document.getElementById(id)))
+    .join(" ")
+    .trim()
+  return (
+    labelledBy ||
+    control.getAttribute("aria-label")?.trim() ||
+    visibleText(control.labels?.[0]) ||
+    control.name
+  )
 }
 
 const byPosition = (a: FormError, b: FormError) =>
