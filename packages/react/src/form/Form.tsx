@@ -7,10 +7,24 @@ import { FormContext, type FormContextValue, type FormError } from "./context"
 type FormHandler<K extends "onSubmit" | "onChange" | "onReset"> = NonNullable<ComponentProps<"form">[K]>
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
+function visibleText(el: Element | null | undefined): string {
+  const copy = el?.cloneNode(true) as HTMLElement | undefined
+  copy?.querySelectorAll("[aria-hidden='true']").forEach((n) => n.remove())
+  return copy?.textContent.trim() ?? ""
+}
+
 function labelText(control: Control): string {
-  const label = control.labels?.[0]?.cloneNode(true) as HTMLElement | undefined
-  label?.querySelectorAll("[aria-hidden='true']").forEach((n) => n.remove())
-  return label?.textContent.trim() || control.name
+  const ids = control.getAttribute("aria-labelledby")?.split(/\s+/) ?? []
+  const labelledBy = ids
+    .map((id) => visibleText(document.getElementById(id)))
+    .join(" ")
+    .trim()
+  return (
+    labelledBy ||
+    control.getAttribute("aria-label")?.trim() ||
+    visibleText(control.labels?.[0]) ||
+    control.name
+  )
 }
 
 const byPosition = (a: FormError, b: FormError) =>
@@ -34,6 +48,17 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
   const [registered, setRegistered] = useState<FormError[]>([])
   const [submitted, setSubmitted] = useState(false)
   const [attempt, setAttempt] = useState(0)
+  const submitter = useRef<{ form: HTMLFormElement; button: HTMLElement | null } | null>(null)
+
+  const returnFocus = useCallback(() => {
+    const target = submitter.current
+    submitter.current = null
+    if (!target || document.activeElement !== document.body) return
+    const usable = (el: Element | null | undefined): el is HTMLButtonElement =>
+      !!el?.isConnected && (el as HTMLButtonElement).type === "submit" && !(el as HTMLButtonElement).disabled
+    const button = usable(target.button) ? target.button : [...target.form.elements].find(usable)
+    button?.focus()
+  }, [])
 
   const register = useCallback<FormContextValue["register"]>(
     (id, error) =>
@@ -48,6 +73,7 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
   )
 
   const handleSubmit: FormHandler<"onSubmit"> = (event) => {
+    submitter.current = { form: event.currentTarget, button: (event.nativeEvent as SubmitEvent).submitter }
     const found: Record<string, string> = {}
     let first: Control | undefined
     for (const el of event.currentTarget.elements) {
@@ -88,11 +114,11 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
     const named = (error: FormError) => {
       const control = document.getElementById(error.id) as Control | null
       const label = control?.validity?.customError && error.message === errors[error.id] && labelText(control)
-      return label ? { ...error, message: custom(label, error.message) } : error
+      return label ? { ...error, label } : error
     }
     const shown = submitted ? [...registered, ...unlisted].sort(byPosition).map(named) : []
-    return { errors, register, shown, attempt }
-  }, [errors, register, submitted, registered, attempt, custom])
+    return { errors, register, shown, attempt, returnFocus, custom }
+  }, [errors, register, submitted, registered, attempt, custom, returnFocus])
 
   return (
     <FormContext value={value}>
@@ -132,16 +158,16 @@ export function ErrorSummary({ messages, headingLevel = 2, className, ref, ...re
   const m = useMessages("formValidation", messages)
   const Heading = `h${headingLevel}` as const
   const node = useRef<HTMLDivElement>(null)
-  const { shown, attempt } = form
+  const { shown, attempt, returnFocus } = form
+  const custom = messages?.custom ?? form.custom
   const visible = shown.length > 0
 
-  const returnTo = useRef<HTMLElement | null>(null)
+  const wasVisible = useRef(false)
   useEffect(() => {
-    if (visible) {
-      returnTo.current = document.activeElement as HTMLElement | null
-      node.current?.focus()
-    } else if (document.activeElement === document.body) returnTo.current?.focus()
-  }, [visible, attempt])
+    if (visible) node.current?.focus()
+    else if (wasVisible.current) returnFocus()
+    wasVisible.current = visible
+  }, [visible, attempt, returnFocus])
 
   if (!visible) return null
   return (
@@ -169,7 +195,7 @@ export function ErrorSummary({ messages, headingLevel = 2, className, ref, ...re
                   focusControl(error.id)
                 }}
               >
-                {error.message}
+                {error.label ? custom(error.label, error.message) : error.message}
               </a>
             </li>
           ))}

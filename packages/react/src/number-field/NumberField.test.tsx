@@ -72,6 +72,17 @@ describe("NumberField", () => {
     await expectValue("6.5")
   })
 
+  test("empty and optional with min and max is not invalid; out of range is", async () => {
+    render(<NumberField aria-label="Days" min={1} max={90} />)
+    const control = box().closest("[data-part='control']")!
+    expect(box().hasAttribute("aria-invalid")).toBe(false)
+    expect(control.hasAttribute("data-invalid")).toBe(false)
+    expect(control.hasAttribute("aria-invalid")).toBe(false)
+    await userEvent.type(box(), "150")
+    await vi.waitFor(() => expect(box().getAttribute("aria-invalid")).toBe("true"))
+    expect(control.hasAttribute("data-invalid")).toBe(true)
+  })
+
   test("out of range is not clamped on blur: it stays, invalid, until fixed; empty stays empty", async () => {
     const onValueChange = vi.fn()
     render(<Days onValueChange={onValueChange} />)

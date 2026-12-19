@@ -52,6 +52,39 @@ function Server() {
   )
 }
 
+function Later({ pattern }: { pattern?: "disable" | "remount" }) {
+  const [taken, setTaken] = useState(false)
+  const [pending, setPending] = useState(false)
+  return (
+    <Form
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (!taken) return setTaken(true)
+        setPending(true)
+        setTimeout(() => {
+          setTaken(false)
+          if (pattern !== "disable") setPending(false)
+        }, 50)
+      }}
+    >
+      <ErrorSummary />
+      <Field.Root invalid={taken}>
+        <Field.Label>Username</Field.Label>
+        <Input defaultValue="ada" />
+        <Field.Error>That username is taken</Field.Error>
+      </Field.Root>
+      <Button
+        type="submit"
+        key={pattern === "remount" && pending ? "busy" : "idle"}
+        disabled={pattern === "disable" && pending}
+      >
+        Send
+      </Button>
+      {pattern === "disable" && <Button type="submit">Save draft</Button>}
+    </Form>
+  )
+}
+
 const name = () => screen.getByRole("textbox", { name: /^Name/ })
 const email = () => screen.getByRole("textbox", { name: /^Email/ })
 const submit = () => userEvent.click(screen.getByRole("button", { name: "Create account" }))
@@ -210,26 +243,6 @@ describe("Form + ErrorSummary", () => {
   })
 
   test("a valid submit while an app error is shown, which the app then clears later: focus goes back to the submit button", async () => {
-    function Later() {
-      const [taken, setTaken] = useState(false)
-      return (
-        <Form
-          onSubmit={(e) => {
-            e.preventDefault()
-            if (taken) setTimeout(() => setTaken(false), 50)
-            else setTaken(true)
-          }}
-        >
-          <ErrorSummary />
-          <Field.Root invalid={taken}>
-            <Field.Label>Username</Field.Label>
-            <Input defaultValue="ada" />
-            <Field.Error>That username is taken</Field.Error>
-          </Field.Root>
-          <Button type="submit">Send</Button>
-        </Form>
-      )
-    }
     render(<Later />)
     const send = screen.getByRole("button", { name: "Send" })
     await userEvent.click(send)
@@ -237,6 +250,51 @@ describe("Form + ErrorSummary", () => {
     await userEvent.click(send)
     await vi.waitFor(() => expect(summary()).toBeNull())
     expect(document.activeElement).toBe(send)
+  })
+
+  test("focus return: the submitter is used when the click did not focus it (Safari)", async () => {
+    render(<Later />)
+    const send = screen.getByRole("button", { name: "Send" })
+    const form = send.closest("form")!
+    form.requestSubmit(send)
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    ;(document.activeElement as HTMLElement).blur()
+    expect(document.activeElement).toBe(document.body)
+    form.requestSubmit(send)
+    await vi.waitFor(() => expect(summary()).toBeNull())
+    expect(document.activeElement).toBe(send)
+  })
+
+  test("focus return: a submitter disabled while pending falls back to the first enabled submit button", async () => {
+    render(<Later pattern="disable" />)
+    const send = screen.getByRole("button", { name: "Send" })
+    await userEvent.click(send)
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    await userEvent.click(send)
+    await vi.waitFor(() => expect(summary()).toBeNull())
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Save draft" }))
+  })
+
+  test("focus return: a submitter remounted while pending falls back to the new submit button", async () => {
+    render(<Later pattern="remount" />)
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    await vi.waitFor(() => expect(summary()).toBeNull())
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Send" }))
+  })
+
+  test("focus return: the target is cleared, so a later valid submit with focus on body moves nothing", async () => {
+    render(<Signup onSubmit={(e) => e.preventDefault()} />)
+    await submit()
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    await userEvent.type(name(), "Ada")
+    await userEvent.type(email(), "ada@example.com")
+    await vi.waitFor(() => expect(summary()).toBeNull())
+    ;(document.activeElement as HTMLElement).blur()
+    name().closest("form")!.requestSubmit()
+    await new Promise((r) => setTimeout(r, 50))
+    expect(document.activeElement).toBe(document.body)
   })
 
   test("a control with no Field.Error is listed with its validation message, links to it and gets the summary focus", async () => {
@@ -282,6 +340,55 @@ describe("Form + ErrorSummary", () => {
     await userEvent.click(screen.getByRole("button", { name: "Send" }))
     expect(links()).toEqual(["Language: Choose an option from the list", "Count: Enter 5 or less"])
     expect(screen.getByRole("spinbutton", { name: "Count" })).toHaveAccessibleDescription("Enter 5 or less")
+  })
+
+  test("messages.custom: ErrorSummary's prop wins over Form's, which wins over the provider", async () => {
+    const Promo = (props: { form?: FormProps["messages"]; summary?: FormProps["messages"] }) => (
+      <Form messages={props.form}>
+        <ErrorSummary messages={props.summary} />
+        <input id="promo" aria-label="Promo code" ref={(el) => el?.setCustomValidity("Taken")} />
+        <Button type="submit">Send</Button>
+      </Form>
+    )
+    const { unmount } = render(
+      <ParleyProvider messages={{ formValidation: { custom: (l, msg) => `${l} (provider): ${msg}` } }}>
+        <Promo />
+      </ParleyProvider>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["Promo code (provider): Taken"])
+    unmount()
+    const again = render(<Promo form={{ custom: (l, msg) => `${l} (form): ${msg}` }} />)
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["Promo code (form): Taken"])
+    again.unmount()
+    render(
+      <Promo
+        form={{ custom: (l, msg) => `${l} (form): ${msg}` }}
+        summary={{ custom: (l, msg) => `${msg} — ${l}` }}
+      />,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["Taken — Promo code"])
+  })
+
+  test("the summary names a control by aria-labelledby, then aria-label, then its label, then its name", async () => {
+    render(
+      <Form>
+        <ErrorSummary />
+        <span id="hint">Voucher</span>
+        <input id="a" aria-labelledby="hint" name="voucher" />
+        <input id="b" aria-label="Promo code" name="promo" />
+        <label htmlFor="c">Coupon</label>
+        <input id="c" name="coupon" />
+        <input id="d" name="gift" />
+        <Button type="submit">Send</Button>
+      </Form>,
+    )
+    for (const id of ["a", "b", "c", "d"])
+      (document.getElementById(id) as HTMLInputElement).setCustomValidity("Taken")
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["Voucher: Taken", "Promo code: Taken", "Coupon: Taken", "gift: Taken"])
   })
 
   test("a failed submit the summary cannot list (control without an id) focuses the control", async () => {

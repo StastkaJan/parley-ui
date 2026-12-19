@@ -182,10 +182,10 @@ function Root<T = ComboboxItem>({
   const reset = () => {
     const firstValue = service.context.initial("value")
     const firstText = service.context.initial("inputValue")
-    if (value === undefined) service.context.set("value", firstValue)
-    else onValueChange?.(firstValue, all.findMany(firstValue))
+    if (value !== undefined) return onValueChange?.(firstValue, all.findMany(firstValue))
+    service.context.set("value", firstValue)
     if (inputValue !== undefined) onInputValueChange?.(firstText)
-    else if (value === undefined) service.context.set("inputValue", firstText)
+    else service.context.set("inputValue", firstText)
   }
 
   return (
