@@ -15,13 +15,13 @@ The target is WCAG 2.2 AA. Passing automated checks does not make a component ac
   - axe (WCAG 2.0–2.2 A and AA rules), closed and open;
   - messages from the provider and the prop.
 
-  Every component's tests were mutation-checked: its behaviour was broken on purpose to confirm a test fails. One exception: no test fails when Drawer stops sending its exit-complete event. The machine then never leaves its closing state, and nothing visible shows it.
+  Every component's tests were mutation-checked: its behaviour was broken on purpose to confirm a test fails.
 
 - **e2e** (Playwright on the built Storybook) runs the keyboard and focus behaviour plus axe in three engines, for the components where the engines differ.
 - **Visual diffs** cover light, dark, right-to-left and 375 px.
 - Forced colours were checked only with Playwright's emulation, not in a real Windows High Contrast session.
 
-## Results (2026-12-18)
+## Results (2026-12-19)
 
 | Component           | Unit + axe | e2e engines               | Screen readers |
 | ------------------- | ---------- | ------------------------- | -------------- |
@@ -39,7 +39,7 @@ The target is WCAG 2.2 AA. Passing automated checks does not make a component ac
 | Combobox            | yes        | Chromium, Firefox, WebKit | not tested     |
 | ContextMenu         | yes        | Chromium, Firefox, WebKit | not tested     |
 | Dialog              | yes        | Chromium, Firefox, WebKit | not tested     |
-| Drawer              | yes        | –                         | not tested     |
+| Drawer              | yes        | Chromium, Firefox, WebKit | not tested     |
 | Field               | yes        | –                         | not tested     |
 | Fieldset            | yes        | –                         | not tested     |
 | Form + ErrorSummary | yes        | Chromium, Firefox, WebKit | not tested     |

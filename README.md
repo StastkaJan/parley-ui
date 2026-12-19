@@ -12,7 +12,7 @@ An accessible, styled React component library that you theme with plain CSS vari
 - [Web guidance](docs/web-guidance.md): browser target, accessibility, performance
 - [Contributing](CONTRIBUTING.md) · [Agent rules](AGENTS.md)
 
-Status: **1.0 release candidate**. Tiers A–C are built (45 components) and documented in Storybook. Every component is unit-tested with axe in Chromium; the 16 whose behaviour differs between engines also run end-to-end in Chromium, Firefox and WebKit. Screen-reader testing and the first npm release are still to do; see the Accessibility guide in Storybook.
+Status: **1.0 release candidate**. Tiers A–C are built (45 components) and documented in Storybook. Every component is unit-tested with axe in Chromium; the 17 whose behaviour differs between engines also run end-to-end in Chromium, Firefox and WebKit. Screen-reader testing and the first npm release are still to do; see the Accessibility guide in Storybook.
 
 ## Licence
 [MIT](LICENSE). The vendored Zag.js code keeps its MIT notice; see `THIRD_PARTY_NOTICES.md`.
