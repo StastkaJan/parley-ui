@@ -1,11 +1,19 @@
 import { render, screen } from "@testing-library/react"
+import { userEvent } from "@testing-library/user-event"
+import { useState } from "react"
 import { describe, expect, test } from "vitest"
 import { ParleyProvider, useLocale, useMessages } from "."
 import type { Messages } from "@parley-ui/core/messages"
+import tokens from "../../../styles/src/tokens.css?raw"
 
 function Close({ messages }: { messages?: Partial<Messages["common"]> }) {
   const m = useMessages("common", messages)
   return <button type="button">{m.close}</button>
+}
+
+function Loading() {
+  const m = useMessages("common")
+  return <p>{m.loading}</p>
 }
 
 function Locale() {
@@ -39,11 +47,13 @@ describe("ParleyProvider", () => {
       <ParleyProvider messages={{ common: { close: "Outer", loading: "Outer loading" } }} locale="cs-CZ">
         <ParleyProvider messages={{ common: { close: "Inner" } }} dir="rtl">
           <Close />
+          <Loading />
           <Locale />
         </ParleyProvider>
       </ParleyProvider>,
     )
     expect(screen.getByRole("button", { name: "Inner" })).toBeTruthy()
+    expect(screen.getByText("Outer loading")).toBeTruthy()
     expect(screen.getByRole("status").textContent).toBe("cs-CZ rtl")
   })
 
@@ -59,12 +69,67 @@ describe("ParleyProvider", () => {
     expect(getComputedStyle(wrapper).display).toBe("contents")
   })
 
-  test("no wrapper element without theme or dir", () => {
+  test("without theme or dir the wrapper carries neither attribute", () => {
     const { container } = render(
       <ParleyProvider locale="cs">
         <Close />
       </ParleyProvider>,
     )
-    expect(container.firstElementChild?.tagName).toBe("BUTTON")
+    const wrapper = container.firstElementChild as HTMLElement
+    expect(wrapper.hasAttribute("data-parley-theme")).toBe(false)
+    expect(wrapper.hasAttribute("dir")).toBe(false)
+  })
+
+  test("a theme scope inherits page token overrides and the forced colour scheme", () => {
+    document.documentElement.dataset.parleyColorScheme = "dark"
+    const { container } = render(
+      <>
+        <style>{`${tokens} :root { --parley-radius-md: 0px; }`}</style>
+        <ParleyProvider theme="acme">
+          <Close />
+        </ParleyProvider>
+      </>,
+    )
+    const inside = getComputedStyle(container.querySelector("button") as HTMLElement)
+    expect(inside.colorScheme).toBe("dark")
+    expect(inside.getPropertyValue("--parley-radius-md").trim()).toBe("0px")
+    delete document.documentElement.dataset.parleyColorScheme
+  })
+
+  test("toggling the theme keeps the children's state", async () => {
+    function Count() {
+      const [count, setCount] = useState(0)
+      return (
+        <button type="button" onClick={() => setCount(count + 1)}>
+          {`count ${count}`}
+        </button>
+      )
+    }
+    function App() {
+      const [dark, setDark] = useState(false)
+      return (
+        <>
+          <button type="button" onClick={() => setDark(!dark)}>
+            theme
+          </button>
+          <ParleyProvider {...(dark ? { theme: "dark" } : {})}>
+            <Count />
+          </ParleyProvider>
+        </>
+      )
+    }
+    render(<App />)
+    await userEvent.click(screen.getByRole("button", { name: "count 0" }))
+    await userEvent.click(screen.getByRole("button", { name: "theme" }))
+    expect(screen.getByRole("button", { name: "count 1" })).toBeTruthy()
+  })
+
+  test("a message passed as undefined keeps the fallback", () => {
+    render(
+      <ParleyProvider messages={{ common: { close: undefined as unknown as string } }}>
+        <Close messages={{ close: undefined as unknown as string }} />
+      </ParleyProvider>,
+    )
+    expect(screen.getByRole("button", { name: "Close" })).toBeTruthy()
   })
 })

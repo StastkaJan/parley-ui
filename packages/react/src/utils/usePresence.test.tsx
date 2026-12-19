@@ -40,6 +40,25 @@ describe("usePresence (motion proof)", () => {
     expect(onExitComplete).toHaveBeenCalledOnce()
   })
 
+  test("keepMounted keeps the closed content in the DOM, hidden", async () => {
+    function Kept() {
+      const [open, setOpen] = useState(true)
+      const p = usePresence({ present: open, keepMounted: true })
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(false)}>
+            close
+          </button>
+          {p.mounted && <div {...p.props} data-testid="content" />}
+        </>
+      )
+    }
+    render(<Kept />)
+    expect(screen.getByTestId("content").hidden).toBe(false)
+    await userEvent.click(screen.getByRole("button"))
+    await vi.waitFor(() => expect(screen.getByTestId("content").hidden).toBe(true))
+  })
+
   test("unmounts at once when there is no exit animation", async () => {
     function Plain() {
       const [open, setOpen] = useState(true)

@@ -1,7 +1,6 @@
 /* Global tokens. Override any of them on :root or inside [data-parley-theme="<name>"]. */
 @layer parley.base {
-  :root,
-  [data-parley-theme] {
+  :root {
     color-scheme: light dark;
 
     --parley-color-bg: light-dark(oklch(99% 0.003 260deg), oklch(17% 0.01 260deg));

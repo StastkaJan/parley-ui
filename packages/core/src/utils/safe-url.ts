@@ -1,6 +1,6 @@
-const ALLOWED = new Set(["http:", "https:", "mailto:"])
+const ALLOWED = new Set(["http:", "https:", "mailto:", "tel:"])
 
-/** Returns the URL when its protocol is http, https or mailto (or it is relative); otherwise undefined. */
+/** Returns the URL when its protocol is http, https, mailto or tel (or it is relative); otherwise undefined. */
 export function safeUrl(url: string | undefined | null): string | undefined {
   if (!url) return undefined
   try {

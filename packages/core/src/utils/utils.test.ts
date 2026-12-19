@@ -9,10 +9,16 @@ describe("cx", () => {
 })
 
 describe("safeUrl", () => {
-  test.each(["https://x.cz", "http://x.cz/a?b", "mailto:a@b.cz", "/path", "#hash", "?q=1", "relative/page"])(
-    "allows %s",
-    (url) => expect(safeUrl(url)).toBe(url),
-  )
+  test.each([
+    "https://x.cz",
+    "http://x.cz/a?b",
+    "mailto:a@b.cz",
+    "tel:+420123456789",
+    "/path",
+    "#hash",
+    "?q=1",
+    "relative/page",
+  ])("allows %s", (url) => expect(safeUrl(url)).toBe(url))
   test.each([
     "javascript:alert(1)",
     " javascript:alert(1)",
