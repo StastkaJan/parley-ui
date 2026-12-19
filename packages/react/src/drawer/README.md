@@ -54,5 +54,5 @@ Controlled and uncontrolled work through the machine's `open` / `defaultOpen`. `
 - Escape closes, the panel unmounts after the exit animation and focus returns; outside click, Done and × close it.
 - `onOpenChange` call list is exact: controlled `[true, false]`, uncontrolled once per open and close, a controlled drawer that ignores the request reports every Escape, a close without exit animation and a swipe close each report once.
 - `side` × `dir` sets the swipe direction (`data-swipe-direction`): bottom down, top up, start/end left/right flipped in right-to-left.
-- E2E (`e2e/drawer.spec.ts`): swipe closes an end drawer towards its edge in left-to-right and right-to-left, and a bottom drawer by its grabber; a swipe the other way does not, in Chromium, Firefox and WebKit.
+- E2E (`e2e/drawer.spec.ts`): focus moves in, Tab and Shift+Tab stay inside, Escape closes and returns focus to the trigger, axe while open; swipe closes an end drawer towards its edge in left-to-right and right-to-left, and a bottom drawer by its grabber; a swipe the other way does not, in Chromium, Firefox and WebKit.
 - Controlled; `side` anatomy and grabber; pass-through; messages; parts outside the root throw; axe closed and open.

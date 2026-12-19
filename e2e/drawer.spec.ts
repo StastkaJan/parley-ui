@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test"
-import { gotoStory } from "./helpers"
+import { expectNoAxeViolations, gotoStory } from "./helpers"
 
 async function swipe(page: Page, from: Locator, dx: number, dy: number): Promise<void> {
   await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)))
@@ -22,6 +22,31 @@ const cases: Array<[string, string, number]> = [
 ]
 
 test.describe("Drawer", () => {
+  test("keyboard: focus moves in, Tab and Shift+Tab stay inside, Escape closes and returns focus; axe open", async ({
+    page,
+  }) => {
+    await gotoStory(page, "components-drawer--default")
+    const trigger = page.getByRole("button", { name: "Filters" })
+    await trigger.focus()
+    await page.keyboard.press("Enter")
+    const drawer = page.getByRole("dialog", { name: "Filters" })
+    await expect(drawer).toBeVisible()
+    await expect(drawer.locator(":focus")).toHaveCount(1)
+    await expect(page.locator("#storybook-root")).toHaveAttribute("inert")
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press("Tab")
+      await expect(drawer.locator(":focus")).toHaveCount(1)
+    }
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press("Shift+Tab")
+      await expect(drawer.locator(":focus")).toHaveCount(1)
+    }
+    await expectNoAxeViolations(page)
+    await page.keyboard.press("Escape")
+    await expect(drawer).toBeHidden()
+    await expect(trigger).toBeFocused()
+  })
+
   for (const [name, story, sx] of cases) {
     test(`swipe: ${name} closes towards its edge, not away from it`, async ({ page }) => {
       await gotoStory(page, story)
