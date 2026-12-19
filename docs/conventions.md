@@ -18,7 +18,7 @@ packages/
     index.css                   imports all → parley-ui/styles.css
   react/src/
     provider/                   ParleyProvider (messages, locale, dir, theme scope), useMessages
-    utils/                      useControllableState (exported), usePresence (exit animations, internal)
+    utils/                      useControllableState (exported), usePresence (exit animations, internal), useFormReset (native form reset in both modes, internal)
     test/                       test helpers (expectNoAxeViolations)
     <name>/                     <Name>.tsx, <Name>.test.tsx, <Name>.stories.tsx, README.md, index.ts
     index.ts                    public exports (snapshot-tested)

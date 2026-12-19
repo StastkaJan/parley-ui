@@ -4,7 +4,7 @@ import * as select from "@zag-js/select"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, Fragment, use, useId, useMemo, type ComponentProps, type ReactNode } from "react"
 import { useField, useFieldLabelId } from "../field"
-import { useLocale, useMessages } from "../provider"
+import { useLocale, useMessages, useTheme } from "../provider"
 import { usePresence } from "../utils/usePresence"
 
 /** The item shape read when no `itemToString` / `itemToValue` / `isItemDisabled` is given. */
@@ -17,6 +17,7 @@ export interface SelectItem {
 interface SelectContextValue {
   api: select.Api
   messages: Messages["select"]
+  readOnly: boolean
 }
 
 const SelectContext = createContext<SelectContextValue | null>(null)
@@ -131,7 +132,7 @@ function Root<T = SelectItem>({
   const api = select.connect(service, normalizeProps) as select.Api
 
   return (
-    <SelectContext value={{ api, messages: m }}>
+    <SelectContext value={{ api, messages: m, readOnly }}>
       <div {...mergeProps(api.getRootProps(), { className: cx("parley-select", className) }, rest)}>
         {children}
         <select {...api.getHiddenSelectProps()}>
@@ -152,12 +153,13 @@ function Root<T = SelectItem>({
 
 /** The button that shows the value (or the `select.placeholder` message) and opens the list. `role="combobox"`. */
 function Trigger({ className, ...rest }: Omit<ComponentProps<"button">, "children">) {
-  const { api, messages } = useSelectContext("Trigger")
+  const { api, messages, readOnly } = useSelectContext("Trigger")
   const describedBy = useField()["aria-describedby"]
   return (
     <button
       {...mergeProps(
         api.getTriggerProps(),
+        { "aria-readonly": readOnly || undefined },
         describedBy ? { "aria-describedby": describedBy } : {},
         { className: cx("parley-select-trigger", className) },
         rest,
@@ -189,6 +191,7 @@ export interface SelectContentProps<T = SelectItem> extends Omit<ComponentProps<
 function Content<T = SelectItem>({ className, children, ref, ...rest }: SelectContentProps<T>) {
   const { api } = useSelectContext("Content")
   const presence = usePresence({ present: api.open })
+  const theme = useTheme()
   if (!presence.mounted) return null
   const renderItem = (item: T) => (
     <Fragment key={api.collection.getItemValue(item)}>
@@ -197,7 +200,7 @@ function Content<T = SelectItem>({ className, children, ref, ...rest }: SelectCo
   )
   return (
     <Portal>
-      <div {...api.getPositionerProps()} className="parley-select-positioner">
+      <div {...api.getPositionerProps()} className="parley-select-positioner" data-parley-theme={theme}>
         <div
           {...mergeProps(
             api.getContentProps(),

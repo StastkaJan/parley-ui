@@ -109,6 +109,40 @@ describe("Table", () => {
     await vi.waitFor(() => expect(screen.queryByRole("region")).toBeNull())
   })
 
+  test("stickyHeader with a max-block-size: vertical overflow makes it a focusable named region", async () => {
+    render(<Invoices stickyHeader style={{ maxBlockSize: "4rem" }} />)
+    const region = await screen.findByRole("region", { name: "Invoices" })
+    expect(region.scrollWidth).toBeLessThanOrEqual(region.clientWidth)
+    expect(region.tabIndex).toBe(0)
+  })
+
+  test("without a Caption: aria-label names the region only while it scrolls; with neither, a dev warning", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    try {
+      const table = (props: Partial<TableRootProps>) => (
+        <Table.Root data-testid="bare" style={{ inlineSize: "4rem" }} {...props}>
+          <Table.Body>
+            <Table.Row>
+              <Table.Cell style={{ whiteSpace: "nowrap" }}>A long cell that does not fit</Table.Cell>
+            </Table.Row>
+          </Table.Body>
+        </Table.Root>
+      )
+      const { rerender } = render(table({ "aria-label": "Orders" }))
+      await screen.findByRole("region", { name: "Orders" })
+      expect(warn).not.toHaveBeenCalled()
+      rerender(table({ "aria-label": "Orders", style: { inlineSize: "40rem" } }))
+      await vi.waitFor(() => expect(screen.queryByRole("region")).toBeNull())
+      expect(screen.getByTestId("bare").hasAttribute("aria-label")).toBe(false)
+      rerender(table({}))
+      await vi.waitFor(() =>
+        expect(warn).toHaveBeenCalledWith(expect.stringContaining("Add a Table.Caption or an aria-label")),
+      )
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
   test("pass-through: className, rest props and ref on every part", () => {
     const ref = createRef<HTMLDivElement>()
     const cellRef = createRef<HTMLTableCellElement>()

@@ -36,6 +36,8 @@ export const cs: Messages = {
   numberField: {
     increment: "Zvýšit",
     decrement: "Snížit",
+    tooHigh: (max) => `Zadejte nejvýše ${max}`,
+    tooLow: (min) => `Zadejte alespoň ${min}`,
   },
   spinner: {
     loading: "Načítání",
@@ -47,6 +49,7 @@ export const cs: Messages = {
     results: (count) =>
       count === 1 ? "1 výsledek" : count >= 2 && count <= 4 ? `${count} výsledky` : `${count} výsledků`,
     highlighted: (label, selected) => (selected ? `${label}, vybráno` : label),
+    required: "Vyberte možnost ze seznamu",
   },
   select: {
     placeholder: "Vyberte možnost",

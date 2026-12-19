@@ -24,6 +24,8 @@ A text input that filters a list of options as you type, with the list in a popu
 - **Groups:** `groupBy(item)` returns a group key; items render in groups with the key as a visible label that names the group.
 - **`multiple`:** the list stays open after a pick and the input clears for the next search; selected options show a check mark. The component does not show the selected values outside the list: render them from `value` (tags, a summary line).
 - **Forms:** with `name`, every selected value is submitted as `<input type="hidden" name value>`. The visible input has no name.
+- **`required`:** the form can't submit until a value is picked; typed text alone does not count. The input gets `aria-required="true"` and a custom validity message (`combobox.required`) while nothing is picked, not the native `required` attribute (that would check the typed text, which `multiple` clears after each pick).
+- **Form reset:** an uncontrolled `value` goes back to `defaultValue` and an uncontrolled `inputValue` to `defaultInputValue` (or the default value's text). Known limit: with both `defaultInputValue` and a changed value, the machine re-derives the text from the restored value.
 - Controlled and uncontrolled work for `value`, `inputValue` and `open`. Every part accepts `className`, rest props and `ref`; handlers merge with the machine's.
 
 ## Anatomy
@@ -76,10 +78,13 @@ Known risks to watch: VoiceOver on macOS has a history of not reading `aria-acti
 | `combobox.empty` | `No results` | Empty state, and its live announcement |
 | `combobox.results` | `(count) => "1 result" / "3 results"` | Live result count |
 | `combobox.highlighted` | `(label, selected) => "English, selected"` | Live announcement of the highlighted option |
+| `combobox.required` | `Choose an option from the list` | Validation message while `required` and nothing is picked (shown by `Form`) |
 
 ## Tests
 - Named and described by `Field`; ↓ opens and moves `aria-activedescendant`, skipping disabled; Enter picks, closes and keeps focus in the input.
 - Typing filters ignoring case and accents; empty state; Escape closes. Reopening after a filtered pick shows every item.
 - Clicking the toggle and options; disabled options can't be picked; `multiple` keeps the list open, submits hidden inputs, and the clear button empties the value.
+- `required`: a pick lets the form submit in `multiple` mode although the input is empty; typed text without a pick is invalid. Form reset restores the default value and text, and `defaultInputValue` over typed text.
+- `readOnly`: the input is read-only, the list does not open, the value stays. RTL: the provider's `dir` reaches the root, the input and the portalled list.
 - Groups are named; controlled `value`, `inputValue` and `open`; invalid and disabled from `Field`; pass-through; messages from the prop and the provider; parts outside the root throw; axe closed, open with groups and a selection, empty, invalid.
 - E2E (`e2e/combobox.spec.ts`): keyboard, typing, filtering, Escape, selection and axe while open, in Chromium, Firefox and WebKit.

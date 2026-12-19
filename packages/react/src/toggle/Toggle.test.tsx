@@ -83,6 +83,18 @@ describe("Toggle", () => {
     expect(screen.getByRole("button").getAttribute("aria-pressed")).toBe("false")
   })
 
+  test("an onClick that calls preventDefault stops the toggle", async () => {
+    const onPressedChange = vi.fn()
+    render(
+      <Toggle onClick={(event) => event.preventDefault()} onPressedChange={onPressedChange}>
+        Bold
+      </Toggle>,
+    )
+    await userEvent.click(screen.getByRole("button"))
+    expect(onPressedChange).not.toHaveBeenCalled()
+    expect(screen.getByRole("button").getAttribute("aria-pressed")).toBe("false")
+  })
+
   test("pass-through: className merges, rest props, onClick and ref reach the button", async () => {
     const ref = createRef<HTMLButtonElement>()
     const onClick = vi.fn()

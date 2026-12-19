@@ -14,13 +14,13 @@ A native `<form>` that runs the browser's constraint validation on submit and sh
 | `Form` | `messages?: Partial<Messages["formValidation"]>` + form props | `<form noValidate>`. `onSubmit` gets the native event and runs only when every control passes `checkValidity()`; call `preventDefault()` in it for client-side handling, or let it post |
 | `ErrorSummary` | `messages?: Partial<Messages["formValidation"]>`, `headingLevel?: 2 \| 3 \| 4 \| 5 \| 6` (default `2`) + div props | Renders nothing until a submit has failed and an error exists. Place it at the top of the form |
 
-**How errors reach `Field`.** On submit, `Form` calls `checkValidity()` on every control (so native `invalid` events and `setCustomValidity` keep working) and keeps a message per invalid control id. `Field.Root` reads the message for its control id from `Form`, marks the control `aria-invalid` and shows `Field.Error`. `Field.Error` shows its children, or the message when it has none. Each rendered `Field.Error` reports its text to `Form`, and `ErrorSummary` lists those texts in DOM order, each linking to the control.
+**How errors reach `Field`.** On submit, `Form` calls `checkValidity()` on every control (so native `invalid` events and `setCustomValidity` keep working) and keeps a message per invalid control id. `Field.Root` reads the message for its control id from `Form`, marks the control `aria-invalid` and shows `Field.Error`. `Field.Error` shows its children, or the message when it has none. Each rendered `Field.Error` reports its text to `Form`, and `ErrorSummary` lists those texts in DOM order, each linking to the control. An invalid control with an `id` but no `Field.Error` (a required `Checkbox`, a `Field` without `Field.Error`) is listed with its validation message.
 
 - **Message text:** `setCustomValidity("…")` text is used as is. Otherwise `formValidation.valueMissing(label)` for an empty required control and `formValidation.invalid(label)` for any other failure, where `label` is the `Field.Label` text without the required mark. Write specific text as `Field.Error` children ("Enter an email address like name@example.com").
-- **Server or app errors:** set `invalid` on `Field.Root` and give `Field.Error` children. After a submit they join the summary; when the summary appears, it takes focus.
+- **Server or app errors:** set `invalid` on `Field.Root` and give `Field.Error` children. After a submit they join the summary; when the summary appears, it takes focus. Every submit that leaves errors on screen focuses the summary again, also when the errors did not change.
 - **Fixing:** when a control with a native error changes, it is checked again; its error and link go away once it is valid. When no errors are left, the summary goes away. Reset clears everything.
 - Use `Field.Root controlId` (not `id` on the control) if you need a fixed id: errors are matched by that id.
-- Without an `ErrorSummary`, a failed submit focuses the first invalid control.
+- A failed submit focuses the first invalid control; a shown `ErrorSummary` then takes focus. So an invalid control the summary cannot list (no `id`) still gets focus.
 
 Every part accepts `className`, rest props and `ref`; `ErrorSummary` outside `Form` throws "ErrorSummary must be used inside Form".
 
@@ -55,6 +55,6 @@ Every part accepts `className`, rest props and `ref`; `ErrorSummary` outside `Fo
 
 ## Tests
 - Nothing before submit; a failed submit shows the summary with one link per error in DOM order, focuses it, and does not call `onSubmit`; errors reach the controls through Field.
-- Keyboard and click on a link focus the control without changing the URL; fixing removes errors; valid submit calls `onSubmit`; native `invalid` events and `setCustomValidity`; app errors after submit join the summary and take focus; a second failed submit refocuses; without a summary the first invalid control gets focus; reset.
+- Keyboard and click on a link focus the control without changing the URL; fixing removes errors; valid submit calls `onSubmit`; native `invalid` events and `setCustomValidity`; app errors after submit join the summary and take focus; a second failed submit refocuses, also with unchanged app errors; a control without `Field.Error` (required `Checkbox`) is listed and linked; a control the summary cannot list gets focus; without a summary the first invalid control gets focus; reset, also with app errors.
 - Messages from the prop and the provider; pass-through; outside `Form` throws; axe before submit, with the summary and after following a link.
 - E2E (`e2e/form.spec.ts`): submit, summary focus, links focus fields, fixing and a valid submit, axe in Chromium, Firefox and WebKit.

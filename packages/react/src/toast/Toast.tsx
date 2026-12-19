@@ -4,7 +4,7 @@ import * as toast from "@zag-js/toast"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { useId, type ReactNode } from "react"
 import { Button } from "../button"
-import { useLocale, useMessages } from "../provider"
+import { useLocale, useMessages, useTheme } from "../provider"
 
 /** Kind of toast; sets `data-type`. `loading` stays until updated. */
 export type ToastType = "info" | "success" | "warning" | "error" | "loading"
@@ -75,15 +75,22 @@ export interface ToasterProps {
 export function Toaster({ toaster, messages, className }: ToasterProps) {
   const { dir } = useLocale()
   const m = useMessages("toast", messages)
-  const service = useMachine(toast.group.machine, {
-    id: useId(),
-    store: toaster as unknown as toast.Store<ReactNode>,
-    dir,
-  })
+  const theme = useTheme()
+  const store = toaster as unknown as toast.Store<ReactNode>
+  const service = useMachine(toast.group.machine, { id: useId(), store, dir })
   const api = toast.group.connect(service, normalizeProps)
+  const hotkey = store.attrs.hotkey
+    .map((key) => key.replace(/Key|Digit/g, ""))
+    .map((key) => key[0]!.toUpperCase() + key.slice(1))
+    .join("+")
   return (
     <Portal>
-      <div {...api.getGroupProps()} aria-label={m.region} className={cx("parley-toaster", className)}>
+      <div
+        {...api.getGroupProps()}
+        aria-label={`${m.region} (${hotkey})`}
+        className={cx("parley-toaster", className)}
+        data-parley-theme={theme}
+      >
         {api.getToasts().map((actor, index) => (
           <ToastItem key={actor.id} actor={actor} index={index} parent={service} close={m.close} dir={dir} />
         ))}

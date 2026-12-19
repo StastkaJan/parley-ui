@@ -5,9 +5,15 @@ interface ParleyContextValue {
   messages: PartialMessages
   locale: string
   dir: "ltr" | "rtl" | undefined
+  theme: string | undefined
 }
 
-const ParleyContext = createContext<ParleyContextValue>({ messages: {}, locale: "en", dir: undefined })
+const ParleyContext = createContext<ParleyContextValue>({
+  messages: {},
+  locale: "en",
+  dir: undefined,
+  theme: undefined,
+})
 
 export interface ParleyProviderProps {
   /** Translations merged over the English defaults (and over any outer provider). */
@@ -16,7 +22,7 @@ export interface ParleyProviderProps {
   locale?: string | undefined
   /** Text direction for arrow keys and placement. Inherits from an outer provider. Machines do not read the page's `dir` attribute, so set this for right-to-left pages. */
   dir?: "ltr" | "rtl" | undefined
-  /** Sets `data-parley-theme` on the provider's `display: contents` wrapper, so a CSS theme applies only inside. */
+  /** Sets `data-parley-theme` on the provider's `display: contents` wrapper and on the portaled overlays inside, so a CSS theme applies only inside. Inherits from an outer provider. */
   theme?: string | undefined
   children?: ReactNode | undefined
 }
@@ -29,8 +35,9 @@ export function ParleyProvider({ messages, locale, dir, theme, children }: Parle
       messages: mergeMessages(parent.messages, messages),
       locale: locale ?? parent.locale,
       dir: dir ?? parent.dir,
+      theme: theme ?? parent.theme,
     }),
-    [parent, messages, locale, dir],
+    [parent, messages, locale, dir, theme],
   )
   return (
     <div data-parley-theme={theme} dir={dir} style={{ display: "contents" }}>
@@ -52,4 +59,9 @@ export function useMessages<K extends keyof Messages>(
 export function useLocale(): { locale: string; dir: "ltr" | "rtl" | undefined } {
   const { locale, dir } = use(ParleyContext)
   return { locale, dir }
+}
+
+/** The provider's theme name, for `data-parley-theme` on content portaled out of the provider's wrapper. */
+export function useTheme(): string | undefined {
+  return use(ParleyContext).theme
 }

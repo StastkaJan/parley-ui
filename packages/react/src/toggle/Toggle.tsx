@@ -43,7 +43,7 @@ export function Toggle({
       className={cx("parley-toggle", className)}
       onClick={(event) => {
         onClick?.(event)
-        setPressed(!pressed)
+        if (!event.defaultPrevented) setPressed(!pressed)
       }}
       {...rest}
     />

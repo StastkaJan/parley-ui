@@ -48,6 +48,7 @@ describe("Select", () => {
     expect(trigger().getAttribute("aria-haspopup")).toBe("listbox")
     expect(trigger().getAttribute("aria-expanded")).toBe("false")
     expect(trigger().textContent).toBe("Select an option")
+    expect(trigger().hasAttribute("aria-readonly")).toBe(false)
     expect(screen.queryByRole("listbox")).toBeNull()
   })
 
@@ -121,6 +122,26 @@ describe("Select", () => {
     await userEvent.click(trigger())
     await userEvent.click(option("Slovakia"))
     expect(form.checkValidity()).toBe(true)
+  })
+
+  test("readOnly: the trigger is aria-readonly, does not open, and the value stays", async () => {
+    render(<Example readOnly defaultValue={["cz"]} />)
+    expect(trigger().getAttribute("aria-readonly")).toBe("true")
+    await userEvent.click(trigger())
+    expect(screen.queryByRole("listbox")).toBeNull()
+    await userEvent.keyboard("{ArrowDown}{Enter}")
+    expect(screen.queryByRole("listbox")).toBeNull()
+    expect(formData().get("country")).toBe("cz")
+  })
+
+  test("RTL: dir from the provider reaches the root and the portalled list", async () => {
+    render(
+      <ParleyProvider dir="rtl">
+        <Example defaultOpen />
+      </ParleyProvider>,
+    )
+    expect(trigger().closest(".parley-select")!.getAttribute("dir")).toBe("rtl")
+    expect(listbox().getAttribute("dir")).toBe("rtl")
   })
 
   test("groups get their labels as names", async () => {

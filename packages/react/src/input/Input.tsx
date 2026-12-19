@@ -10,8 +10,15 @@ export interface InputProps extends Omit<ComponentProps<"input">, "type" | "size
 }
 
 /** A single-line text input. Inside `Field.Root` it takes its id, description, invalid, required and disabled state; explicit props win. */
-export function Input({ type = "text", size = "md", className, ...rest }: InputProps) {
-  const field = useField()
+export function Input({
+  type = "text",
+  size = "md",
+  className,
+  id,
+  "aria-describedby": describedBy,
+  ...rest
+}: InputProps) {
+  const field = useField({ id, "aria-describedby": describedBy, "aria-label": rest["aria-label"] })
   return (
     <input
       data-scope="input"

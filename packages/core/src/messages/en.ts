@@ -34,6 +34,8 @@ export const en = {
   numberField: {
     increment: "Increase",
     decrement: "Decrease",
+    tooHigh: (max: string) => `Enter ${max} or less`,
+    tooLow: (min: string) => `Enter ${min} or more`,
   },
   spinner: {
     loading: "Loading",
@@ -44,6 +46,7 @@ export const en = {
     empty: "No results",
     results: (count: number) => (count === 1 ? "1 result" : `${count} results`),
     highlighted: (label: string, selected: boolean) => (selected ? `${label}, selected` : label),
+    required: "Choose an option from the list",
   },
   select: {
     placeholder: "Select an option",

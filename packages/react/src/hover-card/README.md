@@ -17,7 +17,7 @@ A preview card for a link, such as a user profile or an article, shown when the 
 | `HoverCard.Arrow` | div props | Optional, first child of Content |
 
 ## Anatomy
-`[data-scope="hover-card"]` with `data-part` = `trigger` (`[data-state]`), `positioner` (`.parley-hover-card-positioner`), `content` (`.parley-hover-card[data-state][data-placement]`), `arrow` (`.parley-hover-card-arrow`), `arrow-tip`. The card scales from the trigger via `transform-origin: var(--transform-origin)`.
+`[data-scope="hover-card"]` with `data-part` = `trigger` (`[data-state]`), `positioner` (`.parley-hover-card-positioner`), `content` (`.parley-hover-card[data-state][data-placement]`), `arrow` (`.parley-hover-card-arrow`), `arrow-tip`. The card scales from the trigger via `transform-origin: var(--transform-origin)`. The positioner is portaled to `document.body` and carries the nearest `ParleyProvider` theme as `data-parley-theme`, so a theme scope still applies.
 
 ## Keyboard
 | Key | Action |
@@ -31,6 +31,7 @@ A preview card for a link, such as a user profile or an article, shown when the 
 - The link is a plain `<a href>`; the card is not linked to it with ARIA and has no role, so it is extra visual information only.
 - The pointer can move from the link onto the card without it closing.
 - An outside click closes it. Exit uses keyframes; `prefers-reduced-motion: reduce` removes the motion.
+- Known limit: the card does not cap its own height, because `overflow` would clip the arrow. Keep the content short, or put a scrolling element inside with `max-block-size: var(--available-height)`.
 
 ## Screen readers
 - On focus: "<link text>, link". The card is not announced. Known AT issues: not tested with a screen reader yet.
@@ -44,6 +45,7 @@ None: the card's text is the consumer's content, and the machine has no built-in
 ## Tests
 - A link; closed at start; hover opens it only after `openDelay`.
 - Focus opens it; Escape closes it with focus kept on the link; Tab away closes it.
-- Moving the pointer from the link onto the card keeps it open past `closeDelay`.
+- Moving the pointer from the link onto the card keeps it open past `closeDelay`; leaving the link keeps it open for `closeDelay` before it closes.
+- Right-to-left: the portaled card has `direction: rtl` from the provider.
 - Controlled and uncontrolled; pass-through with merged trigger handlers; an unsafe `href` is dropped; parts outside the root throw; axe closed and open.
 - E2E (`e2e/tooltip.spec.ts`): opens on hover and on focus, Escape, axe on the open state in Chromium, Firefox and WebKit.

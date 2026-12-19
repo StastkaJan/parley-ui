@@ -1,5 +1,14 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import { createContext, use, useId, useLayoutEffect, useRef, useState, type ComponentProps } from "react"
+import {
+  createContext,
+  use,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+} from "react"
 
 interface TableContextValue {
   captionId: string
@@ -24,7 +33,7 @@ export interface TableRootProps extends ComponentProps<"div"> {
   stickyHeader?: boolean | undefined
 }
 
-/** A scroll container around a `<table>`. When the table overflows, it becomes a focusable region named by the caption, so keyboard users can scroll it. */
+/** A scroll container around a `<table>`. When the table overflows, it becomes a focusable region named by the caption (or `aria-label`), so keyboard users can scroll it. */
 function Root({
   density = "comfortable",
   striped = false,
@@ -32,6 +41,7 @@ function Root({
   className,
   children,
   ref,
+  "aria-label": label,
   ...rest
 }: TableRootProps) {
   const captionId = useId()
@@ -48,6 +58,15 @@ function Root({
     return () => observer.disconnect()
   }, [])
 
+  const named = hasCaption || !!label || !!rest["aria-labelledby"]
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production" && overflowing && !named) {
+      console.warn(
+        "parley-ui: Table scrolls, so its root is a focusable region, and it has no name. Add a Table.Caption or an aria-label.",
+      )
+    }
+  }, [overflowing, named])
+
   return (
     <TableContext value={{ captionId, setHasCaption }}>
       <div
@@ -61,7 +80,7 @@ function Root({
         {...(overflowing && {
           role: "region",
           tabIndex: 0,
-          ...(hasCaption && { "aria-labelledby": captionId }),
+          ...(hasCaption ? { "aria-labelledby": captionId } : label && { "aria-label": label }),
         })}
         {...rest}
         ref={composeRefs(own, ref)}

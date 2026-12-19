@@ -14,7 +14,7 @@ A set of toggles that share one Tab stop: pick one (like radios) or several. Bui
 | `ToggleGroup.Root` | `aria-label` or `aria-labelledby` (required), `multiple?: boolean` (`false`), `value?: string[]`, `defaultValue?: string[]` (`[]`), `onValueChange?(value: string[])`, `orientation?: "horizontal" \| "vertical"` (`"horizontal"`), `loopFocus?: boolean` (`true`), `disabled?: boolean`, `variant?: "outline" \| "ghost"` (`"outline"`), `size?: "sm" \| "md" \| "lg"` (`"md"`) | `div`. A group without a name is a type error. `value` is controlled; `undefined` means uncontrolled. In single mode a second press on the on item turns it off (`[]`) |
 | `ToggleGroup.Item` | `value: string`, `disabled?: boolean` | `<button type="button">`. Children are the label; an icon-only item needs `aria-label` |
 
-Every part accepts `className`, rest props and `ref`; consumer event handlers are merged with the machine's. Arrow keys follow the `dir` from `ParleyProvider`.
+Every part accepts `className`, rest props and `ref`; consumer event handlers are merged with the machine's. An `id` on the Root or an Item is passed to the machine too, so focus and arrow keys keep working with it. Arrow keys follow the `dir` from `ParleyProvider`.
 
 ## Anatomy
 `div.parley-toggle-group[data-scope="toggle-group"][data-part="root"][data-orientation][role="radiogroup|group"]` > `button[data-scope="toggle-group"][data-part="item"][data-state="on|off"][data-variant][data-size]`
@@ -34,7 +34,8 @@ Arrow keys move focus only; they don't change the value.
 
 ## Accessibility
 - Single mode: `role="radiogroup"` with `role="radio"` items and `aria-checked`. `multiple`: `role="group"` with `aria-pressed` items.
-- Roving `tabindex` from the machine. Unlike the APG radio pattern, focus enters on the first item, not the checked one, and arrows don't check.
+- Roving `tabindex` from the machine. A disabled group is not a Tab stop.
+- **Deviation from the APG radio group pattern (single mode, on purpose; Zag's behaviour):** focus enters on the first item (or the one focused last), not the checked one; arrow keys move focus without checking; and pressing the checked item unchecks it, so the group can end with nothing selected. It behaves like a toolbar of toggles that happens to allow one. If you need real radio semantics, use RadioGroup.
 - Target height: `sm` 32px, `md` 40px, `lg` 48px. `:focus-visible` ring on each item; in `forced-colors` the on state uses `Highlight`.
 
 ## Screen readers
@@ -47,5 +48,5 @@ Arrow keys move focus only; they don't change the value.
 None. The group name and item labels come from the consumer.
 
 ## Tests
-- Unit: roles and names; keyboard script (Tab in, arrows with wrap, Home/End, Space/Enter, Tab out, re-entry); RTL; vertical and `loopFocus={false}`; disabled item and group; multiple; controlled and uncontrolled; pass-through; parts outside the root throw; axe single, multiple, ghost, disabled, focused.
+- Unit: roles and names; keyboard script (Tab in, arrows with wrap, Home/End, Space/Enter, Tab out, re-entry); RTL; vertical and `loopFocus={false}`; disabled item and group (a disabled group is skipped by Tab); consumer ids on root and items; multiple; controlled and uncontrolled; pass-through; parts outside the root throw; axe single, multiple, ghost, disabled, focused.
 - e2e (`e2e/toggle-group.spec.ts`, Chromium, Firefox, WebKit): the keyboard script, RTL and axe on the built stories.

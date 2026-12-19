@@ -19,7 +19,7 @@ Several related on/off choices under one legend, optionally with a "select all" 
 | `disabled` | `boolean` | `false` | Native `fieldset disabled`: every item and "select all" |
 | `selectAll` | `ReactNode` | | Label of a parent checkbox rendered first |
 
-Rest props, `className` and `ref` go on the `<fieldset>`. Each child `Checkbox` with a `value` takes `checked`, `name` and group `disabled` from the group; its own `disabled` still works per item. Items may be nested in other markup.
+Rest props, `className` and `ref` go on the `<fieldset>`. Each child `Checkbox` with a `value` takes `checked`, `name` and group `disabled` from the group; its own `disabled` still works per item. Items may be nested in other markup. A form reset goes back to the list of the first render (what the browser restores) and fires `onValueChange`: uncontrolled, the group follows; controlled, the parent decides, and if it keeps its value the items are set back to match `value`.
 
 **Select all:** checked when every item is, mixed when some are, unchecked when none are. Clicking selects every enabled item, or clears them when all enabled items are already checked. Disabled items keep their state. It has no `name`, so it is not submitted.
 
@@ -49,6 +49,6 @@ None. All text comes from the consumer.
 
 ## Tests
 - Group role named by the legend; items share `name`; Tab then Space toggles and reports the list.
-- Controlled: items follow `value`. Uncontrolled `defaultValue`.
+- Controlled: items follow `value`. Uncontrolled `defaultValue`; a form reset restores it; controlled, a reset reports the first list and the items follow `value` when the parent keeps it.
 - Select all: unchecked / mixed / checked, selects and clears enabled items only, is not in `FormData`.
 - `disabled` reaches every item; pass-through on the fieldset; axe with none, some and all checked, and disabled.

@@ -37,7 +37,7 @@
       rotate: -45deg;
     }
 
-    &[data-disabled] {
+    &:is([data-disabled], :has([data-part="select"]:disabled)) {
       opacity: 0.55;
     }
 

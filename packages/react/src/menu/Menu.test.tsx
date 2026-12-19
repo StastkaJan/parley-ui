@@ -306,6 +306,32 @@ describe("Menu", () => {
     expect(onValueChange).toHaveBeenCalledWith("date")
   })
 
+  test("Space and Enter on checkbox and radio items toggle them and keep the menu open", async () => {
+    render(
+      <Menu.Root>
+        <Menu.Trigger>View</Menu.Trigger>
+        <Menu.Content>
+          <Menu.CheckboxItem value="grid">Grid</Menu.CheckboxItem>
+          <Menu.RadioGroup defaultValue="name">
+            <Menu.GroupLabel>Sort by</Menu.GroupLabel>
+            <Menu.RadioItem value="name">Name</Menu.RadioItem>
+            <Menu.RadioItem value="date">Date</Menu.RadioItem>
+          </Menu.RadioGroup>
+        </Menu.Content>
+      </Menu.Root>,
+    )
+    await openWith("{Enter}", "View")
+    const grid = screen.getByRole("menuitemcheckbox", { name: "Grid" })
+    await userEvent.keyboard("{ }")
+    await userEvent.keyboard("{Enter}")
+    await userEvent.keyboard("{End}{Enter}")
+    await userEvent.keyboard("{ArrowUp}{ }")
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(menuEl("View").dataset.state).toBe("open")
+    expect(grid.getAttribute("aria-checked")).toBe("false")
+    expect(screen.getByRole("menuitemradio", { name: "Name" }).getAttribute("aria-checked")).toBe("true")
+  })
+
   test("controlled", async () => {
     const onOpenChange = vi.fn()
     function Controlled() {

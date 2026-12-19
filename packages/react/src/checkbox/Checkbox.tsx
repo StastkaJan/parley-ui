@@ -9,7 +9,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react"
-import { useControllableState } from "../utils"
+import { useControllableState, useFormReset } from "../utils"
 
 export interface CheckboxGroupContextValue {
   value: string[]
@@ -73,6 +73,7 @@ export function Checkbox({
     onChange: (next) => onCheckedChange?.(next === true),
   })
   const input = useRef<HTMLInputElement>(null)
+  useFormReset(input, state, inGroup ? undefined : setState)
   useLayoutEffect(() => {
     if (input.current) input.current.indeterminate = state === "indeterminate"
   }, [state])
@@ -105,6 +106,7 @@ export function Checkbox({
         data-scope="checkbox"
         data-part="control"
         data-state={dataState}
+        id={id}
         type="checkbox"
         checked={state === true}
         value={value}

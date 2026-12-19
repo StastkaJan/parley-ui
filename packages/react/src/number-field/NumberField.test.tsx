@@ -4,6 +4,7 @@ import { createRef, useState } from "react"
 import { describe, expect, test, vi } from "vitest"
 import { userEvent as realUser } from "vitest/browser"
 import { Field } from "../field"
+import { Form } from "../form"
 import { ParleyProvider } from "../provider"
 import { expectNoAxeViolations } from "../test/axe"
 import { NumberField, type NumberFieldProps } from "."
@@ -88,6 +89,49 @@ describe("NumberField", () => {
     await userEvent.tab()
     await expectValue("")
     expect(onValueChange).toHaveBeenLastCalledWith(null)
+  })
+
+  test("Enter with a value over max blocks a Form submit and shows the error; under min too", async () => {
+    const onSubmit = vi.fn((e: { preventDefault: () => void }) => e.preventDefault())
+    render(
+      <Form onSubmit={onSubmit}>
+        <Field.Root>
+          <Field.Label>Count</Field.Label>
+          <NumberField name="n" min={2} max={10} />
+          <Field.Error />
+        </Field.Root>
+      </Form>,
+    )
+    await userEvent.type(box(), "500{Enter}")
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(box()).toHaveAccessibleDescription("Enter 10 or less")
+    await userEvent.clear(box())
+    await userEvent.type(box(), "1{Enter}")
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(box()).toHaveAccessibleDescription("Enter 2 or more")
+    await userEvent.clear(box())
+    await userEvent.type(box(), "7{Enter}")
+    expect(onSubmit).toHaveBeenCalledOnce()
+  })
+
+  test("readOnly: arrows and Page keys do not change the value", async () => {
+    const onValueChange = vi.fn()
+    render(<Days readOnly onValueChange={onValueChange} />)
+    box().focus()
+    await userEvent.keyboard("{PageUp}{PageDown}{ArrowUp}")
+    await new Promise((r) => setTimeout(r, 50))
+    expect(box().value).toBe("30")
+    expect(onValueChange).not.toHaveBeenCalled()
+  })
+
+  test("form: the hidden input joins a form by id from outside it", () => {
+    render(
+      <>
+        <form id="trip" data-testid="trip" />
+        <NumberField aria-label="Days" name="days" defaultValue={30} form="trip" />
+      </>,
+    )
+    expect(new FormData(screen.getByTestId("trip") as HTMLFormElement).get("days")).toBe("30")
   })
 
   test("letters are rejected while typing", async () => {

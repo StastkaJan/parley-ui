@@ -21,18 +21,21 @@ test.describe("ScrollArea in a real browser", () => {
     await expectNoAxeViolations(page)
   })
 
-  test("forced colours: the bar stays shown and the thumb uses a system colour", async ({ page }) => {
+  test("forced colours: the custom bar is hidden and the viewport gets its native scrollbar back", async ({
+    page,
+    browserName,
+  }) => {
     await page.emulateMedia({ forcedColors: "active" })
     await gotoStory(page, "components-scrollarea--default")
-    const thumb = page.locator("[data-scope='scroll-area'][data-part='thumb']")
-    const canvasText = await page.evaluate(() => {
-      const probe = document.createElement("i")
-      probe.style.color = "CanvasText"
-      document.body.append(probe)
-      return getComputedStyle(probe).color
-    })
-    await expect(thumb).toHaveCSS("background-color", canvasText)
-    await expect(page.locator("[data-scope='scroll-area'][data-part='scrollbar']")).toHaveCSS("opacity", "1")
+    const bar = page.locator("[data-scope='scroll-area'][data-part='scrollbar']")
+    await expect(bar).toHaveCount(1)
+    await expect(bar).toBeHidden()
+    // Headless Playwright Firefox computes scrollbar-width: none for every element; headed Firefox gives auto.
+    if (browserName === "firefox") return
+    await expect(page.locator("[data-scope='scroll-area'][data-part='viewport']")).toHaveCSS(
+      "scrollbar-width",
+      "auto",
+    )
   })
 
   test("axe: no overflow, both axes, RTL and dark stories", async ({ page }) => {

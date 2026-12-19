@@ -53,7 +53,7 @@ Every PR that changes published behaviour carries a changeset (`pnpm changeset`)
 - **Publishing:**
   - npm trusted publishing (OIDC), with provenance.
   - A build job installs with `--ignore-scripts`, builds, checks and packs the tarball, but only when that version is not on npm yet.
-  - The publish job holds the OIDC token. It installs and builds nothing: it publishes the packed tarball and tags `parley-ui@<version>`.
+  - The publish job holds the OIDC token. It installs and builds nothing: it publishes the packed tarball. A separate tag job then pushes `parley-ui@<version>`; it also runs when the version is on npm but the tag is missing, so rerunning the workflow repairs a failed tag push. Rerun the failed run itself: a rerun keeps its original commit, while a later push's run would tag that later commit instead of the published one.
   - `parley-ui`, `@parley-ui/core` and `@parley-ui/styles` version together, so a change in core or styles bumps the published package.
   - Actions are pinned to full commit SHAs.
 - **Bootstrap, once before the first release:**

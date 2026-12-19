@@ -37,7 +37,7 @@ function Example({ invalid, ...props }: Partial<ComboboxRootProps<Language>> & {
   )
 }
 
-const input = () => screen.getByRole("combobox", { name: "Language" })
+const input = () => screen.getByRole<HTMLInputElement>("combobox", { name: "Language" })
 const listbox = () => screen.getByRole("listbox", { name: "Language" })
 const option = (name: string) => screen.getByRole("option", { name })
 const activeOption = () => document.getElementById(input().getAttribute("aria-activedescendant") ?? "")
@@ -125,6 +125,75 @@ describe("Combobox", () => {
     await userEvent.click(screen.getByRole("button", { name: "Clear value" }))
     expect(onValueChange).toHaveBeenLastCalledWith([], [])
     expect(new FormData(screen.getByTestId("form") as HTMLFormElement).getAll("lang")).toEqual([])
+  })
+
+  test("required, multiple: a pick lets the form submit although the input is empty", async () => {
+    render(<Example multiple required name="lang" />)
+    const form = screen.getByTestId("form") as HTMLFormElement
+    expect(input().getAttribute("aria-required")).toBe("true")
+    expect(input().required).toBe(false)
+    expect(form.checkValidity()).toBe(false)
+    expect(input().validationMessage).toBe("Choose an option from the list")
+    await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))
+    await userEvent.click(option("English"))
+    expect(input().value).toBe("")
+    expect(form.checkValidity()).toBe(true)
+    expect(new FormData(form).getAll("lang")).toEqual(["en"])
+  })
+
+  test("required, single: typed text without a pick is invalid", async () => {
+    render(<Example required name="lang" />)
+    const form = screen.getByTestId("form") as HTMLFormElement
+    await userEvent.type(input(), "zzz")
+    expect(form.checkValidity()).toBe(false)
+    await userEvent.clear(input())
+    await userEvent.type(input(), "eng")
+    await userEvent.click(option("English"))
+    expect(form.checkValidity()).toBe(true)
+  })
+
+  test("form reset restores the default value and text", async () => {
+    const onValueChange = vi.fn()
+    render(<Example name="lang" defaultValue={["cs"]} onValueChange={onValueChange} />)
+    const form = screen.getByTestId("form") as HTMLFormElement
+    expect(input().value).toBe("Čeština")
+    await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))
+    await userEvent.click(option("English"))
+    await waitClosed()
+    expect(new FormData(form).getAll("lang")).toEqual(["en"])
+    form.reset()
+    await vi.waitFor(() => expect(input().value).toBe("Čeština"))
+    expect(new FormData(form).getAll("lang")).toEqual(["cs"])
+    expect(onValueChange).toHaveBeenLastCalledWith(["cs"], [languages[0]])
+  })
+
+  test("form reset restores defaultInputValue over typed text", async () => {
+    render(<Example name="lang" defaultInputValue="Pol" />)
+    await userEvent.clear(input())
+    await userEvent.type(input(), "xyz")
+    ;(screen.getByTestId("form") as HTMLFormElement).reset()
+    await vi.waitFor(() => expect(input().value).toBe("Pol"))
+  })
+
+  test("readOnly: the input is read-only, the list does not open, and the value stays", async () => {
+    render(<Example readOnly name="lang" defaultValue={["en"]} />)
+    expect(input().readOnly).toBe(true)
+    await userEvent.click(screen.getByRole("button", { name: "Show suggestions" }))
+    input().focus()
+    await userEvent.keyboard("{ArrowDown}{Enter}")
+    expect(screen.queryByRole("listbox")).toBeNull()
+    expect(new FormData(screen.getByTestId("form") as HTMLFormElement).getAll("lang")).toEqual(["en"])
+  })
+
+  test("RTL: dir from the provider reaches the root, the input and the portalled list", async () => {
+    render(
+      <ParleyProvider dir="rtl">
+        <Example defaultOpen />
+      </ParleyProvider>,
+    )
+    expect(input().closest(".parley-combobox")!.getAttribute("dir")).toBe("rtl")
+    expect(input().getAttribute("dir")).toBe("rtl")
+    expect(listbox().getAttribute("dir")).toBe("rtl")
   })
 
   test("groups get their labels as names", async () => {

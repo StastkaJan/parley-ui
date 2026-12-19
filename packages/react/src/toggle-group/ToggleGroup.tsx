@@ -1,11 +1,12 @@
 import { cx } from "@parley-ui/core/utils"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import * as toggleGroup from "@zag-js/toggle-group"
-import { createContext, use, useId, type ComponentProps } from "react"
+import { createContext, use, useId, useLayoutEffect, useState, type ComponentProps } from "react"
 import { useLocale } from "../provider"
 
 interface ToggleGroupContextValue {
   api: ReturnType<typeof toggleGroup.connect>
+  itemIds: Map<string, string>
   variant: "outline" | "ghost"
   size: "sm" | "md" | "lg"
 }
@@ -60,8 +61,11 @@ function Root({
   ...rest
 }: ToggleGroupRootProps) {
   const { dir } = useLocale()
+  const id = useId()
+  const [itemIds] = useState(() => new Map<string, string>())
   const service = useMachine(toggleGroup.machine, {
-    id: useId(),
+    id,
+    ids: { root: rest.id, item: (item) => itemIds.get(item) ?? `toggle-group:${id}:${item}` },
     dir,
     multiple,
     value,
@@ -73,8 +77,15 @@ function Root({
   })
   const api = toggleGroup.connect(service, normalizeProps)
   return (
-    <ToggleGroupContext value={{ api, variant, size }}>
-      <div {...mergeProps(api.getRootProps(), { className: cx("parley-toggle-group", className) }, rest)} />
+    <ToggleGroupContext value={{ api, itemIds, variant, size }}>
+      <div
+        {...mergeProps(
+          api.getRootProps(),
+          disabled ? { tabIndex: -1 } : undefined,
+          { className: cx("parley-toggle-group", className) },
+          rest,
+        )}
+      />
     </ToggleGroupContext>
   )
 }
@@ -88,7 +99,13 @@ export interface ToggleGroupItemProps extends Omit<ComponentProps<"button">, "va
 
 /** One toggle in the group. An icon-only item needs `aria-label`. */
 function Item({ value, disabled, className, ...rest }: ToggleGroupItemProps) {
-  const { api, variant, size } = useToggleGroupContext("Item")
+  const { api, itemIds, variant, size } = useToggleGroupContext("Item")
+  if (rest.id) itemIds.set(value, rest.id)
+  else itemIds.delete(value)
+  useLayoutEffect(() => {
+    if (rest.id) itemIds.set(value, rest.id)
+    return () => void itemIds.delete(value)
+  }, [itemIds, value, rest.id])
   return (
     <button
       data-variant={variant}

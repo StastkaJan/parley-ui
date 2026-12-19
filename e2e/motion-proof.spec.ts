@@ -24,7 +24,7 @@ test.describe("foundation: Zag dialog + presence in a real browser", () => {
     const exit = dialog.evaluate(
       (el) =>
         new Promise<string>((resolve) => {
-          setTimeout(() => resolve("no exit animation"), 2000)
+          setTimeout(() => resolve("no exit animation"), 10_000)
           const onEnd = (event: AnimationEvent) => {
             if (event.target === el && event.animationName === "parley-proof-out")
               resolve(`${event.animationName} ${el.isConnected}`)

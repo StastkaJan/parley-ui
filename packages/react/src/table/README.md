@@ -43,7 +43,7 @@ A styled HTML table for tabular data, inside a scroll container.
 
 ## Accessibility
 - Native table semantics: the caption names the table, header cells have `scope`.
-- When the content overflows, a `ResizeObserver` turns the root into `role="region"` with `tabindex="0"`, named by the caption (`aria-labelledby`), so keyboard users can scroll it ([WCAG 2.1.1](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html), axe `scrollable-region-focusable`). When it fits again, the role and tab stop are removed. Without a `Table.Caption` the region has no name, so always add one.
+- When the content overflows, a `ResizeObserver` turns the root into `role="region"` with `tabindex="0"`, named by the caption (`aria-labelledby`), so keyboard users can scroll it ([WCAG 2.1.1](https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html), axe `scrollable-region-focusable`). When it fits again, the role and tab stop are removed. Without a `Table.Caption`, an `aria-label` on the root names the region (it is set only while the root is a region); with neither, the region has no name and a dev-only `console.warn` asks for a caption or `aria-label`.
 - Striped rows are a visual aid only; they carry no meaning.
 
 ## Screen readers
@@ -56,6 +56,6 @@ A styled HTML table for tabular data, inside a scroll container.
 None. All text comes from the consumer.
 
 ## Tests
-- Caption names the table; `scope` defaults per section and can be overridden; `aria-sort` passes through; variants and `numeric` reach data attributes and alignment.
+- Caption names the table; `stickyHeader` with a `max-block-size` overflows vertically and becomes a focusable named region; without a caption, `aria-label` names the region only while it scrolls, and with neither a dev warning fires; `scope` defaults per section and can be overridden; `aria-sort` passes through; variants and `numeric` reach data attributes and alignment.
 - Not a tab stop while it fits; a focusable region named by the caption while it overflows, removed again when it fits.
 - Pass-through on every part; parts outside the root throw; axe default, striped + compact + sticky, overflowing.

@@ -1,15 +1,6 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
 import type { Messages } from "@parley-ui/core/messages"
-import {
-  use,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentProps,
-} from "react"
+import { use, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react"
 import { useMessages } from "../provider"
 import { FormContext, type FormContextValue, type FormError } from "./context"
 
@@ -21,6 +12,9 @@ function labelText(control: Control): string {
   label?.querySelectorAll("[aria-hidden='true']").forEach((n) => n.remove())
   return label?.textContent.trim() || control.name
 }
+
+const byPosition = (a: FormError, b: FormError) =>
+  a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
 
 function validationMessage(control: Control, m: Messages["formValidation"]): string {
   if (control.validity.customError) return control.validationMessage
@@ -40,7 +34,6 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
   const [registered, setRegistered] = useState<FormError[]>([])
   const [submitted, setSubmitted] = useState(false)
   const [attempt, setAttempt] = useState(0)
-  const summaryRef = useRef(false)
 
   const register = useCallback<FormContextValue["register"]>(
     (id, error) =>
@@ -49,9 +42,7 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
         if (old?.message === error?.message && old?.node === error?.node) return prev
         const next = prev.filter((e) => e.id !== id)
         if (error) next.push({ id, ...error })
-        return next.sort((a, b) =>
-          a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
-        )
+        return next.sort(byPosition)
       }),
     [],
   )
@@ -67,10 +58,10 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
     }
     setErrors(found)
     setSubmitted(true)
+    setAttempt((n) => n + 1)
     if (!first) return onSubmit?.(event)
     event.preventDefault()
-    setAttempt((n) => n + 1)
-    if (!summaryRef.current) first.focus()
+    first.focus()
   }
 
   const handleChange: FormHandler<"onChange"> = (event) => {
@@ -88,10 +79,14 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
     setSubmitted(false)
   }
 
-  const value = useMemo<FormContextValue>(
-    () => ({ errors, register, shown: submitted ? registered : [], attempt, summaryRef }),
-    [errors, register, submitted, registered, attempt],
-  )
+  const value = useMemo<FormContextValue>(() => {
+    const unlisted = Object.entries(errors).flatMap(([id, message]) => {
+      const node = registered.some((e) => e.id === id) ? null : document.getElementById(id)
+      return node ? [{ id, message, node }] : []
+    })
+    const shown = submitted ? [...registered, ...unlisted].sort(byPosition) : []
+    return { errors, register, shown, attempt }
+  }, [errors, register, submitted, registered, attempt])
 
   return (
     <FormContext value={value}>
@@ -124,22 +119,15 @@ export interface ErrorSummaryProps extends ComponentProps<"div"> {
   headingLevel?: 2 | 3 | 4 | 5 | 6 | undefined
 }
 
-/** After a failed submit: a titled box that lists every `Field.Error` as a link to its control, and takes focus. Renders nothing while there are no errors. Place it at the top of `Form`. */
+/** After a failed submit: a titled box that lists every error (the `Field.Error` text, or the validation message of a control without one) as a link to its control, and takes focus. Renders nothing while there are no errors. Place it at the top of `Form`. */
 export function ErrorSummary({ messages, headingLevel = 2, className, ref, ...rest }: ErrorSummaryProps) {
   const form = use(FormContext)
   if (!form) throw new Error("ErrorSummary must be used inside Form")
   const m = useMessages("formValidation", messages)
   const Heading = `h${headingLevel}` as const
   const node = useRef<HTMLDivElement>(null)
-  const { shown, attempt, summaryRef } = form
+  const { shown, attempt } = form
   const visible = shown.length > 0
-
-  useLayoutEffect(() => {
-    summaryRef.current = true
-    return () => {
-      summaryRef.current = false
-    }
-  }, [summaryRef])
 
   useEffect(() => {
     if (visible) node.current?.focus()

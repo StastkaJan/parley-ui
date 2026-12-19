@@ -7,13 +7,16 @@ import {
   Fragment,
   use,
   useId,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type ComponentProps,
   type ReactNode,
 } from "react"
 import { useField, useFieldLabelId } from "../field"
-import { useLocale, useMessages } from "../provider"
+import { useLocale, useMessages, useTheme } from "../provider"
+import { useFormReset } from "../utils"
 import { usePresence } from "../utils/usePresence"
 
 /** The item shape read when no `itemToString` / `itemToValue` / `isItemDisabled` is given. */
@@ -26,6 +29,8 @@ export interface ComboboxItem {
 interface ComboboxContextValue {
   api: combobox.Api
   messages: Messages["combobox"]
+  required: boolean
+  reset: (() => void) | undefined
 }
 
 const ComboboxContext = createContext<ComboboxContextValue | null>(null)
@@ -78,7 +83,7 @@ export interface ComboboxRootProps<T = ComboboxItem> extends Omit<ComponentProps
   readOnly?: boolean | undefined
   /** Marks the input `aria-invalid`. Defaults to the surrounding `Field`. */
   invalid?: boolean | undefined
-  /** Marks the input `required`. Defaults to the surrounding `Field`. */
+  /** Blocks form submit until a value is picked (typed text alone does not count). Defaults to the surrounding `Field`. */
   required?: boolean | undefined
   /** Submits each selected value as a hidden input with this name. */
   name?: string | undefined
@@ -156,7 +161,6 @@ function Root<T = ComboboxItem>({
       disabled: disabled ?? !!field.disabled,
       readOnly,
       invalid: invalid ?? !!field["aria-invalid"],
-      required: required ?? !!field.required,
       positioning: { gutter: 4 },
       translations: {
         triggerLabel: m.toggle,
@@ -170,9 +174,17 @@ function Root<T = ComboboxItem>({
     } as Parameters<typeof useMachine<combobox.Machine<T>>>[1],
   )
   const api = combobox.connect(service, normalizeProps) as combobox.Api
+  const reset =
+    value === undefined || inputValue === undefined
+      ? () => {
+          if (value === undefined) service.context.set("value", service.context.initial("value"))
+          if (inputValue === undefined)
+            service.context.set("inputValue", service.context.initial("inputValue"))
+        }
+      : undefined
 
   return (
-    <ComboboxContext value={{ api, messages: m }}>
+    <ComboboxContext value={{ api, messages: m, required: required ?? !!field.required, reset }}>
       <div {...mergeProps(api.getRootProps(), { className: cx("parley-combobox", className) }, rest)}>
         {children}
         {name && api.value.map((v) => <input key={v} type="hidden" name={name} value={v} />)}
@@ -192,17 +204,25 @@ function Control({ className, ...rest }: ComponentProps<"div">) {
 }
 
 /** The editable text input (`role="combobox"`). Focus stays here; the list uses `aria-activedescendant`. */
-function Input({ className, ...rest }: Omit<ComponentProps<"input">, "value" | "defaultValue">) {
-  const { api } = useComboboxContext("Input")
+function Input({ className, ref, ...rest }: Omit<ComponentProps<"input">, "value" | "defaultValue">) {
+  const { api, messages, required, reset } = useComboboxContext("Input")
   const describedBy = useField()["aria-describedby"]
+  const input = useRef<HTMLInputElement>(null)
+  const missing = required && api.value.length === 0
+  useLayoutEffect(() => {
+    input.current?.setCustomValidity(missing ? messages.required : "")
+  }, [missing, messages.required])
+  useFormReset(input, null, reset)
   return (
     <input
       {...mergeProps(
         api.getInputProps(),
+        { "aria-required": required || undefined },
         describedBy ? { "aria-describedby": describedBy } : {},
         { className: cx("parley-combobox-input", className) },
         rest,
       )}
+      ref={composeRefs(input, ref)}
     />
   )
 }
@@ -258,6 +278,7 @@ export interface ComboboxContentProps<T = ComboboxItem> extends Omit<ComponentPr
 function Content<T = ComboboxItem>({ className, children, ref, ...rest }: ComboboxContentProps<T>) {
   const { api, messages } = useComboboxContext("Content")
   const presence = usePresence({ present: api.open })
+  const theme = useTheme()
   if (!presence.mounted) return null
   const renderItem = (item: T) => (
     <Fragment key={api.collection.getItemValue(item)}>
@@ -266,7 +287,7 @@ function Content<T = ComboboxItem>({ className, children, ref, ...rest }: Combob
   )
   return (
     <Portal>
-      <div {...api.getPositionerProps()} className="parley-combobox-positioner">
+      <div {...api.getPositionerProps()} className="parley-combobox-positioner" data-parley-theme={theme}>
         <div
           {...mergeProps(
             api.getContentProps(),

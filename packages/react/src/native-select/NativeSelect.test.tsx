@@ -62,7 +62,7 @@ describe("NativeSelect", () => {
     expect(screen.getByRole("status").textContent).toBe("sk")
   })
 
-  test("takes id, description, invalid, required and disabled from Field; its own id wins", () => {
+  test("takes id, description, invalid, required and disabled from Field; its own id wins and the label follows it", () => {
     const { rerender } = render(
       <Field.Root controlId="c" invalid required disabled>
         <Field.Label>Country</Field.Label>
@@ -81,9 +81,11 @@ describe("NativeSelect", () => {
       <Field.Root controlId="c">
         <Field.Label>Country</Field.Label>
         <NativeSelect id="own">{options}</NativeSelect>
+        <Field.Description>Where you live</Field.Description>
       </Field.Root>,
     )
-    expect(screen.getByRole("combobox").id).toBe("own")
+    expect(screen.getByRole("combobox", { name: /^Country/ }).id).toBe("own")
+    expect(screen.getByRole("combobox")).toHaveAccessibleDescription("Where you live")
   })
 
   test("pass-through: className on the wrapper, rest props and ref on the select", () => {

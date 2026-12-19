@@ -1,7 +1,7 @@
-import { cx } from "@parley-ui/core/utils"
-import { useCallback, useMemo, useState, type ComponentProps, type ReactNode } from "react"
+import { composeRefs, cx } from "@parley-ui/core/utils"
+import { useCallback, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react"
 import { Checkbox, CheckboxGroupContext, type CheckboxGroupContextValue } from "../checkbox/Checkbox"
-import { useControllableState } from "../utils"
+import { useControllableState, useFormReset } from "../utils"
 
 export interface CheckboxGroupProps extends Omit<ComponentProps<"fieldset">, "defaultValue" | "onChange"> {
   /** Visible group name, rendered as the `<legend>`. */
@@ -31,9 +31,12 @@ export function CheckboxGroup({
   selectAll,
   className,
   children,
+  ref,
   ...rest
 }: CheckboxGroupProps) {
   const [checked, setChecked] = useControllableState({ value, defaultValue, onChange: onValueChange })
+  const root = useRef<HTMLFieldSetElement>(null)
+  useFormReset(root, checked, setChecked)
   const [items, setItems] = useState<ReadonlyMap<string, boolean>>(new Map())
   const register = useCallback((item: string, itemDisabled: boolean) => {
     setItems((prev) => new Map(prev).set(item, itemDisabled))
@@ -75,6 +78,7 @@ export function CheckboxGroup({
       data-select-all={selectAll !== undefined || undefined}
       disabled={disabled || undefined}
       className={cx("parley-checkbox-group", className)}
+      ref={composeRefs(ref, root)}
       {...rest}
     >
       <legend data-scope="checkbox-group" data-part="legend">

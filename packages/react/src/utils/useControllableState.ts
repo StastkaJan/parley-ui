@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useInsertionEffect, useRef, useState } from "react"
 
 export interface UseControllableStateProps<T> {
   /** Controlled value. `undefined` means uncontrolled. */
@@ -9,7 +9,10 @@ export interface UseControllableStateProps<T> {
   onChange?: ((value: T) => void) | undefined
 }
 
-/** State that is controlled when `value` is defined and uncontrolled otherwise. Exported so consumers can build components the same way. */
+/**
+ * State that is controlled when `value` is defined and uncontrolled otherwise. Exported so consumers can build components the same way.
+ * In controlled mode, functional updates resolve against the `value` prop.
+ */
 export function useControllableState<T>({
   value,
   defaultValue,
@@ -29,7 +32,7 @@ export function useControllableState<T>({
   }, [controlled])
 
   const latest = useRef({ current, controlled, onChange })
-  useLayoutEffect(() => {
+  useInsertionEffect(() => {
     latest.current = { current, controlled, onChange }
   })
 

@@ -4,7 +4,7 @@ import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, use, useEffect, useId, type ComponentProps, type ReactNode } from "react"
 import { Button, type ButtonProps } from "../button"
 import type { Placement } from "../popover"
-import { useLocale } from "../provider"
+import { useLocale, useTheme } from "../provider"
 import { useControllableState } from "../utils"
 import { usePresence } from "../utils/usePresence"
 
@@ -34,7 +34,7 @@ export interface MenuRootProps {
   placement?: Placement | undefined
   /** Arrow keys wrap from the last item to the first and back. Default `false`. */
   loopFocus?: boolean | undefined
-  /** Close the whole menu after an item is chosen. Default `true`. */
+  /** Close the whole menu after a `Menu.Item` is chosen. Checkbox and radio items never close it. Default `true`. */
   closeOnSelect?: boolean | undefined
   /** Called with the `value` of the chosen item. */
   onSelect?: ((value: string) => void) | undefined
@@ -112,13 +112,14 @@ function TriggerItem({ className, children, ...rest }: ComponentProps<"div">) {
 function Content({ className, ref, ...rest }: ComponentProps<"div">) {
   const ctx = useMenuContext("Content")
   const { api } = ctx
+  const theme = useTheme()
   let root = ctx
   while (root.parent) root = root.parent
   const presence = usePresence({ present: api.open })
   if (!presence.mounted) return null
   return (
     <Portal>
-      <div {...api.getPositionerProps()} className="parley-menu-positioner">
+      <div {...api.getPositionerProps()} className="parley-menu-positioner" data-parley-theme={theme}>
         <div
           {...mergeProps(
             api.getContentProps(),
@@ -184,7 +185,7 @@ function Option({
   onCheckedChange: (checked: boolean) => void
 }) {
   const { api } = useMenuContext(type === "checkbox" ? "CheckboxItem" : "RadioItem")
-  const option = { type, value, checked, disabled, onCheckedChange }
+  const option = { type, value, checked, disabled, onCheckedChange, closeOnSelect: false }
   return (
     <div
       {...mergeProps(api.getOptionItemProps(option), { className: cx("parley-menu-item", className) }, rest)}

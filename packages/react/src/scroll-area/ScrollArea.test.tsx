@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { createRef } from "react"
 import { describe, expect, test, vi } from "vitest"
-import { userEvent as realKeys } from "vitest/browser"
+import { cdp, userEvent as realKeys } from "vitest/browser"
 import { ParleyProvider } from "../provider"
 import { expectNoAxeViolations } from "../test/axe"
 import { ScrollArea } from "."
@@ -83,6 +83,20 @@ describe("ScrollArea", () => {
       expect(document.querySelector("[data-part='scrollbar'][data-orientation='horizontal']")).toBeTruthy(),
     )
     expect(document.querySelector("[data-part='corner']")).toBeTruthy()
+  })
+
+  test("forced colours: the custom scrollbar is hidden and the viewport shows the native one", async () => {
+    await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] })
+    try {
+      render(<Log />)
+      await screen.findByRole("region", { name: "Build log" })
+      const bar = await vi.waitFor(() => document.querySelector<HTMLElement>("[data-part='scrollbar']")!)
+      expect(matchMedia("(forced-colors: active)").matches).toBe(true)
+      expect(getComputedStyle(bar).display).toBe("none")
+      expect(getComputedStyle(viewport()).scrollbarWidth).toBe("auto")
+    } finally {
+      await cdp().send("Emulation.setEmulatedMedia", { features: [] })
+    }
   })
 
   test("RTL: dir reaches the root", () => {

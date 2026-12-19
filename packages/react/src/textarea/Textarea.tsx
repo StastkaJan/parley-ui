@@ -10,8 +10,15 @@ export interface TextareaProps extends ComponentProps<"textarea"> {
 }
 
 /** A multi-line text input. Inside `Field.Root` it takes its id, description, invalid, required and disabled state; explicit props win. */
-export function Textarea({ size = "md", resize = "vertical", className, ...rest }: TextareaProps) {
-  const field = useField()
+export function Textarea({
+  size = "md",
+  resize = "vertical",
+  className,
+  id,
+  "aria-describedby": describedBy,
+  ...rest
+}: TextareaProps) {
+  const field = useField({ id, "aria-describedby": describedBy, "aria-label": rest["aria-label"] })
   return (
     <textarea
       data-scope="textarea"

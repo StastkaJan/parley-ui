@@ -74,7 +74,7 @@ describe("RadioGroup", () => {
 
   test("controlled: follows the value prop", async () => {
     function Controlled() {
-      const [value, setValue] = useState("short")
+      const [value, setValue] = useState<string | null>("short")
       return <Style value={value} onValueChange={(v) => v !== "detailed" && setValue(v)} />
     }
     render(<Controlled />)
@@ -120,6 +120,77 @@ describe("RadioGroup", () => {
     )
     await userEvent.click(radio("Detailed"))
     expect(new FormData(screen.getByRole("form") as HTMLFormElement).get("style")).toBe("detailed")
+  })
+
+  test("controlled value={null} clears the selection", async () => {
+    const onValueChange = vi.fn()
+    const { rerender } = render(<Style value="short" onValueChange={onValueChange} />)
+    expect(radio("Short")).toBeChecked()
+    rerender(<Style value={null} onValueChange={onValueChange} />)
+    for (const r of screen.getAllByRole("radio")) expect(r).not.toBeChecked()
+    expect(radio("Short").dataset.state).toBe("unchecked")
+    await userEvent.click(radio("Detailed"))
+    expect(onValueChange).toHaveBeenLastCalledWith("detailed")
+    expect(radio("Detailed")).not.toBeChecked()
+  })
+
+  test("a form reset restores the default value, and picking it again still reports", async () => {
+    const onValueChange = vi.fn()
+    render(
+      <form aria-label="Prefs">
+        <Style defaultValue="short" onValueChange={onValueChange} />
+        <button type="reset">Reset</button>
+      </form>,
+    )
+    await userEvent.click(radio("Detailed"))
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }))
+    expect(onValueChange).toHaveBeenLastCalledWith("short")
+    expect(radio("Short")).toBeChecked()
+    expect(radio("Short").dataset.state).toBe("checked")
+    expect(radio("Detailed").dataset.state).toBe("unchecked")
+    await userEvent.click(radio("Detailed"))
+    expect(radio("Detailed")).toBeChecked()
+    expect(onValueChange).toHaveBeenLastCalledWith("detailed")
+  })
+
+  test("a form reset back to nothing selected reports null", async () => {
+    const onValueChange = vi.fn()
+    render(
+      <form aria-label="Prefs">
+        <Style onValueChange={onValueChange} />
+        <button type="reset">Reset</button>
+      </form>,
+    )
+    await userEvent.click(radio("Detailed"))
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }))
+    expect(onValueChange).toHaveBeenLastCalledWith(null)
+    for (const r of screen.getAllByRole("radio")) expect(r).not.toBeChecked()
+  })
+
+  test("controlled: a form reset reports the first value, and the radios follow the prop when the parent keeps it", async () => {
+    const onValueChange = vi.fn()
+    const ui = (value: string) => (
+      <form aria-label="Prefs">
+        <Style value={value} onValueChange={onValueChange} />
+        <button type="reset">Reset</button>
+      </form>
+    )
+    const { rerender } = render(ui("short"))
+    rerender(ui("detailed"))
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }))
+    expect(onValueChange).toHaveBeenLastCalledWith("short")
+    await vi.waitFor(() => expect(radio("Detailed")).toBeChecked())
+    expect(radio("Short")).not.toBeChecked()
+  })
+
+  test("an option whose value is an empty string is not selected by default", () => {
+    render(
+      <RadioGroup.Root legend="Gift wrap">
+        <RadioGroup.Item value="" label="None" />
+        <RadioGroup.Item value="paper" label="Paper" />
+      </RadioGroup.Root>,
+    )
+    for (const r of screen.getAllByRole("radio")) expect(r).not.toBeChecked()
   })
 
   test("pass-through: Root on the fieldset; Item className on the label, rest and ref on the input", () => {

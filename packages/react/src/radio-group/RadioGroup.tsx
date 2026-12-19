@@ -1,10 +1,10 @@
-import { cx } from "@parley-ui/core/utils"
-import { createContext, use, useId, useMemo, type ComponentProps, type ReactNode } from "react"
-import { useControllableState } from "../utils"
+import { composeRefs, cx } from "@parley-ui/core/utils"
+import { createContext, use, useId, useMemo, useRef, type ComponentProps, type ReactNode } from "react"
+import { useControllableState, useFormReset } from "../utils"
 
 interface RadioGroupContextValue {
   name: string
-  value: string
+  value: string | null
   setValue: (value: string) => void
   disabled: boolean
   required: boolean
@@ -22,12 +22,12 @@ function useRadioGroupContext(part: string): RadioGroupContextValue {
 export interface RadioGroupRootProps extends Omit<ComponentProps<"fieldset">, "defaultValue" | "onChange"> {
   /** Visible group name, rendered as the `<legend>`. */
   legend: ReactNode
-  /** Controlled selected value. `""` means nothing is selected. */
-  value?: string | undefined
+  /** Controlled selected value. `null` means nothing is selected. */
+  value?: string | null | undefined
   /** Starting value when uncontrolled. */
-  defaultValue?: string | undefined
-  /** Called with the newly selected value. */
-  onValueChange?: ((value: string) => void) | undefined
+  defaultValue?: string | null | undefined
+  /** Called with the newly selected value, or `null` when a form reset clears the selection. */
+  onValueChange?: ((value: string | null) => void) | undefined
   /** Form field name shared by the radios. Defaults to a generated one. */
   name?: string | undefined
   /** Layout direction. Arrow keys work in both directions either way. */
@@ -44,7 +44,7 @@ export interface RadioGroupRootProps extends Omit<ComponentProps<"fieldset">, "d
 function Root({
   legend,
   value,
-  defaultValue = "",
+  defaultValue = null,
   onValueChange,
   name,
   orientation = "vertical",
@@ -53,10 +53,17 @@ function Root({
   invalid = false,
   className,
   children,
+  ref,
   ...rest
 }: RadioGroupRootProps) {
   const generatedName = useId()
-  const [current, setValue] = useControllableState({ value, defaultValue, onChange: onValueChange })
+  const [current, setValue] = useControllableState<string | null>({
+    value,
+    defaultValue,
+    onChange: onValueChange,
+  })
+  const root = useRef<HTMLFieldSetElement>(null)
+  useFormReset(root, current, setValue)
   const context = useMemo<RadioGroupContextValue>(
     () => ({ name: name ?? generatedName, value: current, setValue, disabled, required, invalid }),
     [name, generatedName, current, setValue, disabled, required, invalid],
@@ -70,6 +77,7 @@ function Root({
       data-invalid={invalid || undefined}
       disabled={disabled || undefined}
       className={cx("parley-radio-group", className)}
+      ref={composeRefs(ref, root)}
       {...rest}
     >
       <legend data-scope="radio-group" data-part="legend">
@@ -104,6 +112,7 @@ function Item({
   disabled = false,
   className,
   onChange,
+  ref,
   ...rest
 }: RadioGroupItemProps) {
   const ctx = useRadioGroupContext("Item")
@@ -113,6 +122,8 @@ function Item({
   const checked = ctx.value === value
   const state = checked ? "checked" : "unchecked"
   const isDisabled = disabled || ctx.disabled
+  const input = useRef<HTMLInputElement>(null)
+  useFormReset(input, checked)
   return (
     <label
       data-scope="radio-group"
@@ -138,6 +149,7 @@ function Item({
           onChange?.(event)
           if (event.target.checked) ctx.setValue(value)
         }}
+        ref={composeRefs(ref, input)}
         {...rest}
       />
       <span data-scope="radio-group" data-part="label" id={labelId}>
