@@ -1,3 +1,4 @@
+import type { Tone } from "../utils"
 import { cx } from "@parley-ui/core/utils"
 import { useId, type ComponentProps, type ReactNode } from "react"
 import { useLocale } from "../provider"
@@ -23,7 +24,7 @@ export interface MeterProps extends Omit<ComponentProps<"meter">, "value" | "min
   formatValue?: ((value: number, min: number, max: number) => string) | undefined
 }
 
-type Tone = "success" | "warning" | "danger"
+type MeterTone = Extract<Tone, "success" | "warning" | "danger">
 
 const clamp = (n: number, lo: number, hi: number) => Math.min(Math.max(n, lo), hi)
 
@@ -35,7 +36,7 @@ export function meterTone(
   lowProp?: number,
   highProp?: number,
   optimumProp?: number,
-): Tone | undefined {
+): MeterTone | undefined {
   if (lowProp === undefined && highProp === undefined && optimumProp === undefined) return undefined
   const top = Math.max(max, min)
   const v = clamp(value, min, top)

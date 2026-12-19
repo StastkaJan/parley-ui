@@ -73,5 +73,5 @@ export { ToggleGroup, type ToggleGroupItemProps, type ToggleGroupRootProps } fro
 export { Tooltip, type TooltipRootProps } from "./tooltip"
 export { VisuallyHidden, type VisuallyHiddenProps } from "./visually-hidden"
 export { ParleyProvider, useLocale, useMessages, type ParleyProviderProps } from "./provider"
-export { useControllableState, type UseControllableStateProps } from "./utils"
+export { useControllableState, type Tone, type UseControllableStateProps } from "./utils"
 export { cs, en, type MessageOverrides, type Messages, type PartialMessages } from "@parley-ui/core/messages"

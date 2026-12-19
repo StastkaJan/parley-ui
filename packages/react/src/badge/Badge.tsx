@@ -1,3 +1,4 @@
+import type { Tone } from "../utils"
 import { cx } from "@parley-ui/core/utils"
 import type { ComponentProps } from "react"
 
@@ -5,7 +6,7 @@ export interface BadgeProps extends ComponentProps<"span"> {
   /** Visual weight. */
   variant?: "solid" | "soft" | "outline" | undefined
   /** Colour role. */
-  tone?: "neutral" | "primary" | "danger" | "success" | "warning" | undefined
+  tone?: Extract<Tone, "neutral" | "primary" | "danger" | "success" | "warning"> | undefined
   /** Text size. */
   size?: "sm" | "md" | undefined
 }

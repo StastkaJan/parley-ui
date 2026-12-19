@@ -2,6 +2,7 @@ import {
   Button,
   Checkbox,
   Dialog,
+  Menu,
   ParleyProvider,
   Popover,
   Toaster,
@@ -9,6 +10,7 @@ import {
   useControllableState,
   useMessages,
   type Messages,
+  type Tone,
 } from "parley-ui"
 
 export function App() {
@@ -68,3 +70,22 @@ export function HandMadeStore() {
   // @ts-expect-error only createToaster makes a ToasterStore
   return <Toaster toaster={handMade} />
 }
+
+export function MenuTones() {
+  return (
+    <Menu.Root>
+      <Menu.Trigger>Actions</Menu.Trigger>
+      <Menu.Content>
+        <Menu.Item value="delete" tone="danger">
+          Delete
+        </Menu.Item>
+        {/* @ts-expect-error Menu.Item takes neutral and danger only */}
+        <Menu.Item value="star" tone="primary">
+          Star
+        </Menu.Item>
+      </Menu.Content>
+    </Menu.Root>
+  )
+}
+
+export const tones: Tone[] = ["neutral", "primary", "info", "success", "warning", "danger"]

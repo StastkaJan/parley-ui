@@ -1,11 +1,12 @@
+import type { Tone } from "../utils"
 import { cx } from "@parley-ui/core/utils"
 import type { MessageOverrides } from "@parley-ui/core/messages"
 import type { ComponentProps, ReactNode } from "react"
 import { useMessages } from "../provider"
 
-type Tone = "info" | "success" | "warning" | "danger"
+type AlertTone = Extract<Tone, "info" | "success" | "warning" | "danger">
 
-const icons: Record<Tone, ReactNode> = {
+const icons: Record<AlertTone, ReactNode> = {
   info: (
     <>
       <circle cx="8" cy="8" r="6.5" />
@@ -34,7 +35,7 @@ const icons: Record<Tone, ReactNode> = {
 
 export interface AlertRootProps extends ComponentProps<"div"> {
   /** Kind of message; sets the colour, the icon and the hidden tone name. */
-  tone?: Tone | undefined
+  tone?: AlertTone | undefined
   /** Overrides the `alert` messages. */
   messages?: MessageOverrides<"alert"> | undefined
 }
