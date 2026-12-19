@@ -45,10 +45,10 @@
     cursor: default;
 
     &[data-tone="danger"] {
-      --_tone: var(--parley-menu-item-color-danger, var(--parley-color-danger));
+      --_tone: var(--parley-menu-item-bg-danger, var(--parley-color-danger));
       --_tone-text: var(--parley-color-danger-text);
 
-      color: var(--_tone);
+      color: var(--parley-menu-item-color-danger, var(--parley-color-danger));
     }
 
     &[data-highlighted] {

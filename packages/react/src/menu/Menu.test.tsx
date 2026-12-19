@@ -472,6 +472,31 @@ describe("Menu", () => {
     error.mockRestore()
   })
 
+  test("CSS variables: danger text, danger highlight and the normal highlight are set separately", async () => {
+    const vars = {
+      "--parley-menu-item-color-danger": "rgb(1, 2, 3)",
+      "--parley-menu-item-bg-danger": "rgb(4, 5, 6)",
+      "--parley-menu-item-bg-highlighted": "rgb(7, 8, 9)",
+    }
+    const style = document.documentElement.style
+    for (const [name, value] of Object.entries(vars)) style.setProperty(name, value)
+    try {
+      render(<Example defaultOpen />)
+      const del = await vi.waitFor(() => item("Delete"))
+      expect(getComputedStyle(del).color).toBe("rgb(1, 2, 3)")
+      expect(getComputedStyle(del).backgroundColor).toBe("rgba(0, 0, 0, 0)")
+      await userEvent.hover(del)
+      await vi.waitFor(() => expect(del.hasAttribute("data-highlighted")).toBe(true))
+      expect(getComputedStyle(del).backgroundColor).toBe("rgb(4, 5, 6)")
+      const copy = item("Copy")
+      await userEvent.hover(copy)
+      await vi.waitFor(() => expect(copy.hasAttribute("data-highlighted")).toBe(true))
+      expect(getComputedStyle(copy).backgroundColor).toBe("rgb(7, 8, 9)")
+    } finally {
+      for (const name of Object.keys(vars)) style.removeProperty(name)
+    }
+  })
+
   test("axe: closed, open, and with an open submenu and options", async () => {
     render(<Nested />)
     await expectNoAxeViolations()

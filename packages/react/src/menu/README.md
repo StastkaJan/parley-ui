@@ -56,7 +56,7 @@ Focus stays on the menu; the highlighted item is announced through `aria-actived
 - Expected from the roles: the trigger as a collapsed menu button; on open the menu with its name, then the highlighted item; checkbox and radio items with their checked state. Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-menu-min-width`, `--parley-menu-padding`, `--parley-menu-radius`, `--parley-menu-bg`, `--parley-menu-shadow`, `--parley-menu-item-bg-highlighted`, `--parley-menu-item-color-danger`
+`--parley-menu-min-width`, `--parley-menu-padding`, `--parley-menu-radius`, `--parley-menu-bg`, `--parley-menu-shadow`, `--parley-menu-item-bg-highlighted`, `--parley-menu-item-color-danger` (text of a danger item), `--parley-menu-item-bg-danger` (background of a highlighted danger item)
 
 ## Messages
 None: item text is children and the menu is named by its trigger. The machine has no built-in text.
