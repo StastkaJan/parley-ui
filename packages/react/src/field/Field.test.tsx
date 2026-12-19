@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react"
 import { createRef } from "react"
+import { renderToString } from "react-dom/server"
 import { describe, expect, test, vi } from "vitest"
 import { Input } from "../input"
 import { ParleyProvider } from "../provider"
@@ -106,6 +107,58 @@ describe("Field", () => {
     )
     expect(screen.getByText("Email").getAttribute("for")).toBe("email")
     expect(screen.getByRole("textbox", { name: "Email" }).id).toBe("email")
+  })
+
+  test("server HTML: a control with its own id is named by the label through aria-labelledby", () => {
+    const container = document.createElement("div")
+    container.innerHTML = renderToString(
+      <Field.Root required>
+        <Field.Label>Email</Field.Label>
+        <Input id="email" />
+      </Field.Root>,
+    )
+    document.body.append(container)
+    try {
+      const input = container.querySelector("input")!
+      const label = container.querySelector("label")!
+      expect(label.getAttribute("for")).not.toBe("email")
+      expect(input.getAttribute("aria-labelledby")).toBe(label.id)
+      expect(input).toHaveAccessibleName("Email")
+    } finally {
+      container.remove()
+    }
+  })
+
+  test("the label names the control once; an own aria-label replaces aria-labelledby", () => {
+    render(
+      <>
+        <Field.Root>
+          <Field.Label>Email</Field.Label>
+          <Input />
+        </Field.Root>
+        <Field.Root>
+          <Input aria-label="Search" />
+        </Field.Root>
+      </>,
+    )
+    const [email, search] = screen.getAllByRole("textbox")
+    expect(email).toHaveAccessibleName("Email")
+    expect(email!.getAttribute("aria-labelledby")).toBe(screen.getByText("Email").id)
+    expect(search).toHaveAccessibleName("Search")
+    expect(search!.hasAttribute("aria-labelledby")).toBe(false)
+  })
+
+  test("without Field.Label there is no aria-labelledby, so an outside label still names the control", () => {
+    render(
+      <>
+        <label htmlFor="q">Query</label>
+        <Field.Root>
+          <Input id="q" />
+        </Field.Root>
+      </>,
+    )
+    expect(screen.getByRole("textbox")).toHaveAccessibleName("Query")
+    expect(screen.getByRole("textbox").hasAttribute("aria-labelledby")).toBe(false)
   })
 
   test("unmounting the description drops it from aria-describedby", () => {

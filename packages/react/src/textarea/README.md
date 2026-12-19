@@ -14,7 +14,7 @@ A multi-line text input.
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Font size and padding |
 | `resize` | `"none" \| "vertical"` | `"vertical"` | Whether the user can drag the height. `vertical` is CSS `resize: block`, behind `@supports` (not Baseline 2025: iOS has no handle) |
 
-Inside `Field.Root` it takes `id`, `aria-describedby`, `aria-invalid`, `required` and `disabled` from `useField()`; explicit props win. Its own `id` becomes the Field's control id, so the label follows it; its own `aria-describedby` ids come first, then the description and error, without duplicates. Rest props (`value`, `defaultValue`, `onChange`, `rows`, `maxLength`, …), `className` and `ref` go to the `<textarea>`. Controlled and uncontrolled work as on a native textarea. The height comes from `rows` (native default 2). It does not grow with its content: `field-sizing: content` is not Baseline yet.
+Inside `Field.Root` it takes `id`, `aria-labelledby` (unless it has its own `aria-label`), `aria-describedby`, `aria-invalid`, `required` and `disabled` from `useField()`; explicit props win. Its own `id` becomes the Field's control id, so the label follows it; its own `aria-describedby` ids come first, then the description and error, without duplicates. Rest props (`value`, `defaultValue`, `onChange`, `rows`, `maxLength`, …), `className` and `ref` go to the `<textarea>`. Controlled and uncontrolled work as on a native textarea. The height comes from `rows` (native default 2). It does not grow with its content: `field-sizing: content` is not Baseline yet.
 
 ## Anatomy
 `textarea.parley-textarea[data-scope="textarea"][data-part="root"][data-size][data-resize]`
