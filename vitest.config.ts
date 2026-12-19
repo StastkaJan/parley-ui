@@ -8,7 +8,13 @@ const vendor = "packages/core/src/vendor/zag"
 export default defineConfig({
   resolve: { alias: aliases },
   optimizeDeps: {
-    include: ["@internationalized/number", "@floating-ui/dom", "proxy-compare", "react-dom/server"],
+    include: [
+      "@internationalized/number",
+      "@floating-ui/dom",
+      "proxy-compare",
+      "react-dom/client",
+      "react-dom/server",
+    ],
   },
   test: {
     projects: [
