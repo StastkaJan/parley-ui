@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { createRef } from "react"
 import { describe, expect, test, vi } from "vitest"
+import { cdp } from "vitest/browser"
 import { ParleyProvider } from "../provider"
 import { expectNoAxeViolations } from "../test/axe"
 import { Button } from "."
@@ -57,6 +58,19 @@ describe("Button", () => {
     await userEvent.click(button)
     await userEvent.keyboard("{Enter}")
     expect(onClick).not.toHaveBeenCalled()
+  })
+
+  test("loading hides the label with opacity, which forced colors keep, and the name stays", async () => {
+    await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] })
+    try {
+      render(<Button loading>Save</Button>)
+      const button = screen.getByRole("button")
+      expect(matchMedia("(forced-colors: active)").matches).toBe(true)
+      expect(getComputedStyle(screen.getByText("Save")).opacity).toBe("0")
+      expect(button).toHaveAccessibleName("Save Loading")
+    } finally {
+      await cdp().send("Emulation.setEmulatedMedia", { features: [] })
+    }
   })
 
   test("loading keeps the width", () => {

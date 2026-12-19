@@ -108,7 +108,7 @@
       opacity: 1;
 
       & [data-part="label"] {
-        color: transparent;
+        opacity: 0;
       }
     }
 
