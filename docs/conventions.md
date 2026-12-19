@@ -48,7 +48,9 @@ A component not in this table needs its row added (owner OK) before work starts.
 
 - **Root:** render the semantic element. Spread rest props on the root and merge `className` with `cx()`. Accept `ref` as a prop (React 19, no `forwardRef`).
 - **Compound parts:** `Dialog.Trigger`, `Dialog.Content`… Each part accepts `className`, rest props and `ref`. Parts read context through `use<Name>Context()`, which throws `"<Part> must be used inside <Name>"`.
-- **Inputs with a wrapper** (Switch, Checkbox, Select, Slider, NumberField): `className` goes on the wrapper, rest props and `ref` on the native control. State it in the component README.
+- **Inputs with a wrapper** (Checkbox, Switch, RadioGroup.Item, NumberField, PasswordInput, NativeSelect, Meter, Progress): `className` and `style` go on the wrapper; `ref`, `id`, `aria-*` and every other prop (`name`, `value`, `required`, `onChange`, …) go on the control. Layout props style the box you see; everything a form, a script or assistive tech reads goes to the element that holds the value.
+- **Roots whose control is a separate part or several elements** (Select.Root, Combobox.Root, Slider, ScrollArea): `className`, `style`, `ref`, `id` and the other div props stay on the root; `aria-label`, `aria-labelledby` and `aria-describedby` go to the control (Select's trigger, Combobox's input, every Slider thumb; ScrollArea moves only the name, to its viewport). The Trigger and Input parts take their own `ref` and `id`; a range Slider has more than one thumb, so no single control could own the ref.
+- State the rule in the component README ("Wrapper rule").
 - **Stateful props** come as a trio: `value` / `defaultValue` / `onValueChange`, or `open` / `defaultOpen` / `onOpenChange`, `checked` / …. `undefined` means uncontrolled.
 - **Events:**
   - Change handlers are named `on<Thing>Change` and receive the new value only (Select and Combobox also pass the picked items). A details argument may be added later; that is not a breaking change.
