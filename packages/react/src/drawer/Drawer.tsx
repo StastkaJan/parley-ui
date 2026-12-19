@@ -188,11 +188,12 @@ export interface DrawerCloseButtonProps extends Omit<ComponentProps<"button">, "
 function CloseButton({ messages, className, ...rest }: DrawerCloseButtonProps) {
   const { api } = useDrawerContext("CloseButton")
   const m = useMessages("drawer", messages)
+  const id = useId()
   return (
     <Button
       {...(mergeProps(
         api.getCloseTriggerProps(),
-        { className: cx("parley-drawer-close", className) },
+        { id, "data-part": "close-button", className: cx("parley-drawer-close", className) },
         rest,
       ) as object)}
       iconOnly

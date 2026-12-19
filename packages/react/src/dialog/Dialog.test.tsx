@@ -48,6 +48,24 @@ const settle = async () => {
 const pastExit = () => new Promise((resolve) => setTimeout(resolve, 500))
 
 describe("Dialog", () => {
+  test("the corner close button and the close trigger have their own ids and data-parts; both close", async () => {
+    render(<Example />)
+    await userEvent.click(screen.getByRole("button", { name: "Edit profile" }))
+    await waitOpen()
+    const ids = [...document.querySelectorAll("[id]")].map((el) => el.id)
+    expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([])
+    const button = screen.getByRole("button", { name: "Close" })
+    const trigger = screen.getByRole("button", { name: "Cancel" })
+    expect(button.dataset.part).toBe("close-button")
+    expect(trigger.dataset.part).toBe("close-trigger")
+    await userEvent.click(button)
+    await waitClosed()
+    await userEvent.click(screen.getByRole("button", { name: "Edit profile" }))
+    await waitOpen()
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }))
+    await waitClosed()
+  })
+
   test("closed at start; the trigger opens it with name, description and focus inside", async () => {
     render(<Example />)
     expect(screen.queryByRole("dialog")).toBeNull()

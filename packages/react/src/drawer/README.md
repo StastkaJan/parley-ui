@@ -23,7 +23,7 @@ A panel that slides in from an edge of the screen. Built on the Zag `drawer` mac
 Controlled and uncontrolled work through the machine's `open` / `defaultOpen`. `onOpenChange` fires once per request (Zag's drawer reports a close again when the exit animation ends; Root drops that repeat). Every part accepts `className`, rest props and `ref`.
 
 ## Anatomy
-`[data-scope="drawer"]` with `data-part` = `trigger`, `backdrop` (`.parley-drawer-backdrop`), `positioner` (`.parley-drawer-positioner[data-side]`), `content` (`.parley-drawer[data-state][data-side]`), `grabber`, `grabber-indicator`, `title`, `description`, `body`, `footer`, `close-trigger`. The backdrop and positioner are portaled to `document.body` and carry the nearest `ParleyProvider` theme as `data-parley-theme`, so a theme scope still applies.
+`[data-scope="drawer"]` with `data-part` = `trigger`, `backdrop` (`.parley-drawer-backdrop`), `positioner` (`.parley-drawer-positioner[data-side]`), `content` (`.parley-drawer[data-state][data-side]`), `grabber`, `grabber-indicator`, `title`, `description`, `body`, `footer`, `close-trigger` (`CloseTrigger`), `close-button` (`CloseButton`, `.parley-drawer-close`, with its own id). The backdrop and positioner are portaled to `document.body` and carry the nearest `ParleyProvider` theme as `data-parley-theme`, so a theme scope still applies.
 
 ## Keyboard
 | Key | Action |

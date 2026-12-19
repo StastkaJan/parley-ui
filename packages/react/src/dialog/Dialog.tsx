@@ -167,11 +167,12 @@ export interface DialogCloseButtonProps extends Omit<ComponentProps<"button">, "
 function CloseButton({ messages, className, ...rest }: DialogCloseButtonProps) {
   const api = useDialogContext("CloseButton")
   const m = useMessages("dialog", messages)
+  const id = useId()
   return (
     <Button
       {...(mergeProps(
         api.getCloseTriggerProps(),
-        { className: cx("parley-dialog-close", className) },
+        { id, "data-part": "close-button", className: cx("parley-dialog-close", className) },
         rest,
       ) as object)}
       iconOnly
