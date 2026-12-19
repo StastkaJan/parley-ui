@@ -23,7 +23,7 @@ A short text label for a control, shown on hover after a delay and at once on ke
 | Key | Action |
 |---|---|
 | Tab onto the trigger | Shows the tooltip at once (keyboard focus only, not a mouse click) |
-| Escape | Hides it; focus stays on the trigger |
+| Escape | Hides it; focus stays on the trigger. Inside a Dialog, Drawer or Popover it closes only the tooltip; the next Escape closes the layer |
 | Tab away | Hides it |
 
 ## Accessibility
@@ -45,6 +45,7 @@ None: the tooltip text is the consumer's content, and the machine has no built-i
 ## Tests
 - Hidden at start; hover shows it only after `openDelay`; `aria-describedby` only while open.
 - Keyboard focus shows it at once; Escape hides it with focus kept on the trigger; Tab away hides it.
+- Inside a Dialog and inside a Popover, Escape closes only the tooltip and a second Escape closes the layer (a window capture-phase listener while open, since Zag's tooltip Escape runs after the layer's).
 - Moving the pointer from the trigger onto the content keeps it open past `closeDelay`; leaving the content hides it.
 - Only one tooltip open at a time; `disabled` never shows it.
 - Controlled and uncontrolled; pass-through with merged trigger handlers; parts outside the root throw; axe closed and open.
