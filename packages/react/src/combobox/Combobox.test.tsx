@@ -413,14 +413,20 @@ describe("Combobox", () => {
     expect(screen.getByRole("combobox", { name: "Spoken language" }).tagName).toBe("INPUT")
   })
 
-  test("inside a Field, the input is described by the Field's description first, then the Root's aria-describedby", () => {
+  test("inside a Field, the input is described by the Root's aria-describedby first, then the Field's description", () => {
     render(
       <>
         <p id="extra">Used for emails too.</p>
         <Example aria-describedby="extra" />
       </>,
     )
-    expect(input()).toHaveAccessibleDescription("The interface language. Used for emails too.")
+    expect(input()).toHaveAccessibleDescription("Used for emails too. The interface language.")
+  })
+
+  test("inside a Field, Field.Label names the input over a Root aria-label", () => {
+    render(<Example aria-label="Spoken language" />)
+    expect(input()).toBeTruthy()
+    expect(screen.queryByRole("combobox", { name: "Spoken language" })).toBeNull()
   })
 
   test("pass-through: className, rest props and ref on each part", async () => {

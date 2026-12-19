@@ -70,7 +70,7 @@ export function Slider({
   "aria-describedby": ariaDescribedBy,
   ...rest
 }: SliderProps) {
-  const field = useField()
+  const field = useField({ "aria-describedby": ariaDescribedBy })
   const fieldLabelId = useFieldLabelId()
   const isInvalid = invalid ?? !!field["aria-invalid"]
   const { dir } = useLocale()
@@ -125,8 +125,7 @@ export function Slider({
           <div
             key={index}
             {...mergeProps(api.getThumbProps({ index }), {
-              "aria-describedby":
-                [field["aria-describedby"], ariaDescribedBy].filter(Boolean).join(" ") || undefined,
+              "aria-describedby": field["aria-describedby"],
               "aria-invalid": isInvalid || undefined,
               onKeyDown: (event: KeyboardEvent) => crossAxis[event.key]?.(index),
             })}

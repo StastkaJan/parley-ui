@@ -286,6 +286,22 @@ describe("Slider", () => {
     expect(screen.getByRole("slider", { name: "Price Maximum" })).toBeTruthy()
   })
 
+  test("inside a Field, thumbs are described by the own aria-describedby first, then the Field's description", () => {
+    render(
+      <>
+        <p id="extra">Saved per device.</p>
+        <Field.Root>
+          <Field.Label>Speed</Field.Label>
+          <Slider aria-describedby="extra" />
+          <Field.Description>Words per second.</Field.Description>
+        </Field.Root>
+      </>,
+    )
+    expect(screen.getByRole("slider", { name: "Speed" })).toHaveAccessibleDescription(
+      "Saved per device. Words per second.",
+    )
+  })
+
   test("pass-through: className, rest props and ref on the root", () => {
     const ref = createRef<HTMLDivElement>()
     render(<Slider ref={ref} label="Volume" className="mine" data-testid="root" />)

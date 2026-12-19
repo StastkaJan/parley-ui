@@ -126,7 +126,7 @@ function Root<T = ComboboxItem>({
 }: ComboboxRootProps<T>) {
   const { dir } = useLocale()
   const m = useMessages("combobox", messages)
-  const field = useField()
+  const field = useField({ "aria-describedby": ariaDescribedBy })
   const labelId = useFieldLabelId()
   const [query, setQuery] = useState("")
   const all = useMemo(
@@ -203,8 +203,11 @@ function Root<T = ComboboxItem>({
         messages: m,
         required: required ?? !!field.required,
         reset,
-        label: { "aria-label": ariaLabel, ...(ariaLabelledBy && { "aria-labelledby": ariaLabelledBy }) },
-        describedBy: [field["aria-describedby"], ariaDescribedBy].filter(Boolean).join(" ") || undefined,
+        label: {
+          "aria-label": labelId ? undefined : ariaLabel,
+          ...(ariaLabelledBy && { "aria-labelledby": ariaLabelledBy }),
+        },
+        describedBy: field["aria-describedby"],
       }}
     >
       <div {...mergeProps(api.getRootProps(), { className: cx("parley-combobox", className) }, rest)}>

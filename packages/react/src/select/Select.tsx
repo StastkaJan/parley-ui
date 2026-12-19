@@ -98,7 +98,7 @@ function Root<T = SelectItem>({
 }: SelectRootProps<T>) {
   const { dir } = useLocale()
   const m = useMessages("select", messages)
-  const field = useField()
+  const field = useField({ "aria-describedby": ariaDescribedBy })
   const labelId = useFieldLabelId()
   const collection = useMemo(
     () =>
@@ -143,7 +143,7 @@ function Root<T = SelectItem>({
         messages: m,
         readOnly,
         label: { "aria-label": ariaLabel, ...(ariaLabelledBy && { "aria-labelledby": ariaLabelledBy }) },
-        describedBy: [field["aria-describedby"], ariaDescribedBy].filter(Boolean).join(" ") || undefined,
+        describedBy: field["aria-describedby"],
       }}
     >
       <div {...mergeProps(api.getRootProps(), { className: cx("parley-select", className) }, rest)}>
