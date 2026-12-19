@@ -55,7 +55,7 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
     submitter.current = null
     if (!target || document.activeElement !== document.body) return
     const usable = (el: Element | null | undefined): el is HTMLButtonElement =>
-      !!el?.isConnected && (el as HTMLButtonElement).type === "submit" && !(el as HTMLButtonElement).disabled
+      !!el?.isConnected && (el as HTMLButtonElement).type === "submit" && !el.matches(":disabled")
     const button = usable(target.button) ? target.button : [...target.form.elements].find(usable)
     button?.focus()
   }, [])

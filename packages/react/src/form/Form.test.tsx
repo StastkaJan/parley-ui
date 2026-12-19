@@ -52,7 +52,7 @@ function Server() {
   )
 }
 
-function Later({ pattern }: { pattern?: "disable" | "remount" }) {
+function Later({ pattern }: { pattern?: "disable" | "remount" | "fieldset" }) {
   const [taken, setTaken] = useState(false)
   const [pending, setPending] = useState(false)
   return (
@@ -63,7 +63,7 @@ function Later({ pattern }: { pattern?: "disable" | "remount" }) {
         setPending(true)
         setTimeout(() => {
           setTaken(false)
-          if (pattern !== "disable") setPending(false)
+          if (pattern !== "disable" && pattern !== "fieldset") setPending(false)
         }, 50)
       }}
     >
@@ -73,14 +73,16 @@ function Later({ pattern }: { pattern?: "disable" | "remount" }) {
         <Input defaultValue="ada" />
         <Field.Error>That username is taken</Field.Error>
       </Field.Root>
-      <Button
-        type="submit"
-        key={pattern === "remount" && pending ? "busy" : "idle"}
-        disabled={pattern === "disable" && pending}
-      >
-        Send
-      </Button>
-      {pattern === "disable" && <Button type="submit">Save draft</Button>}
+      <fieldset disabled={pattern === "fieldset" && pending}>
+        <Button
+          type="submit"
+          key={pattern === "remount" && pending ? "busy" : "idle"}
+          disabled={pattern === "disable" && pending}
+        >
+          Send
+        </Button>
+      </fieldset>
+      {(pattern === "disable" || pattern === "fieldset") && <Button type="submit">Save draft</Button>}
     </Form>
   )
 }
@@ -251,6 +253,16 @@ describe("Form + ErrorSummary", () => {
 
   test("focus return: a submitter disabled while pending falls back to the first enabled submit button", async () => {
     render(<Later pattern="disable" />)
+    const send = screen.getByRole("button", { name: "Send" })
+    await userEvent.click(send)
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    await userEvent.click(send)
+    await vi.waitFor(() => expect(summary()).toBeNull())
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Save draft" }))
+  })
+
+  test("focus return: a submitter in a fieldset disabled while pending falls back to an enabled submit button outside it", async () => {
+    render(<Later pattern="fieldset" />)
     const send = screen.getByRole("button", { name: "Send" })
     await userEvent.click(send)
     await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
