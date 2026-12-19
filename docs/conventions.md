@@ -111,7 +111,7 @@ Split these into parts or slots.
 
 ## 7. Tests
 
-**Unit tests** (Vitest browser mode + Testing Library + `user-event`, in `<Name>.test.tsx`). Each component, at minimum:
+**Unit tests** (Vitest browser mode + Testing Library + `user-event`, in `<Name>.test.tsx`). After a native form reset, wait (`vi.waitFor` or a tick) before asserting: form controls handle `reset` in a timer, so a bare `act(() => form.reset())` also warns about an update outside `act`. Each component, at minimum:
 1. **Renders** with its accessible name and role (`getByRole(role, { name })`).
 2. **Keyboard:** runs the README keyboard table with `user-event`, asserting `document.activeElement` and `aria-*` after each key. The start state is asserted first.
 3. **Controlled + uncontrolled:** both work (stateful components).
