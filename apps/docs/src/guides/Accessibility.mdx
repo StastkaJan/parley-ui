@@ -89,3 +89,4 @@ Start with Combobox: its README has a 9-step script. Each README's **Screen read
 - A Menu closes on Tab and returns focus to the trigger; APG moves focus to the next element.
 - ContextMenu opens with Shift+F10 through the browser's `contextmenu` event, so it depends on the browser. Under Playwright it was confirmed only in Chromium.
 - Accordion panels close without animation.
+- Unit tests run in Chromium only. A trial run of the unit tests in WebKit failed three: ContextMenu Shift+F10, ContextMenu submenu arrow keys, and the Fieldset Tab walk. Not yet investigated: they may be test timing or real WebKit differences. (The Button forced-colours unit test uses a Chromium-only protocol by design.)
