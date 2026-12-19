@@ -36,6 +36,23 @@ describe("Avatar", () => {
     expect(screen.queryByRole("img", { name: "Jana" })).toBeNull()
   })
 
+  test("consumer ids on root and image: removing the image still shows the fallback", async () => {
+    function Photo({ image }: { image: boolean }) {
+      return (
+        <Avatar.Root id="jana">
+          {image && <Avatar.Image id="jana-photo" src={ok} alt="Jana" />}
+          <Avatar.Fallback>JN</Avatar.Fallback>
+        </Avatar.Root>
+      )
+    }
+    const { rerender } = render(<Photo image />)
+    await vi.waitFor(() => expect(screen.getByRole("img", { name: "Jana" })).toBeVisible())
+    expect(screen.getByRole("img").id).toBe("jana-photo")
+    expect(screen.getByText("JN")).not.toBeVisible()
+    rerender(<Photo image={false} />)
+    await vi.waitFor(() => expect(screen.getByText("JN")).toBeVisible())
+  })
+
   test("anatomy and pass-through", () => {
     const ref = createRef<HTMLSpanElement>()
     render(

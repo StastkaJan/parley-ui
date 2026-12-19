@@ -11,11 +11,11 @@ A user image with a fallback (initials or an icon) shown while it loads or when 
 
 | Part | Props | Notes |
 |---|---|---|
-| `Avatar.Root` | `size?: "sm" \| "md" \| "lg"` (`"md"`), `shape?: "circle" \| "square"` (`"circle"`), `onStatusChange?(status: "loading" \| "loaded" \| "error")` | `span` |
+| `Avatar.Root` | `size?: "sm" \| "md" \| "lg"` (`"md"`), `shape?: "circle" \| "square"` (`"circle"`), `onStatusChange?(status: "loaded" \| "error")` | `span` |
 | `Avatar.Image` | `src: string`, `alt: string` | Hidden until loaded. `alt=""` when the name is already shown next to it |
 | `Avatar.Fallback` | children | Shown while loading and on error. An icon-only fallback needs `aria-label` |
 
-Every part accepts `className`, rest props and `ref`; consumer event handlers are merged with the machine's.
+Every part accepts `className`, rest props and `ref`; consumer event handlers are merged with the machine's. An `id` on the Root or Image is passed to the machine, which finds those elements by id.
 
 ## Anatomy
 `span.parley-avatar[data-scope="avatar"][data-part="root"][data-size][data-shape]` > `img[data-part="image"][data-state="visible|hidden"]`, `span[data-part="fallback"][data-state="visible|hidden"]`
@@ -36,5 +36,5 @@ Not interactive.
 None.
 
 ## Tests
-- Fallback while loading, image after load, fallback stays on error; `onStatusChange`.
+- Fallback while loading, image after load, fallback stays on error; `onStatusChange`; with consumer ids on Root and Image, removing the image shows the fallback again.
 - Anatomy and pass-through; parts outside the root throw; axe in loading, loaded and error.

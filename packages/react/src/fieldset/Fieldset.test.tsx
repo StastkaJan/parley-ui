@@ -2,8 +2,13 @@ import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { createRef } from "react"
 import { describe, expect, test, vi } from "vitest"
+import { Checkbox } from "../checkbox"
 import { Field } from "../field"
 import { Input } from "../input"
+import { NativeSelect } from "../native-select"
+import { PasswordInput } from "../password-input"
+import { RadioGroup } from "../radio-group"
+import { Switch } from "../switch"
 import { expectNoAxeViolations } from "../test/axe"
 import { Fieldset } from "."
 
@@ -24,6 +29,30 @@ function Example(props: { invalid?: boolean; disabled?: boolean }) {
     </Fieldset.Root>
   )
 }
+
+function Controls({ disabled }: { disabled: boolean }) {
+  return (
+    <>
+      <Checkbox label="Gift wrap" disabled={disabled} />
+      <Switch label="Express" disabled={disabled} />
+      <RadioGroup.Root legend="Speed" disabled={disabled}>
+        <RadioGroup.Item value="fast" label="Fast" />
+      </RadioGroup.Root>
+      <NativeSelect aria-label="Country" disabled={disabled}>
+        <option>Czechia</option>
+      </NativeSelect>
+      <PasswordInput aria-label="Password" disabled={disabled} />
+    </>
+  )
+}
+
+const wrappers =
+  ".parley-checkbox, .parley-switch, .parley-radio, .parley-native-select, .parley-password-input"
+const looks = (root: HTMLElement) =>
+  [...root.querySelectorAll(wrappers)].map((el) => {
+    const style = getComputedStyle(el)
+    return `${el.className} ${style.opacity} ${style.cursor}`
+  })
 
 describe("Fieldset", () => {
   test("a group named by its legend and described by its description", () => {
@@ -110,5 +139,26 @@ describe("Fieldset", () => {
     await expectNoAxeViolations()
     rerender(<Example disabled />)
     await expectNoAxeViolations()
+  })
+
+  test("controls disabled by a disabled fieldset look like controls with their own disabled", () => {
+    render(
+      <>
+        <div data-testid="own">
+          <Controls disabled />
+        </div>
+        <div data-testid="enabled">
+          <Controls disabled={false} />
+        </div>
+        <Fieldset.Root disabled data-testid="inherited">
+          <Fieldset.Legend>Shipping</Fieldset.Legend>
+          <Controls disabled={false} />
+        </Fieldset.Root>
+      </>,
+    )
+    const own = looks(screen.getByTestId("own"))
+    expect(own).toHaveLength(5)
+    expect(looks(screen.getByTestId("enabled"))).not.toEqual(own)
+    expect(looks(screen.getByTestId("inherited"))).toEqual(own)
   })
 })

@@ -103,9 +103,32 @@ describe("CheckboxGroup", () => {
     expect(new FormData(screen.getByRole("form") as HTMLFormElement).getAll("toppings")).toEqual(["cheese"])
   })
 
-  test("disabled disables every item and select all", () => {
+  test("a form reset restores the default list", async () => {
+    const onValueChange = vi.fn()
+    render(
+      <form aria-label="Order">
+        <Toppings selectAll="All" defaultValue={["ham"]} onValueChange={onValueChange} />
+        <button type="reset">Reset</button>
+      </form>,
+    )
+    await userEvent.click(box("Cheese"))
+    await userEvent.click(box("Ham"))
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }))
+    expect(box("Ham")).toBeChecked()
+    expect(box("Cheese")).not.toBeChecked()
+    expect(box("All")).toBePartiallyChecked()
+    await userEvent.click(box("Ham"))
+    expect(onValueChange).toHaveBeenLastCalledWith([])
+    expect(box("Ham")).not.toBeChecked()
+  })
+
+  test("disabled disables every item and select all, on the input itself and its data-disabled hook", () => {
     render(<Toppings disabled selectAll="All" />)
-    for (const name of ["All", "Cheese", "Ham", "Olives"]) expect(box(name)).toBeDisabled()
+    for (const name of ["All", "Cheese", "Ham", "Olives"]) {
+      expect(box(name)).toBeDisabled()
+      expect(box(name).hasAttribute("disabled")).toBe(true)
+      expect(box(name).closest("label")?.dataset.disabled).toBe("true")
+    }
   })
 
   test("pass-through: className, rest props and ref on the fieldset", () => {

@@ -40,6 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       publish: ${{ steps.published.outputs.publish }}
+      tagged: ${{ steps.published.outputs.tagged }}
       version: ${{ steps.published.outputs.version }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -56,6 +57,11 @@ jobs:
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
             echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -n "$(git ls-remote --tags origin "refs/tags/parley-ui@$version")" ]; then
+            echo "tagged=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "tagged=false" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.published.outputs.publish == 'true'
         run: |
@@ -77,7 +83,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: npm
     permissions:
-      contents: write
+      contents: read
       id-token: write
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -90,6 +96,16 @@ jobs:
           name: tarball
           path: out
       - run: npm publish out/*.tgz --provenance --access public
+
+  # Runs after a publish, and also when the version is already on npm but its tag is missing (a failed tag push).
+  tag:
+    needs: [build, publish]
+    if: always() && needs.build.result == 'success' && needs.build.outputs.tagged == 'false' && (needs.publish.result == 'success' || needs.publish.result == 'skipped')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - env:
           VERSION: ${{ needs.build.outputs.version }}
         run: |

@@ -19,7 +19,7 @@ An on/off setting that applies at once.
 | `size` | `"sm" \| "md"` | `"md"` | Track height from `--parley-size-icon-md` / `-lg` |
 | `disabled` | `boolean` | `false` | |
 
-**Wrapper rule:** `className` goes on the wrapper `<label>`; rest props (`name`, `value`, `id`, `onChange`, `aria-*`, …) and `ref` go on the `<input>`. With a `name`, the form submits `name=value` (default `on`) only while the switch is on.
+**Wrapper rule:** `className` goes on the wrapper `<label>`; rest props (`name`, `value`, `id`, `onChange`, `aria-*`, …) and `ref` go on the `<input>`. With a `name`, the form submits `name=value` (default `on`) only while the switch is on. A form reset puts an uncontrolled switch back to `defaultChecked` and fires `onCheckedChange`; a controlled one is left to its parent.
 
 ## Anatomy
 `label.parley-switch[data-scope="switch"][data-part="root"][data-state="checked|unchecked"][data-size][data-disabled]` > `input[type="checkbox"][role="switch"][data-part="control"][data-state]` (track drawn by `::before`, thumb by `::after`), `span[data-part="label"]`, `span[data-part="description"]` (when given)
@@ -51,5 +51,5 @@ None. All text comes from the consumer.
 ## Tests
 - Role switch, name and description; Tab then Space toggles; the label text toggles; row ≥ 24px in both sizes.
 - The thumb moves to the end when on, through a logical offset (same in RTL).
-- Controlled follows the prop; uncontrolled `defaultChecked`; `FormData` has the value only when on; disabled ignores clicks.
+- Controlled follows the prop; uncontrolled `defaultChecked`; `FormData` has the value only when on; disabled ignores clicks; a form reset restores `defaultChecked` and the next click still reports.
 - Pass-through (wrapper rule); axe off, on, small, disabled and with a description.

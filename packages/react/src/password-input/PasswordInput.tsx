@@ -1,6 +1,6 @@
-import { cx } from "@parley-ui/core/utils"
+import { composeRefs, cx } from "@parley-ui/core/utils"
 import type { Messages } from "@parley-ui/core/messages"
-import { useId, type ComponentProps, type MouseEvent } from "react"
+import { useEffect, useId, useRef, type ComponentProps, type MouseEvent } from "react"
 import { useField } from "../field"
 import { useMessages } from "../provider"
 import { useControllableState } from "../utils"
@@ -26,11 +26,14 @@ export function PasswordInput({
   onVisibleChange,
   messages,
   className,
+  id,
+  "aria-describedby": describedBy,
+  ref,
   ...rest
 }: PasswordInputProps) {
-  const field = useField()
+  const field = useField({ id, "aria-describedby": describedBy })
   const fallbackId = useId()
-  const inputId = rest.id ?? field.id ?? fallbackId
+  const inputId = field.id ?? fallbackId
   const disabled = rest.disabled ?? field.disabled
   const m = useMessages("passwordInput", messages)
   const [shown, setShown] = useControllableState({
@@ -38,6 +41,14 @@ export function PasswordInput({
     defaultValue: defaultVisible,
     onChange: onVisibleChange,
   })
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    const form = input.current?.form
+    if (!form) return
+    const hide = () => setShown(false)
+    form.addEventListener("submit", hide)
+    return () => form.removeEventListener("submit", hide)
+  }, [setShown])
   const toggle = (event: MouseEvent<HTMLButtonElement>) => {
     // Safari does not focus a clicked button; keep focus on the toggle in every browser.
     event.currentTarget.focus()
@@ -61,6 +72,7 @@ export function PasswordInput({
         autoCorrect="off"
         {...field}
         {...rest}
+        ref={composeRefs(ref, input)}
         id={inputId}
       />
       <button

@@ -19,7 +19,7 @@ export {
 export { ContextMenu } from "./context-menu"
 export { Dialog, type DialogCloseButtonProps, type DialogContentProps, type DialogRootProps } from "./dialog"
 export { Drawer, type DrawerCloseButtonProps, type DrawerRootProps, type DrawerSide } from "./drawer"
-export { Field, useField, type FieldLabelProps, type FieldRootProps } from "./field"
+export { Field, useField, type FieldLabelProps, type FieldRootProps, type UseFieldProps } from "./field"
 export { Fieldset, type FieldsetRootProps } from "./fieldset"
 export { ErrorSummary, Form, type ErrorSummaryProps, type FormProps } from "./form"
 export { HoverCard, type HoverCardRootProps } from "./hover-card"

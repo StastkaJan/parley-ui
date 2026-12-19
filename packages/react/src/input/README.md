@@ -14,7 +14,7 @@ A single-line text input.
 | `type` | `"text" \| "email" \| "tel" \| "url" \| "password" \| "search"` | `"text"` |
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` |
 
-Inside `Field.Root` it takes `id`, `aria-describedby`, `aria-invalid`, `required` and `disabled` from `useField()`; explicit props win. Rest props (`value`, `defaultValue`, `onChange`, `autoComplete`, `inputMode`, …), `className` and `ref` go to the `<input>`. Controlled and uncontrolled work as on a native input.
+Inside `Field.Root` it takes `id`, `aria-describedby`, `aria-invalid`, `required` and `disabled` from `useField()`; explicit props win. Its own `id` becomes the Field's control id, so the label follows it; its own `aria-describedby` ids come first, then the description and error, without duplicates. Rest props (`value`, `defaultValue`, `onChange`, `autoComplete`, `inputMode`, …), `className` and `ref` go to the `<input>`. Controlled and uncontrolled work as on a native input.
 
 ## Anatomy
 `input.parley-input[data-scope="input"][data-part="root"][data-size]`
@@ -37,4 +37,4 @@ None. All text comes from the consumer.
 
 ## Tests
 - Role per type; Tab focus; typing (uncontrolled) and `onChange`; controlled value.
-- Takes id and description from Field; its own `id` wins; pass-through; axe in default, invalid, disabled.
+- Takes id and description from Field; its own `id` wins and the label and description follow it; pass-through; axe in default, invalid, disabled.

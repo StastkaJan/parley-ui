@@ -62,7 +62,7 @@ describe("Textarea", () => {
     expect(screen.getByRole("status").textContent).toBe("AB")
   })
 
-  test("takes id, description, invalid, required and disabled from Field; its own id wins", () => {
+  test("takes id, description, invalid, required and disabled from Field; its own id wins and the label follows it", () => {
     const { rerender } = render(
       <Field.Root controlId="f" invalid required disabled>
         <Field.Label>Message</Field.Label>
@@ -80,9 +80,11 @@ describe("Textarea", () => {
       <Field.Root controlId="f">
         <Field.Label>Message</Field.Label>
         <Textarea id="own" />
+        <Field.Description>Hint</Field.Description>
       </Field.Root>,
     )
-    expect(screen.getByRole("textbox").id).toBe("own")
+    expect(screen.getByRole("textbox", { name: "Message" }).id).toBe("own")
+    expect(screen.getByRole("textbox")).toHaveAccessibleDescription("Hint")
   })
 
   test("pass-through", () => {
