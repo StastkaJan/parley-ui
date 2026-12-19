@@ -36,6 +36,8 @@ export function Switch({
   className,
   onChange,
   ref,
+  id: ownId,
+  "aria-describedby": ownDescribedBy,
   ...rest
 }: SwitchProps) {
   const [on, setOn] = useControllableState({
@@ -49,11 +51,16 @@ export function Switch({
     onChange?.(event)
     setOn(event.target.checked)
   }
-  const field = useField()
-  const isInvalid = invalid ?? !!field["aria-invalid"]
   const id = useId()
   const labelId = `${id}-label`
   const descriptionId = description ? `${id}-description` : undefined
+  const field = useField({
+    id: ownId,
+    "aria-describedby": [ownDescribedBy, descriptionId].filter(Boolean).join(" ") || undefined,
+    "aria-label": rest["aria-label"],
+  })
+  const isDisabled = disabled ?? field.disabled
+  const isInvalid = invalid ?? !!field["aria-invalid"]
   const state = on ? "checked" : "unchecked"
   return (
     <label
@@ -61,7 +68,7 @@ export function Switch({
       data-part="root"
       data-state={state}
       data-size={size}
-      data-disabled={disabled || undefined}
+      data-disabled={isDisabled || undefined}
       data-invalid={isInvalid || undefined}
       className={cx("parley-switch", className)}
     >
@@ -71,10 +78,12 @@ export function Switch({
         data-state={state}
         type="checkbox"
         role="switch"
+        id={field.id ?? id}
         checked={on}
-        disabled={disabled}
-        aria-labelledby={labelId}
-        aria-describedby={descriptionId}
+        disabled={isDisabled}
+        required={field.required}
+        aria-labelledby={rest["aria-label"] === undefined ? labelId : undefined}
+        aria-describedby={field["aria-describedby"]}
         aria-invalid={isInvalid || undefined}
         onChange={handleChange}
         ref={composeRefs(ref, input)}

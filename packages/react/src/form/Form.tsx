@@ -181,7 +181,7 @@ export function ErrorSummary({ messages, headingLevel = 2, className, ref, ...re
   }, [visible, attempt, returnFocus])
   useEffect(
     () => () => {
-      if (wasVisible.current) returnFocus()
+      if (wasVisible.current && document.activeElement === document.body) returnFocus()
     },
     [returnFocus],
   )

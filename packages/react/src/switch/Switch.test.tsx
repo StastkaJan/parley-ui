@@ -3,7 +3,9 @@ import { userEvent } from "@testing-library/user-event"
 import { createRef } from "react"
 import { describe, expect, test, vi } from "vitest"
 import { cdp, page } from "vitest/browser"
+import { Button } from "../button"
 import { Field } from "../field"
+import { Form } from "../form"
 import { expectNoAxeViolations } from "../test/axe"
 import { Switch } from "."
 
@@ -220,6 +222,50 @@ describe("Switch", () => {
     } finally {
       await cdp().send("Emulation.setEmulatedMedia", { features: [] })
     }
+  })
+
+  test("an own aria-label replaces aria-labelledby", () => {
+    render(<Switch label="Voice" aria-label="Voice input" />)
+    expect(screen.getByRole("switch", { name: "Voice input" }).hasAttribute("aria-labelledby")).toBe(false)
+  })
+
+  test("inside Field.Root: described by its description, Field.Description and Field.Error; required, disabled and invalid from the Field", () => {
+    render(
+      <Field.Root invalid required disabled>
+        <Switch label="Voice input" description="Uses your microphone." />
+        <Field.Description>Needed for dictation.</Field.Description>
+        <Field.Error>Turn it on to dictate.</Field.Error>
+      </Field.Root>,
+    )
+    const control = screen.getByRole("switch", { name: "Voice input" }) as HTMLInputElement
+    expect(control.getAttribute("aria-describedby")!.split(" ")).toEqual([
+      screen.getByText("Uses your microphone.").id,
+      screen.getByText("Needed for dictation.").id,
+      screen.getByText("Turn it on to dictate.").id,
+    ])
+    expect(control).toHaveAccessibleDescription(
+      "Uses your microphone. Needed for dictation. Turn it on to dictate.",
+    )
+    expect(control.required).toBe(true)
+    expect(control.disabled).toBe(true)
+    expect(control.closest("label")!.hasAttribute("data-disabled")).toBe(true)
+    expect(control.getAttribute("aria-invalid")).toBe("true")
+  })
+
+  test("inside a Form: a failed submit's error is its accessible description", async () => {
+    render(
+      <Form>
+        <Field.Root required>
+          <Switch label="Voice input" />
+          <Field.Error />
+        </Field.Root>
+        <Button type="submit">Send</Button>
+      </Form>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    const control = screen.getByRole("switch", { name: "Voice input" })
+    expect(control.getAttribute("aria-invalid")).toBe("true")
+    expect(control).toHaveAccessibleDescription("Voice input is required")
   })
 
   test("pass-through: className on the label, rest props and ref on the input", () => {
