@@ -37,6 +37,7 @@ const config = {
           "initial",
           "unset",
           "auto",
+          "none",
           "Canvas",
           "CanvasText",
           "ButtonText",
