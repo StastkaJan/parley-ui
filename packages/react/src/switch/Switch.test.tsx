@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { createRef } from "react"
 import { describe, expect, test, vi } from "vitest"
-import { cdp } from "vitest/browser"
+import { cdp, page } from "vitest/browser"
 import { Field } from "../field"
 import { expectNoAxeViolations } from "../test/axe"
 import { Switch } from "."
@@ -170,24 +170,36 @@ describe("Switch", () => {
     expect(control().closest("label")?.hasAttribute("data-invalid")).toBe(false)
   })
 
-  test("forced colors: an invalid switch has a thicker dashed track border, not just a colour", async () => {
+  test("forced colors: invalid draws a dashed outline outside the track, apart from the focus ring, checked or not", async () => {
     await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] })
     try {
+      const cases = ["off", "off-invalid", "on", "on-invalid", "on-focused", "on-invalid-focused"]
       render(
         <>
-          <Switch label="Valid" />
-          <Switch label="Invalid" invalid />
-          <Switch label="Invalid on" invalid defaultChecked />
+          {cases.map((id) => (
+            <div key={id} data-testid={id} style={{ padding: 16, inlineSize: "fit-content" }}>
+              <Switch label="Voice" invalid={id.includes("invalid")} defaultChecked={id.startsWith("on")} />
+            </div>
+          ))}
         </>,
       )
       expect(matchMedia("(forced-colors: active)").matches).toBe(true)
-      const track = (name: string) => getComputedStyle(screen.getByRole("switch", { name }), "::before")
-      expect(track("Valid").borderStyle).toBe("solid")
-      expect(track("Valid").borderWidth).toBe("1px")
-      for (const name of ["Invalid", "Invalid on"]) {
-        expect(track(name).borderStyle).toBe("dashed")
-        expect(track(name).borderWidth).toBe("2px")
+      const shot = async (id: string) => {
+        if (id.endsWith("focused")) {
+          const input = screen.getByTestId(id).querySelector("input")!
+          input.focus()
+          expect(input.matches(":focus-visible")).toBe(true)
+        }
+        return page.screenshot({ element: screen.getByTestId(id), save: false })
       }
+      const shots: Record<string, string> = {}
+      for (const id of cases) shots[id] = await shot(id)
+      expect(shots["on-focused"]).not.toBe(shots.on)
+      expect(shots["off-invalid"]).not.toBe(shots.off)
+      expect(shots["on-invalid"]).not.toBe(shots.on)
+      expect(shots["on-invalid"]).not.toBe(shots["on-focused"])
+      expect(shots["on-invalid-focused"]).not.toBe(shots["on-focused"])
+      expect(shots["on-invalid-focused"]).not.toBe(shots["on-invalid"])
     } finally {
       await cdp().send("Emulation.setEmulatedMedia", { features: [] })
     }

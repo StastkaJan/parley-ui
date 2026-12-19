@@ -124,9 +124,9 @@
           outline-color: Highlight;
         }
 
-        &[aria-invalid="true"]::before {
-          border-width: var(--parley-ring-width);
-          border-style: dashed;
+        &[aria-invalid="true"] {
+          outline: var(--parley-ring-width) dashed CanvasText;
+          outline-offset: calc(var(--parley-ring-offset) + var(--parley-ring-width));
         }
       }
     }
