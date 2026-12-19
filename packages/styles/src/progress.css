@@ -54,7 +54,9 @@
 
     @media (prefers-reduced-motion: no-preference) {
       & [data-part="track"]:indeterminate {
-        background: linear-gradient(var(--_fill), var(--_fill)) no-repeat var(--_track);
+        background-color: var(--_track);
+        background-image: linear-gradient(var(--_fill), var(--_fill));
+        background-repeat: no-repeat;
         background-size: 40% 100%;
         animation: parley-progress-slide 1.4s var(--parley-ease) infinite;
 
