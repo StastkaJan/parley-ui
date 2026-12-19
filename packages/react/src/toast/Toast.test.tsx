@@ -11,7 +11,7 @@ const setup = (options?: Parameters<typeof createToaster>[0]) => {
   const view = render(<Toaster toaster={toaster} />)
   return { toaster, ...view }
 }
-const region = () => screen.getByRole("region", { name: "Notifications" })
+const region = () => screen.getByRole("region", { name: "Notifications (Alt+T)" })
 const gone = (name: string) =>
   vi.waitFor(() => expect(screen.queryByRole("status", { name })).toBeNull(), { timeout: 3000 })
 
@@ -136,13 +136,18 @@ describe("Toast", () => {
       toaster.create({ title: "Uloženo" })
     })
     await screen.findByRole("button", { name: "Zavřít" })
-    expect(screen.getByRole("region", { name: "Oznámení" })).toBeTruthy()
+    expect(screen.getByRole("region", { name: "Oznámení (Alt+T)" })).toBeTruthy()
     rerender(
       <ParleyProvider messages={{ toast: { region: "Oznámení", close: "Zavřít" } }}>
         <Toaster toaster={toaster} messages={{ region: "Zprávy" }} />
       </ParleyProvider>,
     )
-    expect(screen.getByRole("region", { name: "Zprávy" })).toBeTruthy()
+    expect(screen.getByRole("region", { name: "Zprávy (Alt+T)" })).toBeTruthy()
+  })
+
+  test("the region name ends with the store's hotkey", () => {
+    render(<Toaster toaster={createToaster({ hotkey: ["metaKey", "shiftKey", "Digit1"] })} />)
+    expect(screen.getByRole("region", { name: "Notifications (Meta+Shift+1)" })).toBeTruthy()
   })
 
   test("axe with a toast shown", async () => {

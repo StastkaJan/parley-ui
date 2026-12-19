@@ -52,11 +52,15 @@ export function Toaster({ toaster, messages, className }: ToasterProps) {
   const theme = useTheme()
   const service = useMachine(toast.group.machine, { id: useId(), store: toaster, dir })
   const api = toast.group.connect(service, normalizeProps)
+  const hotkey = toaster.attrs.hotkey
+    .map((key) => key.replace(/Key|Digit/g, ""))
+    .map((key) => key[0]!.toUpperCase() + key.slice(1))
+    .join("+")
   return (
     <Portal>
       <div
         {...api.getGroupProps()}
-        aria-label={m.region}
+        aria-label={`${m.region} (${hotkey})`}
         className={cx("parley-toaster", className)}
         data-parley-theme={theme}
       >
