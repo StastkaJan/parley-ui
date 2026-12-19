@@ -89,6 +89,26 @@ describe("Checkbox", () => {
     expect(new FormData(form).getAll("topics")).toEqual(["news", "offers"])
   })
 
+  test("a form reset restores the default state, indeterminate included", async () => {
+    const onCheckedChange = vi.fn()
+    render(
+      <form aria-label="Prefs">
+        <Checkbox label="All" defaultChecked="indeterminate" onCheckedChange={onCheckedChange} />
+        <button type="reset">Reset</button>
+      </form>,
+    )
+    const box = screen.getByRole("checkbox") as HTMLInputElement
+    await userEvent.click(box)
+    expect(box).toBeChecked()
+    expect(box.indeterminate).toBe(false)
+    await userEvent.click(screen.getByRole("button", { name: "Reset" }))
+    expect(box.indeterminate).toBe(true)
+    expect(box.dataset.state).toBe("indeterminate")
+    await userEvent.click(box)
+    expect(onCheckedChange).toHaveBeenLastCalledWith(true)
+    expect(box.dataset.state).toBe("checked")
+  })
+
   test("disabled and invalid", async () => {
     const onCheckedChange = vi.fn()
     render(<Checkbox label="Updates" disabled invalid onCheckedChange={onCheckedChange} />)

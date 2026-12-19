@@ -8,8 +8,14 @@ export interface NativeSelectProps extends Omit<ComponentProps<"select">, "size"
 }
 
 /** A styled native `<select>` with `<option>` / `<optgroup>` children. `className` goes on the wrapper; rest props and `ref` go to the `<select>`. Joins `Field` like `Input`. */
-export function NativeSelect({ size = "md", className, ...rest }: NativeSelectProps) {
-  const field = useField()
+export function NativeSelect({
+  size = "md",
+  className,
+  id,
+  "aria-describedby": describedBy,
+  ...rest
+}: NativeSelectProps) {
+  const field = useField({ id, "aria-describedby": describedBy })
   return (
     <span
       data-scope="native-select"

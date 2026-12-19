@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
-import { createRef, useState } from "react"
+import { Fragment, StrictMode, createRef, useState } from "react"
 import { describe, expect, test, vi } from "vitest"
 import { ParleyProvider } from "../provider"
 import { expectNoAxeViolations } from "../test/axe"
@@ -121,12 +121,42 @@ describe("ToggleGroup", () => {
     await userEvent.keyboard("{ArrowRight}")
     await expectFocus("Right")
     expect(item("Center")).toBeDisabled()
-    rerender(
-      <ToggleGroup.Root aria-label="Alignment" disabled>
-        <ToggleGroup.Item value="left">Left</ToggleGroup.Item>
-      </ToggleGroup.Root>,
-    )
+    rerender(<Align disabled />)
     expect(item("Left")).toBeDisabled()
+    screen.getByRole("button", { name: "Before" }).focus()
+    await userEvent.tab()
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "After" }))
+  })
+
+  test.each([
+    ["", Fragment],
+    [" in StrictMode", StrictMode],
+  ])("consumer ids on root and items keep Tab and arrow keys working%s", async (_, Wrapper) => {
+    render(
+      <Wrapper>
+        <button type="button">Before</button>
+        <ToggleGroup.Root aria-label="Alignment" id="align">
+          <ToggleGroup.Item value="left" id="align-left">
+            Left
+          </ToggleGroup.Item>
+          <ToggleGroup.Item value="center" id="align-center">
+            Center
+          </ToggleGroup.Item>
+          <ToggleGroup.Item value="right">Right</ToggleGroup.Item>
+        </ToggleGroup.Root>
+      </Wrapper>,
+    )
+    expect(screen.getByRole("radiogroup").id).toBe("align")
+    expect(item("Left").id).toBe("align-left")
+    screen.getByRole("button", { name: "Before" }).focus()
+    await userEvent.tab()
+    await expectFocus("Left")
+    await userEvent.keyboard("{ArrowRight}")
+    await expectFocus("Center")
+    await userEvent.keyboard("{ArrowRight}")
+    await expectFocus("Right")
+    await userEvent.keyboard("{ArrowLeft}")
+    await expectFocus("Center")
   })
 
   test("multiple: a group of toggle buttons with aria-pressed (uncontrolled)", async () => {

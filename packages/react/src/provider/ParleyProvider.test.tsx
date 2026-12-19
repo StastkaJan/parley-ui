@@ -89,8 +89,11 @@ describe("ParleyProvider", () => {
     expect(wrapper.hasAttribute("dir")).toBe(false)
   })
 
-  test("a theme scope inherits page token overrides and the forced colour scheme", () => {
+  test("a theme scope inherits page token overrides and the forced colour scheme", ({ onTestFinished }) => {
     document.documentElement.dataset.parleyColorScheme = "dark"
+    onTestFinished(() => {
+      delete document.documentElement.dataset.parleyColorScheme
+    })
     const { container } = render(
       <>
         <style>{`${tokens} :root { --parley-radius-md: 0px; }`}</style>
@@ -102,10 +105,9 @@ describe("ParleyProvider", () => {
     const inside = getComputedStyle(container.querySelector("button") as HTMLElement)
     expect(inside.colorScheme).toBe("dark")
     expect(inside.getPropertyValue("--parley-radius-md").trim()).toBe("0px")
-    delete document.documentElement.dataset.parleyColorScheme
   })
 
-  test("toggling the theme keeps the children's state", async () => {
+  test("toggling the theme or dir keeps the children's state", async () => {
     function Count() {
       const [count, setCount] = useState(0)
       return (
@@ -116,12 +118,16 @@ describe("ParleyProvider", () => {
     }
     function App() {
       const [dark, setDark] = useState(false)
+      const [rtl, setRtl] = useState(false)
       return (
         <>
           <button type="button" onClick={() => setDark(!dark)}>
             theme
           </button>
-          <ParleyProvider {...(dark ? { theme: "dark" } : {})}>
+          <button type="button" onClick={() => setRtl(!rtl)}>
+            dir
+          </button>
+          <ParleyProvider {...(dark ? { theme: "dark" } : {})} {...(rtl ? { dir: "rtl" as const } : {})}>
             <Count />
           </ParleyProvider>
         </>
@@ -131,6 +137,22 @@ describe("ParleyProvider", () => {
     await userEvent.click(screen.getByRole("button", { name: "count 0" }))
     await userEvent.click(screen.getByRole("button", { name: "theme" }))
     expect(screen.getByRole("button", { name: "count 1" })).toBeTruthy()
+    await userEvent.click(screen.getByRole("button", { name: "count 1" }))
+    await userEvent.click(screen.getByRole("button", { name: "dir" }))
+    expect(screen.getByRole("button", { name: "count 2" })).toBeTruthy()
+    await userEvent.click(screen.getByRole("button", { name: "theme" }))
+    expect(screen.getByRole("button", { name: "count 2" })).toBeTruthy()
+  })
+
+  test("an inner provider's undefined message keeps the outer one", () => {
+    render(
+      <ParleyProvider messages={{ common: { close: "Zavřít" } }}>
+        <ParleyProvider messages={{ common: { close: undefined as unknown as string } }}>
+          <Close />
+        </ParleyProvider>
+      </ParleyProvider>,
+    )
+    expect(screen.getByRole("button", { name: "Zavřít" })).toBeTruthy()
   })
 
   test("a dialog portaled out of the wrapper still picks up the provider's theme tokens", async () => {

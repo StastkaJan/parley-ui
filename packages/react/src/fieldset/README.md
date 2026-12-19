@@ -11,7 +11,7 @@ Groups related controls under a legend, with a description and an error for the 
 
 | Part | Props | Notes |
 |---|---|---|
-| `Fieldset.Root` | `invalid`, `disabled` (both `boolean`, default `false`) | Native `<fieldset>`. `disabled` disables every control inside |
+| `Fieldset.Root` | `invalid`, `disabled` (both `boolean`, default `false`) | Native `<fieldset>`. `disabled` disables every control inside, and each shows its disabled style |
 | `Fieldset.Legend` | | Native `<legend>`, the group's accessible name. Put it first |
 | `Fieldset.Description` | | `p`, linked to the fieldset with `aria-describedby` while rendered |
 | `Fieldset.Error` | | `p`, rendered only while `invalid`, linked with `aria-describedby` |
@@ -42,5 +42,5 @@ None. All text comes from the consumer.
 
 ## Tests
 - Role `group` named by the legend; description and error in the description only while rendered.
-- `disabled` disables every control inside; Tab skips them, and walks through the controls when enabled.
+- `disabled` disables every control inside; Tab skips them, and walks through the controls when enabled. Checkbox, Switch, radio, NativeSelect and PasswordInput inside it look the same as with their own `disabled`.
 - Parts outside the root throw; pass-through on every part; an explicit `aria-describedby` wins; axe in default, invalid, disabled.
