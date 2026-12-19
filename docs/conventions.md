@@ -57,6 +57,7 @@ A component not in this table needs its row added (owner OK) before work starts.
   - Shared sizes: `sm | md | lg`.
   - Shared variants: `solid | soft | outline | ghost`, plus `tone` = `neutral | primary | danger | success`.
   - `tone` is a colour role and says `danger` (Alert, Badge, Button, Menu). A toast's `type` says what happened (`info | success | warning | error | loading`, as in the toast APIs people know), so `toaster.error()` and `data-type="error"` stay, and an `error` toast renders in the danger tone. The split is deliberate: a kind of event is not renamed to match a colour.
+- **`invalid`** on a form control defaults to the surrounding `Field`; an explicit prop wins. `invalid={false}` suppresses the invalid marks (`aria-invalid`, `data-invalid`); native validity still blocks submit and the message stays described.
 - **Ids** come from `useId()` and can be overridden with an `id` prop. Exception: `Toaster` takes no `id`, because the toast machine finds its region by its own id (Alt+T).
 - **JSDoc:** every exported component and prop gets one line of JSDoc (Storybook shows it).
 - **Source of truth for the API:** the README is the design until the code exists. After that, the TypeScript types + JSDoc are the truth, the MDX page renders them (`<ArgTypes>`), and the README keeps behaviour, keyboard and anatomy only.
