@@ -111,6 +111,7 @@ function Root({
   const [ownControlId, setOwnControlId] = useState<string | undefined>(undefined)
   const id = ownControlId ?? controlId ?? `${base}-control`
   const formError = use(FormContext)?.errors[id]
+  const isInvalid = invalid || formError !== undefined
   const labelSeen = useRef(false)
   const register = useCallback((part: Part, present: boolean) => {
     if (part === "label" && present) labelSeen.current = true
@@ -126,21 +127,21 @@ function Root({
       labelledBy: parts.label ? `${base}-label` : undefined,
       descriptionId: parts.description ? `${base}-description` : undefined,
       errorId: parts.error ? `${base}-error` : undefined,
-      invalid: invalid || formError !== undefined,
+      invalid: isInvalid,
       formError,
       required,
       disabled,
       register,
       setOwnControlId,
     }),
-    [base, id, parts, invalid, formError, required, disabled, register],
+    [base, id, parts, isInvalid, formError, required, disabled, register],
   )
   return (
     <FieldContext value={value}>
       <div
         data-scope="field"
         data-part="root"
-        data-invalid={value.invalid || undefined}
+        data-invalid={isInvalid || undefined}
         data-required={required || undefined}
         data-disabled={disabled || undefined}
         className={cx("parley-field", className)}

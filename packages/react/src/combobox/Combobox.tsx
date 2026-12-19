@@ -212,7 +212,7 @@ function Input({ className, ref, ...rest }: Omit<ComponentProps<"input">, "value
   useLayoutEffect(() => {
     input.current?.setCustomValidity(missing ? messages.required : "")
   }, [missing, messages.required])
-  useFormReset(input, reset)
+  useFormReset(input, null, reset)
   return (
     <input
       {...mergeProps(
