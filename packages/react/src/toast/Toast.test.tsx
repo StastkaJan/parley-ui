@@ -1,6 +1,7 @@
 import { act, render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { describe, expect, test, vi } from "vitest"
+import { Dialog } from "../dialog"
 import { ParleyProvider } from "../provider"
 import { expectNoAxeViolations } from "../test/axe"
 import { createToaster, Toaster } from "."
@@ -84,6 +85,44 @@ describe("Toast", () => {
       toaster.dismiss(id)
     })
     await gone("Uploaded")
+  })
+
+  test("Alt+T reaches the toasts, but not while a modal dialog traps focus; the live region stays announced", async () => {
+    const toaster = createToaster({ duration: 10_000 })
+    function App({ open }: { open: boolean }) {
+      return (
+        <>
+          <button type="button">Page</button>
+          <Dialog.Root open={open}>
+            <Dialog.Content>
+              <Dialog.Title>Edit</Dialog.Title>
+              <button type="button">Inside</button>
+            </Dialog.Content>
+          </Dialog.Root>
+          <Toaster toaster={toaster} />
+        </>
+      )
+    }
+    const { rerender } = render(<App open={false} />)
+    act(() => {
+      toaster.create({ title: "Saved" })
+    })
+    await screen.findByRole("status", { name: "Saved" })
+    screen.getByRole("button", { name: "Page" }).focus()
+    await userEvent.keyboard("{Alt>}t{/Alt}")
+    await vi.waitFor(() => expect(region().contains(document.activeElement)).toBe(true))
+
+    rerender(<App open />)
+    const inside = await screen.findByRole("button", { name: "Inside" })
+    await vi.waitFor(() => expect(document.activeElement).toBe(inside))
+    const group = document.querySelector('[data-scope="toast"][data-part="group"]')
+    await vi.waitFor(() =>
+      expect(screen.getByRole("button", { name: "Page", hidden: true }).closest("[inert]")).not.toBeNull(),
+    )
+    expect(group?.closest("[inert]")).toBeNull()
+    await userEvent.keyboard("{Alt>}t{/Alt}")
+    await new Promise((resolve) => setTimeout(resolve, 100))
+    expect(document.activeElement).toBe(inside)
   })
 
   test("messages: region and close labels from the provider and the prop", async () => {

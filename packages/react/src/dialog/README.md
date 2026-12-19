@@ -36,6 +36,7 @@ Controlled and uncontrolled work through the machine's `open` / `defaultOpen`. E
 - `role="dialog"` (or `alertdialog`) with `aria-modal="true"`, named by the title and described by the description.
 - Modal: focus is trapped, the rest of the page is `inert` (vendored patch, plan ADR-7), and scrolling is locked.
 - Escape and outside clicks reach only the topmost layer: a Popover or Menu inside the dialog closes first.
+- Toasts can't be reached with Alt+T while a modal dialog is open (the focus trap keeps focus inside); they are still announced. Don't make a toast fired from inside the dialog the only path to an action: put the action in the dialog.
 - Exit uses keyframes; `prefers-reduced-motion: reduce` removes the motion.
 
 ## Screen readers
