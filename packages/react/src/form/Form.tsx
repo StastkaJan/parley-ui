@@ -38,7 +38,7 @@ function validationMessage(control: Control, m: Messages["formValidation"]): str
 
 export interface FormProps extends ComponentProps<"form"> {
   /** Overrides the `formValidation` messages used for native validation errors. */
-  messages?: Partial<Messages["formValidation"]>
+  messages?: Partial<Messages["formValidation"]> | undefined
 }
 
 /** A native `<form>` that runs the browser's constraint validation on submit and shows the errors through `Field.Error` and `ErrorSummary` instead of browser bubbles. `onSubmit` runs only when every control is valid. */
@@ -114,10 +114,10 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
     const named = (error: FormError) => {
       const control = document.getElementById(error.id) as Control | null
       const label = control?.validity?.customError && error.message === errors[error.id] && labelText(control)
-      return label ? { ...error, message: custom(label, error.message) } : error
+      return label ? { ...error, label } : error
     }
     const shown = submitted ? [...registered, ...unlisted].sort(byPosition).map(named) : []
-    return { errors, register, shown, attempt, returnFocus }
+    return { errors, register, shown, attempt, returnFocus, custom }
   }, [errors, register, submitted, registered, attempt, custom, returnFocus])
 
   return (
@@ -146,7 +146,7 @@ function focusControl(id: string) {
 
 export interface ErrorSummaryProps extends ComponentProps<"div"> {
   /** Overrides the `formValidation` messages. */
-  messages?: Partial<Messages["formValidation"]>
+  messages?: Partial<Messages["formValidation"]> | undefined
 }
 
 /** After a failed submit: a titled box that lists every error (the `Field.Error` text, or the validation message of a control without one) as a link to its control, and takes focus. Renders nothing while there are no errors. Place it at the top of `Form`. */
@@ -156,6 +156,7 @@ export function ErrorSummary({ messages, className, ref, ...rest }: ErrorSummary
   const m = useMessages("formValidation", messages)
   const node = useRef<HTMLDivElement>(null)
   const { shown, attempt, returnFocus } = form
+  const custom = messages?.custom ?? form.custom
   const visible = shown.length > 0
 
   const wasVisible = useRef(false)
@@ -191,7 +192,7 @@ export function ErrorSummary({ messages, className, ref, ...rest }: ErrorSummary
                   focusControl(error.id)
                 }}
               >
-                {error.message}
+                {error.label ? custom(error.label, error.message) : error.message}
               </a>
             </li>
           ))}

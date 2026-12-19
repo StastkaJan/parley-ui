@@ -326,6 +326,36 @@ describe("Form + ErrorSummary", () => {
     expect(screen.getByRole("spinbutton", { name: "Count" })).toHaveAccessibleDescription("Enter 5 or less")
   })
 
+  test("messages.custom: ErrorSummary's prop wins over Form's, which wins over the provider", async () => {
+    const Promo = (props: { form?: FormProps["messages"]; summary?: FormProps["messages"] }) => (
+      <Form messages={props.form}>
+        <ErrorSummary messages={props.summary} />
+        <input id="promo" aria-label="Promo code" ref={(el) => el?.setCustomValidity("Taken")} />
+        <Button type="submit">Send</Button>
+      </Form>
+    )
+    const { unmount } = render(
+      <ParleyProvider messages={{ formValidation: { custom: (l, msg) => `${l} (provider): ${msg}` } }}>
+        <Promo />
+      </ParleyProvider>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["Promo code (provider): Taken"])
+    unmount()
+    const again = render(<Promo form={{ custom: (l, msg) => `${l} (form): ${msg}` }} />)
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["Promo code (form): Taken"])
+    again.unmount()
+    render(
+      <Promo
+        form={{ custom: (l, msg) => `${l} (form): ${msg}` }}
+        summary={{ custom: (l, msg) => `${msg} — ${l}` }}
+      />,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["Taken — Promo code"])
+  })
+
   test("the summary names a control by aria-labelledby, then aria-label, then its label, then its name", async () => {
     render(
       <Form>

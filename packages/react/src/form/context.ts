@@ -1,9 +1,12 @@
+import type { Messages } from "@parley-ui/core/messages"
 import { createContext } from "react"
 
 export interface FormError {
   id: string
   message: string
   node: Element
+  /** Set for a custom validity message, which `ErrorSummary` shows after this label through `formValidation.custom`. */
+  label?: string
 }
 
 export interface FormContextValue {
@@ -15,6 +18,8 @@ export interface FormContextValue {
   attempt: number
   /** After the summary hid with focus on `<body>`: focuses the last submitter, or the form's first enabled submit button. */
   returnFocus: () => void
+  /** `Form`'s `formValidation.custom`; an `ErrorSummary` `messages.custom` wins over it. */
+  custom: Messages["formValidation"]["custom"]
 }
 
 export const FormContext = createContext<FormContextValue | null>(null)
