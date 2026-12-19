@@ -28,7 +28,7 @@ Scrollbars appear only on the axes that overflow; the corner appears when both d
 ## Accessibility
 - While it overflows, the viewport is `role="region"` with the given name and `tabindex="0"`, so keyboard users can scroll it in every browser (Safari does not make scrollers focusable on its own). Without overflow it keeps the machine's `role="presentation"` and has no name or Tab stop.
 - Zag 1.49.4 sets the viewport's `tabindex` only when both axes overflow; ScrollArea overrides it to "either axis" (no vendor edit).
-- Native scrollbars are hidden with `scrollbar-width: none`. In `forced-colors` the custom scrollbars and corner are hidden and the viewport gets the native scrollbars back (`scrollbar-width: auto`): the custom bar sits over the content with no gutter, and a forced-colour thumb would cover its edge.
+- Native scrollbars are hidden with `scrollbar-width: none`. In `forced-colors` the custom scrollbars and corner are hidden and the viewport gets the native scrollbars back (`scrollbar-width: auto`): the custom bar sits over the content with no gutter, and a forced-colour thumb would cover its edge. Checked in headed Firefox; headless Playwright Firefox reports `scrollbar-width: none` for every element, so the e2e skips that one assertion there.
 - The bars fade in on hover and scroll; the fade runs only under `prefers-reduced-motion: no-preference`, otherwise they appear at once.
 - The custom bars are pointer-only extras (not focusable); keyboard and AT users scroll the viewport.
 

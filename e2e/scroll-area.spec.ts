@@ -23,10 +23,15 @@ test.describe("ScrollArea in a real browser", () => {
 
   test("forced colours: the custom bar is hidden and the viewport gets its native scrollbar back", async ({
     page,
+    browserName,
   }) => {
     await page.emulateMedia({ forcedColors: "active" })
     await gotoStory(page, "components-scrollarea--default")
-    await expect(page.locator("[data-scope='scroll-area'][data-part='scrollbar']").first()).toBeHidden()
+    const bar = page.locator("[data-scope='scroll-area'][data-part='scrollbar']")
+    await expect(bar).toHaveCount(1)
+    await expect(bar).toBeHidden()
+    // Headless Playwright Firefox computes scrollbar-width: none for every element; headed Firefox gives auto.
+    if (browserName === "firefox") return
     await expect(page.locator("[data-scope='scroll-area'][data-part='viewport']")).toHaveCSS(
       "scrollbar-width",
       "auto",
