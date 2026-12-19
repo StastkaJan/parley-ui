@@ -17,11 +17,14 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version-file: .nvmrc
-      - run: node scripts/upstream-diff.mjs > drift.md || true
+      - name: Write the drift report (exit 1 means drift was found)
+        run: node scripts/upstream-diff.mjs > drift.md || [ $? -eq 1 ]
       - name: Open or update the upstream issue
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          test -s drift.md
+          gh label create upstream --force --color c5def5 --description "Zag drift report"
           number=$(gh issue list --label upstream --state open --json number --jq '.[0].number')
           if [ -n "$number" ]; then
             gh issue edit "$number" --body-file drift.md
