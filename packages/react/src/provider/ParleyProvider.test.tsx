@@ -11,9 +11,9 @@ function Close({ messages }: { messages?: Partial<Messages["toast"]> }) {
   return <button type="button">{m.close}</button>
 }
 
-function Loading() {
-  const m = useMessages("common")
-  return <p>{m.loading}</p>
+function Region() {
+  const m = useMessages("toast")
+  return <p>{m.region}</p>
 }
 
 function Locale() {
@@ -47,13 +47,13 @@ describe("ParleyProvider", () => {
       <ParleyProvider messages={{ toast: { close: "Outer", region: "Outer region" } }} locale="cs-CZ">
         <ParleyProvider messages={{ toast: { close: "Inner" } }} dir="rtl">
           <Close />
-          <Loading />
+          <Region />
           <Locale />
         </ParleyProvider>
       </ParleyProvider>,
     )
     expect(screen.getByRole("button", { name: "Inner" })).toBeTruthy()
-    expect(screen.getByText("Outer loading")).toBeTruthy()
+    expect(screen.getByText("Outer region")).toBeTruthy()
     expect(screen.getByRole("status").textContent).toBe("cs-CZ rtl")
   })
 
@@ -126,7 +126,7 @@ describe("ParleyProvider", () => {
 
   test("a message passed as undefined keeps the fallback", () => {
     render(
-      <ParleyProvider messages={{ common: { close: undefined as unknown as string } }}>
+      <ParleyProvider messages={{ toast: { close: undefined as unknown as string } }}>
         <Close messages={{ close: undefined as unknown as string }} />
       </ParleyProvider>,
     )
