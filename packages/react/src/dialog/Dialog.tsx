@@ -4,7 +4,7 @@ import * as dialog from "@zag-js/dialog"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, use, useId, type ComponentProps, type ReactNode } from "react"
 import { Button, type ButtonProps } from "../button"
-import { useLocale, useMessages } from "../provider"
+import { useLocale, useMessages, useTheme } from "../provider"
 import { usePresence } from "../utils/usePresence"
 
 type DialogApi = ReturnType<typeof dialog.connect>
@@ -82,16 +82,22 @@ export interface DialogContentProps extends ComponentProps<"div"> {
 /** The dialog panel with its backdrop, rendered in a portal and animated in and out. */
 function Content({ size = "md", className, ref, ...rest }: DialogContentProps) {
   const api = useDialogContext("Content")
+  const theme = useTheme()
   const backdrop = usePresence({ present: api.open })
   const content = usePresence({ present: api.open })
   if (!content.mounted && !backdrop.mounted) return null
   return (
     <Portal>
       {backdrop.mounted && (
-        <div {...api.getBackdropProps()} {...backdrop.props} className="parley-dialog-backdrop" />
+        <div
+          {...api.getBackdropProps()}
+          {...backdrop.props}
+          className="parley-dialog-backdrop"
+          data-parley-theme={theme}
+        />
       )}
       {content.mounted && (
-        <div {...api.getPositionerProps()} className="parley-dialog-positioner">
+        <div {...api.getPositionerProps()} className="parley-dialog-positioner" data-parley-theme={theme}>
           <div
             data-size={size}
             {...mergeProps(

@@ -20,7 +20,7 @@ Non-modal floating content anchored to a trigger: a small form, filters, details
 | `Popover.CloseButton` | button props | Corner "×", named from `popover.close` |
 
 ## Anatomy
-`[data-scope="popover"]` with `data-part` = `trigger`, `anchor`, `positioner` (`.parley-popover-positioner`), `content` (`.parley-popover[data-state][data-placement]`), `arrow`, `arrow-tip`, `title`, `description`, `close-trigger`. The content scales from the trigger via `transform-origin: var(--transform-origin)`.
+`[data-scope="popover"]` with `data-part` = `trigger`, `anchor`, `positioner` (`.parley-popover-positioner`), `content` (`.parley-popover[data-state][data-placement]`), `arrow`, `arrow-tip`, `title`, `description`, `close-trigger`. The content scales from the trigger via `transform-origin: var(--transform-origin)`. The positioner is portaled to `document.body` and carries the nearest `ParleyProvider` theme as `data-parley-theme`, so a theme scope still applies.
 
 ## Keyboard
 | Key | Action |

@@ -22,7 +22,7 @@ toaster.create({ title: "Message deleted", action: { label: "Undo", onClick: und
 | `<Toaster>` | `toaster`, `messages?`, `className?` | Renders the region in a portal |
 
 ## Anatomy
-`[data-scope="toast"]` with `data-part` = `group` (`.parley-toaster[data-placement]`), `root` (`.parley-toast[data-type][data-state]`), `content`, `title`, `description`, `action-trigger`, `close-trigger`.
+`[data-scope="toast"]` with `data-part` = `group` (`.parley-toaster[data-placement]`), `root` (`.parley-toast[data-type][data-state]`), `content`, `title`, `description`, `action-trigger`, `close-trigger`. The group is portaled to `document.body` and carries the nearest `ParleyProvider` theme as `data-parley-theme`, so a theme scope still applies.
 
 ## Keyboard
 | Key | Action |

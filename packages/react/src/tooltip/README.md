@@ -17,7 +17,7 @@ A short text label for a control, shown on hover after a delay and at once on ke
 | `Tooltip.Arrow` | div props | Optional, first child of Content |
 
 ## Anatomy
-`[data-scope="tooltip"]` with `data-part` = `trigger`, `positioner` (`.parley-tooltip-positioner`), `content` (`.parley-tooltip[role="tooltip"][data-state][data-placement]`, `data-instant` when it replaces another open tooltip), `arrow` (`.parley-tooltip-arrow`), `arrow-tip`. The bubble scales from the trigger via `transform-origin: var(--transform-origin)`; it does not animate in when `data-instant` is set.
+`[data-scope="tooltip"]` with `data-part` = `trigger`, `positioner` (`.parley-tooltip-positioner`), `content` (`.parley-tooltip[role="tooltip"][data-state][data-placement]`, `data-instant` when it replaces another open tooltip), `arrow` (`.parley-tooltip-arrow`), `arrow-tip`. The bubble scales from the trigger via `transform-origin: var(--transform-origin)`; it does not animate in when `data-instant` is set. The positioner is portaled to `document.body` and carries the nearest `ParleyProvider` theme as `data-parley-theme`, so a theme scope still applies.
 
 ## Keyboard
 | Key | Action |

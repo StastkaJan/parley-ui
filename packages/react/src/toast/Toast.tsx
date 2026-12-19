@@ -4,7 +4,7 @@ import * as toast from "@zag-js/toast"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { useId, type ReactNode } from "react"
 import { Button } from "../button"
-import { useLocale, useMessages } from "../provider"
+import { useLocale, useMessages, useTheme } from "../provider"
 
 /** A toast store: call `create`, `success`, `error`, `warning`, `info`, `loading`, `promise`, `update` or `dismiss` on it. */
 export type ToasterStore = toast.Store<ReactNode>
@@ -49,11 +49,17 @@ export interface ToasterProps {
 export function Toaster({ toaster, messages, className }: ToasterProps) {
   const { dir } = useLocale()
   const m = useMessages("toast", messages)
+  const theme = useTheme()
   const service = useMachine(toast.group.machine, { id: useId(), store: toaster, dir })
   const api = toast.group.connect(service, normalizeProps)
   return (
     <Portal>
-      <div {...api.getGroupProps()} aria-label={m.region} className={cx("parley-toaster", className)}>
+      <div
+        {...api.getGroupProps()}
+        aria-label={m.region}
+        className={cx("parley-toaster", className)}
+        data-parley-theme={theme}
+      >
         {api.getToasts().map((actor, index) => (
           <ToastItem key={actor.id} actor={actor} index={index} parent={service} close={m.close} dir={dir} />
         ))}

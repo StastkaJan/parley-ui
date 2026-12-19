@@ -17,7 +17,7 @@ A preview card for a link, such as a user profile or an article, shown when the 
 | `HoverCard.Arrow` | div props | Optional, first child of Content |
 
 ## Anatomy
-`[data-scope="hover-card"]` with `data-part` = `trigger` (`[data-state]`), `positioner` (`.parley-hover-card-positioner`), `content` (`.parley-hover-card[data-state][data-placement]`), `arrow` (`.parley-hover-card-arrow`), `arrow-tip`. The card scales from the trigger via `transform-origin: var(--transform-origin)`.
+`[data-scope="hover-card"]` with `data-part` = `trigger` (`[data-state]`), `positioner` (`.parley-hover-card-positioner`), `content` (`.parley-hover-card[data-state][data-placement]`), `arrow` (`.parley-hover-card-arrow`), `arrow-tip`. The card scales from the trigger via `transform-origin: var(--transform-origin)`. The positioner is portaled to `document.body` and carries the nearest `ParleyProvider` theme as `data-parley-theme`, so a theme scope still applies.
 
 ## Keyboard
 | Key | Action |

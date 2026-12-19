@@ -4,7 +4,7 @@ import * as popover from "@zag-js/popover"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, use, useId, type ComponentProps, type ReactNode } from "react"
 import { Button, type ButtonProps } from "../button"
-import { useLocale, useMessages } from "../provider"
+import { useLocale, useMessages, useTheme } from "../provider"
 import { usePresence } from "../utils/usePresence"
 
 type PopoverApi = ReturnType<typeof popover.connect>
@@ -102,11 +102,12 @@ function Anchor({ className, ...rest }: ComponentProps<"div">) {
 /** The floating panel, rendered in a portal, positioned and animated. */
 function Content({ className, ref, ...rest }: ComponentProps<"div">) {
   const api = usePopoverContext("Content")
+  const theme = useTheme()
   const presence = usePresence({ present: api.open })
   if (!presence.mounted) return null
   return (
     <Portal>
-      <div {...api.getPositionerProps()} className="parley-popover-positioner">
+      <div {...api.getPositionerProps()} className="parley-popover-positioner" data-parley-theme={theme}>
         <div
           {...mergeProps(
             api.getContentProps(),

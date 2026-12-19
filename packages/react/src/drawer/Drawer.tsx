@@ -4,7 +4,7 @@ import * as drawer from "@zag-js/drawer"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, use, useId, useRef, type ComponentProps, type ReactNode } from "react"
 import { Button, type ButtonProps } from "../button"
-import { useLocale, useMessages } from "../provider"
+import { useLocale, useMessages, useTheme } from "../provider"
 import { usePresence } from "../utils/usePresence"
 
 type DrawerApi = ReturnType<typeof drawer.connect>
@@ -81,6 +81,7 @@ function Trigger(props: ButtonProps) {
 /** The sliding panel with its backdrop, in a portal. Swipe it towards its edge to close. */
 function Content({ className, ref, children, ...rest }: ComponentProps<"div">) {
   const { api, side } = useDrawerContext("Content")
+  const theme = useTheme()
   const node = useRef<HTMLDivElement | null>(null)
   const backdrop = usePresence({ present: api.open })
   const content = usePresence({
@@ -92,9 +93,19 @@ function Content({ className, ref, children, ...rest }: ComponentProps<"div">) {
   return (
     <Portal>
       {backdrop.mounted && (
-        <div {...api.getBackdropProps()} {...backdrop.props} className="parley-drawer-backdrop" />
+        <div
+          {...api.getBackdropProps()}
+          {...backdrop.props}
+          className="parley-drawer-backdrop"
+          data-parley-theme={theme}
+        />
       )}
-      <div {...api.getPositionerProps()} className="parley-drawer-positioner" data-side={side}>
+      <div
+        {...api.getPositionerProps()}
+        className="parley-drawer-positioner"
+        data-side={side}
+        data-parley-theme={theme}
+      >
         {content.mounted && (
           <div
             data-side={side}

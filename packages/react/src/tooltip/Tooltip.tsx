@@ -4,7 +4,7 @@ import * as tooltip from "@zag-js/tooltip"
 import { createContext, use, useEffect, useId, type ComponentProps, type ReactNode } from "react"
 import { Button, type ButtonProps } from "../button"
 import type { Placement } from "../popover"
-import { useLocale } from "../provider"
+import { useLocale, useTheme } from "../provider"
 import { usePresence } from "../utils/usePresence"
 
 type TooltipApi = ReturnType<typeof tooltip.connect>
@@ -82,11 +82,12 @@ function Trigger(props: ButtonProps) {
 /** The text bubble, rendered in a portal, positioned and animated. Text only, no interactive content. */
 function Content({ className, ref, ...rest }: ComponentProps<"div">) {
   const api = useTooltipContext("Content")
+  const theme = useTheme()
   const presence = usePresence({ present: api.open })
   if (!presence.mounted) return null
   return (
     <Portal>
-      <div {...api.getPositionerProps()} className="parley-tooltip-positioner">
+      <div {...api.getPositionerProps()} className="parley-tooltip-positioner" data-parley-theme={theme}>
         <div
           {...mergeProps(
             api.getContentProps(),

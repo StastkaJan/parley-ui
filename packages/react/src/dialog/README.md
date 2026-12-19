@@ -23,7 +23,7 @@ A window on top of the page that needs the user's attention. Built on the Zag `d
 Controlled and uncontrolled work through the machine's `open` / `defaultOpen`. Every part accepts `className`, rest props and `ref`; handlers merge with the machine's.
 
 ## Anatomy
-`[data-scope="dialog"]` with `data-part` = `trigger`, `backdrop` (`.parley-dialog-backdrop`), `positioner` (`.parley-dialog-positioner`), `content` (`.parley-dialog[data-state][data-size]`), `title`, `description`, `body`, `footer`, `close-trigger`.
+`[data-scope="dialog"]` with `data-part` = `trigger`, `backdrop` (`.parley-dialog-backdrop`), `positioner` (`.parley-dialog-positioner`), `content` (`.parley-dialog[data-state][data-size]`), `title`, `description`, `body`, `footer`, `close-trigger`. The backdrop and positioner are portaled to `document.body` and carry the nearest `ParleyProvider` theme as `data-parley-theme`, so a theme scope still applies.
 
 ## Keyboard
 | Key | Action |

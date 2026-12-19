@@ -4,7 +4,7 @@ import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, use, useEffect, useId, type ComponentProps, type ReactNode } from "react"
 import { Button, type ButtonProps } from "../button"
 import type { Placement } from "../popover"
-import { useLocale } from "../provider"
+import { useLocale, useTheme } from "../provider"
 import { useControllableState } from "../utils"
 import { usePresence } from "../utils/usePresence"
 
@@ -112,13 +112,14 @@ function TriggerItem({ className, children, ...rest }: ComponentProps<"div">) {
 function Content({ className, ref, ...rest }: ComponentProps<"div">) {
   const ctx = useMenuContext("Content")
   const { api } = ctx
+  const theme = useTheme()
   let root = ctx
   while (root.parent) root = root.parent
   const presence = usePresence({ present: api.open })
   if (!presence.mounted) return null
   return (
     <Portal>
-      <div {...api.getPositionerProps()} className="parley-menu-positioner">
+      <div {...api.getPositionerProps()} className="parley-menu-positioner" data-parley-theme={theme}>
         <div
           {...mergeProps(
             api.getContentProps(),

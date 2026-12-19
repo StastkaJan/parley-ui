@@ -3,7 +3,7 @@ import * as hoverCard from "@zag-js/hover-card"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, use, useId, type ComponentProps, type ReactNode } from "react"
 import type { Placement } from "../popover"
-import { useLocale } from "../provider"
+import { useLocale, useTheme } from "../provider"
 import { usePresence } from "../utils/usePresence"
 
 type HoverCardApi = ReturnType<typeof hoverCard.connect>
@@ -68,11 +68,12 @@ function Trigger({ href, children, ...rest }: ComponentProps<"a">) {
 /** The preview panel, rendered in a portal, positioned and animated. */
 function Content({ className, ref, ...rest }: ComponentProps<"div">) {
   const api = useHoverCardContext("Content")
+  const theme = useTheme()
   const presence = usePresence({ present: api.open })
   if (!presence.mounted) return null
   return (
     <Portal>
-      <div {...api.getPositionerProps()} className="parley-hover-card-positioner">
+      <div {...api.getPositionerProps()} className="parley-hover-card-positioner" data-parley-theme={theme}>
         <div
           {...mergeProps(
             api.getContentProps(),

@@ -25,7 +25,7 @@ A menu button that opens a list of actions (WAI-ARIA APG menu button pattern). B
 Controlled and uncontrolled work for `open`, `checked` and the radio `value`. Every part accepts `className`, rest props and `ref`; handlers merge with the machine's. `closeOnSelect` also applies to checkbox and radio items; set it to `false` for menus of options.
 
 ## Anatomy
-`[data-scope="menu"]` with `data-part` = `trigger`, `positioner` (`.parley-menu-positioner`), `content` (`.parley-menu[data-state][data-placement]`), `item` (`.parley-menu-item[data-highlighted][data-disabled][data-tone]`, option items add `data-type` and `data-state="checked|unchecked"`), `item-indicator`, `trigger-item`, `item-group`, `item-group-label`, `separator`. The content scales from the trigger via `transform-origin: var(--transform-origin)`.
+`[data-scope="menu"]` with `data-part` = `trigger`, `positioner` (`.parley-menu-positioner`), `content` (`.parley-menu[data-state][data-placement]`), `item` (`.parley-menu-item[data-highlighted][data-disabled][data-tone]`, option items add `data-type` and `data-state="checked|unchecked"`), `item-indicator`, `trigger-item`, `item-group`, `item-group-label`, `separator`. The content scales from the trigger via `transform-origin: var(--transform-origin)`. Each positioner (submenus too) is portaled to `document.body` and carries the nearest `ParleyProvider` theme as `data-parley-theme`, so a theme scope still applies.
 
 ## Keyboard
 Focus stays on the menu; the highlighted item is announced through `aria-activedescendant`.
