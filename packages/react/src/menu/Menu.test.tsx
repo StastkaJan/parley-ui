@@ -332,6 +332,30 @@ describe("Menu", () => {
     expect(screen.getByRole("menuitemradio", { name: "Name" }).getAttribute("aria-checked")).toBe("true")
   })
 
+  test("default closeOnSelect: clicking checkbox and radio items toggles them and keeps the menu open", async () => {
+    render(
+      <Menu.Root>
+        <Menu.Trigger>View</Menu.Trigger>
+        <Menu.Content>
+          <Menu.CheckboxItem value="grid">Grid</Menu.CheckboxItem>
+          <Menu.RadioGroup defaultValue="name">
+            <Menu.GroupLabel>Sort by</Menu.GroupLabel>
+            <Menu.RadioItem value="name">Name</Menu.RadioItem>
+            <Menu.RadioItem value="date">Date</Menu.RadioItem>
+          </Menu.RadioGroup>
+        </Menu.Content>
+      </Menu.Root>,
+    )
+    await userEvent.click(trigger("View"))
+    const grid = await screen.findByRole("menuitemcheckbox", { name: "Grid" })
+    await userEvent.click(grid)
+    await userEvent.click(screen.getByRole("menuitemradio", { name: "Date" }))
+    await new Promise((resolve) => setTimeout(resolve, 300))
+    expect(menuEl("View").dataset.state).toBe("open")
+    expect(grid.getAttribute("aria-checked")).toBe("true")
+    expect(screen.getByRole("menuitemradio", { name: "Date" }).getAttribute("aria-checked")).toBe("true")
+  })
+
   test("controlled", async () => {
     const onOpenChange = vi.fn()
     function Controlled() {
@@ -451,10 +475,13 @@ describe("Menu", () => {
   test("axe: closed, open, and with an open submenu and options", async () => {
     render(<Nested />)
     await expectNoAxeViolations()
-    await openWith("{Enter}", "File")
+    const parent = await openWith("{Enter}", "File")
     await expectNoAxeViolations()
-    await userEvent.keyboard("{ArrowDown}{ArrowRight}")
-    await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByTestId("submenu")))
+    await userEvent.keyboard("{ArrowDown}")
+    await vi.waitFor(() => expect(highlighted(parent)).toBe(item("Share").id))
+    await userEvent.keyboard("{ArrowRight}")
+    const sub = await screen.findByTestId("submenu")
+    await vi.waitFor(() => expect(document.activeElement).toBe(sub))
     await expectNoAxeViolations()
   })
 })

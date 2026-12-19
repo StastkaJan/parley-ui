@@ -2,13 +2,25 @@ import { composeRefs, cx } from "@parley-ui/core/utils"
 import type { MessageOverrides } from "@parley-ui/core/messages"
 import * as popover from "@zag-js/popover"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
-import { createContext, use, useId, type ComponentProps, type ReactNode } from "react"
+import {
+  createContext,
+  use,
+  useId,
+  useLayoutEffect,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react"
 import { Button, type ButtonProps } from "../button"
 import { useLocale, useMessages, useTheme } from "../provider"
 import { usePresence } from "../utils/usePresence"
 
 type PopoverApi = ReturnType<typeof popover.connect>
 const PopoverContext = createContext<PopoverApi | null>(null)
+const TitleContext = createContext<{ titled: boolean; setTitled: (titled: boolean) => void }>({
+  titled: false,
+  setTitled: () => {},
+})
 
 function usePopoverContext(part: string): PopoverApi {
   const ctx = use(PopoverContext)
@@ -79,7 +91,12 @@ function Root({
     positioning: { placement, gutter },
     dir,
   })
-  return <PopoverContext value={popover.connect(service, normalizeProps)}>{children}</PopoverContext>
+  const [titled, setTitled] = useState(false)
+  return (
+    <PopoverContext value={popover.connect(service, normalizeProps)}>
+      <TitleContext value={{ titled, setTitled }}>{children}</TitleContext>
+    </PopoverContext>
+  )
 }
 
 /** Toggles the popover. Takes Button props. */
@@ -97,11 +114,16 @@ function Anchor({ className, ...rest }: ComponentProps<"div">) {
 /** The floating panel, rendered in a portal, positioned and animated. */
 function Content({ className, ref, ...rest }: ComponentProps<"div">) {
   const api = usePopoverContext("Content")
+  const { titled } = use(TitleContext)
   const theme = useTheme()
   const presence = usePresence({ present: api.open })
   if (!presence.mounted) return null
   const content = api.getContentProps()
-  const labelledBy = content["aria-labelledby"] ?? (rest["aria-label"] ? undefined : api.getTriggerProps().id)
+  const labelledBy = titled
+    ? api.getTitleProps().id
+    : rest["aria-label"]
+      ? undefined
+      : api.getTriggerProps().id
   return (
     <Portal>
       <div {...api.getPositionerProps()} className="parley-popover-positioner" data-parley-theme={theme}>
@@ -132,6 +154,11 @@ function Arrow({ className, ...rest }: ComponentProps<"div">) {
 /** The popover's heading; becomes its accessible name. */
 function Title({ className, children, ...rest }: ComponentProps<"h2">) {
   const api = usePopoverContext("Title")
+  const { setTitled } = use(TitleContext)
+  useLayoutEffect(() => {
+    setTitled(true)
+    return () => setTitled(false)
+  }, [setTitled])
   return (
     <h2 {...mergeProps(api.getTitleProps(), { className: cx("parley-popover-title", className) }, rest)}>
       {children}

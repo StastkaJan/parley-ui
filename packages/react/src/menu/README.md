@@ -65,6 +65,6 @@ None: item text is children and the menu is named by its trigger. The machine ha
 - Menu button role and name; `aria-expanded` / `aria-controls`; items and separator.
 - The full keyboard table: Enter / Space / ArrowDown / ArrowUp open, arrows skip disabled and stop at the ends, `loopFocus` wraps, Home / End, typeahead, Enter / Space select and return focus, Escape, Tab.
 - Submenu: ArrowRight / Enter open, ArrowLeft closes, RTL flips the arrows, selecting inside closes all, Tab closes all.
-- Checkbox and radio items (controlled and uncontrolled); Space and Enter toggle them and keep the menu open; clicks, disabled items, outside click, `closeOnSelect={false}`.
+- Checkbox and radio items (controlled and uncontrolled); Space, Enter and clicks toggle them and keep the menu open under the default `closeOnSelect`; clicks, disabled items, outside click, `closeOnSelect={false}`.
 - Controlled (also stays closed when the state is not updated); inside a Dialog, Escape closes the menu first; pass-through incl. a `ref` on Content that keeps the exit animation; parts outside the root throw; axe closed, open and with an open submenu.
 - E2E (`e2e/menu.spec.ts`): keyboard, typeahead, submenu, outside click, Menu in a Dialog, axe open, in Chromium, Firefox and WebKit.

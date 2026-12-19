@@ -85,6 +85,7 @@ Split these into parts or slots.
      - layer: `--parley-z-overlay|popover|toast|tooltip`, `--parley-shadow-sm|overlay`
      - focus: `--parley-ring-width|offset`
      - size: `--parley-size-control-sm|md|lg` (control heights), `--parley-size-icon-sm|md|lg`, `--parley-size-target-min` (24px), `--parley-size-target-touch` (44px)
+     - Nested `<ParleyProvider theme>`s combine on the page, but portaled overlays (Dialog, Popover, Menu, Toast…) render in the innermost theme only: put shared tokens on `:root` or repeat them in the inner theme.
   This list is complete and frozen at 1.0: removing or renaming a token is a major change.
   2. **Component variables:** `--parley-<component>-<property>`, with the global token as fallback.
   3. **Plain CSS:** our CSS sits in `@layer parley` (sub-layers `parley.base`, `parley.components`), so unlayered consumer CSS always wins. These layer names are public API.
