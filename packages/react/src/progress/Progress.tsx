@@ -36,7 +36,9 @@ export function Progress({
   const text = indeterminate
     ? undefined
     : (formatValue?.(value, max) ??
-      new Intl.NumberFormat(locale, { style: "percent" }).format(Math.min(Math.max(value / max, 0), 1)))
+      new Intl.NumberFormat(locale, { style: "percent" }).format(
+        max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0,
+      ))
   return (
     <div
       data-scope="progress"

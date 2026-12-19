@@ -49,6 +49,11 @@ describe("Progress", () => {
     expect(document.querySelector('[data-part="value-text"]')).toBeNull()
   })
 
+  test("showValue with max 0 shows 0 %, not NaN", () => {
+    render(<Progress label="Upload" value={0} max={0} showValue />)
+    expect(screen.getByText("0%")).toBeTruthy()
+  })
+
   test("formatValue: the visible text and aria-valuetext", () => {
     render(<Progress label="Files" value={3} max={10} showValue formatValue={(v, max) => `${v} of ${max}`} />)
     const bar = screen.getByRole("progressbar", { name: "Files" })
