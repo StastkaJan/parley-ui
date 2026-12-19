@@ -37,7 +37,7 @@ A short text label for a control, shown on hover after a delay and at once on ke
 - On focus: "<trigger name>, button, <tooltip text>". Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-tooltip-bg`, `--parley-tooltip-text`, `--parley-tooltip-radius`, `--parley-tooltip-padding`, `--parley-tooltip-max-width`
+`--parley-tooltip-bg`, `--parley-tooltip-color`, `--parley-tooltip-radius`, `--parley-tooltip-padding`, `--parley-tooltip-max-width`
 
 ## Messages
 None: the tooltip text is the consumer's content, and the machine has no built-in strings.

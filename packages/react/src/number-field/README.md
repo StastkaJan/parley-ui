@@ -51,7 +51,7 @@ Enter an exact number, formatted for the user's locale, with − and + buttons. 
 - "<label>, spin button / number field, 30". Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-number-field-height`, `--parley-number-field-border`, `--parley-number-field-border-invalid`, `--parley-number-field-radius`, `--parley-number-field-bg`, `--parley-number-field-text`, `--parley-number-field-button-color`
+`--parley-number-field-height`, `--parley-number-field-border`, `--parley-number-field-border-invalid`, `--parley-number-field-radius`, `--parley-number-field-bg`, `--parley-number-field-color`, `--parley-number-field-button-color`
 
 ## Messages
 | Key | en | Use |

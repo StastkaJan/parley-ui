@@ -50,7 +50,7 @@ A button that opens a list of options to pick from, with custom option rendering
 - Focus on the trigger: "<label>, <value or placeholder>, combo box / pop-up button, collapsed". On open: the highlighted option and its position. Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-select-height`, `--parley-select-radius`, `--parley-select-bg`, `--parley-select-text`, `--parley-select-border`, `--parley-select-border-invalid`, `--parley-select-padding-inline`, `--parley-select-list-bg`, `--parley-select-list-max-height`, `--parley-select-item-active-bg`
+`--parley-select-height`, `--parley-select-radius`, `--parley-select-bg`, `--parley-select-color`, `--parley-select-border`, `--parley-select-border-invalid`, `--parley-select-padding-inline`, `--parley-select-list-bg`, `--parley-select-list-max-height`, `--parley-select-highlight-bg`
 
 ## Messages
 | Key | en | Use |

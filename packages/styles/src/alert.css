@@ -9,7 +9,7 @@
     padding: var(--parley-alert-padding, var(--parley-space-4));
     border: 1px solid var(--parley-alert-border, color-mix(in oklch, var(--_tone) 45%, transparent));
     border-radius: var(--parley-alert-radius, var(--parley-radius-md));
-    color: var(--parley-alert-text, var(--parley-color-text));
+    color: var(--parley-alert-color, var(--parley-color-text));
     font-size: var(--parley-font-size-sm);
     line-height: var(--parley-line-height);
     background: var(--parley-alert-bg, color-mix(in oklch, var(--_tone) 10%, var(--parley-color-surface)));

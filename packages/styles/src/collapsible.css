@@ -1,6 +1,6 @@
 @layer parley.components {
   .parley-collapsible {
-    color: var(--parley-collapsible-text, var(--parley-color-text));
+    color: var(--parley-collapsible-color, var(--parley-color-text));
 
     &::details-content {
       opacity: 0;

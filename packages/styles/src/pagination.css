@@ -73,7 +73,7 @@
 
     & [aria-current="page"] {
       border-color: var(--parley-pagination-current-bg, var(--parley-color-primary));
-      color: var(--parley-pagination-current-text, var(--parley-color-primary-text));
+      color: var(--parley-pagination-current-color, var(--parley-color-primary-text));
       font-weight: var(--parley-font-weight-medium);
       background: var(--parley-pagination-current-bg, var(--parley-color-primary));
     }

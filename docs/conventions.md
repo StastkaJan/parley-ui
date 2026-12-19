@@ -88,7 +88,7 @@ Split these into parts or slots.
      - size: `--parley-size-control-sm|md|lg` (control heights), `--parley-size-icon-sm|md|lg`, `--parley-size-target-min` (24px), `--parley-size-target-touch` (44px)
      - Nested `<ParleyProvider theme>`s combine on the page, but portaled overlays (Dialog, Popover, Menu, Toast…) render in the innermost theme only: put shared tokens on `:root` or repeat them in the inner theme.
   This list is complete and frozen at 1.0: removing or renaming a token is a major change.
-  2. **Component variables:** `--parley-<component>-<property>`, with the global token as fallback.
+  2. **Component variables:** `--parley-<component>[-<part>]-<property>[-<state>]`, with the global token as fallback. Text colour is `-color`, never `-text` (`--parley-button-color`). A state is the ARIA state name (`pressed`, `checked`, `selected`, `expanded`, `current`, `disabled`, `invalid`), never `on`, `off`, `active`, `hover`, `focus`, `open` or `highlighted` (`--parley-toggle-bg-pressed`, `--parley-switch-track-checked`). The global tokens in the list above keep their names. `pnpm lint` checks this (`scripts/css-names.mjs`). Component variable names are public API under the same rule as tokens.
   3. **Plain CSS:** our CSS sits in `@layer parley` (sub-layers `parley.base`, `parley.components`), so unlayered consumer CSS always wins. These layer names are public API.
 - **No raw values outside `tokens.css`:** no colour, px or z-index. Exceptions: 1px borders, 0, and px inside `@media` / `@container` conditions (custom properties don't work there). Hover and active shades use `color-mix(in oklch, …)` from the variable.
 - **Logical properties only:** `margin-inline-start`, not `margin-left`.

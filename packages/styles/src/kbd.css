@@ -8,7 +8,7 @@
     border: 1px solid var(--parley-kbd-border, var(--parley-color-border-strong));
     border-block-end-width: var(--parley-kbd-depth, 0.125rem);
     border-radius: var(--parley-kbd-radius, var(--parley-radius-sm));
-    color: var(--parley-kbd-text, var(--parley-color-text));
+    color: var(--parley-kbd-color, var(--parley-color-text));
     font-family: var(--parley-font-family-mono);
     font-size: var(--parley-font-size-sm);
     line-height: var(--parley-line-height);

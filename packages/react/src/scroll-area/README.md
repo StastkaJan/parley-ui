@@ -36,7 +36,7 @@ Scrollbars appear only on the axes that overflow; the corner appears when both d
 - "<name>, region" when focused, then the content. Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-scroll-area-scrollbar-size`, `--parley-scroll-area-thumb`, `--parley-scroll-area-thumb-hover`. The machine sets `--thumb-width`, `--thumb-height`, `--corner-width` and `--corner-height` on the root.
+`--parley-scroll-area-scrollbar-size`, `--parley-scroll-area-thumb`, `--parley-scroll-area-thumb-emphasis`. The machine sets `--thumb-width`, `--thumb-height`, `--corner-width` and `--corner-height` on the root.
 
 ## Messages
 None. The region name comes from the consumer.

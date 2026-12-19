@@ -1,7 +1,7 @@
 @layer parley.components {
   .parley-button {
     --_bg: var(--parley-button-bg, var(--_tone));
-    --_text: var(--parley-button-text, var(--_tone-text));
+    --_text: var(--parley-button-color, var(--_tone-text));
     --_border: var(--parley-button-border, transparent);
 
     position: relative;
@@ -46,18 +46,18 @@
 
     &[data-variant="soft"] {
       --_bg: var(--parley-button-bg, color-mix(in oklch, var(--_tone) 14%, transparent));
-      --_text: var(--parley-button-text, var(--_tone));
+      --_text: var(--parley-button-color, var(--_tone));
     }
 
     &[data-variant="outline"] {
       --_bg: var(--parley-button-bg, transparent);
-      --_text: var(--parley-button-text, var(--_tone));
+      --_text: var(--parley-button-color, var(--_tone));
       --_border: var(--parley-button-border, color-mix(in oklch, var(--_tone) 60%, transparent));
     }
 
     &[data-variant="ghost"] {
       --_bg: var(--parley-button-bg, transparent);
-      --_text: var(--parley-button-text, var(--_tone));
+      --_text: var(--parley-button-color, var(--_tone));
     }
 
     &[data-size="sm"] {

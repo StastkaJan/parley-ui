@@ -70,7 +70,7 @@
     &:hover,
     &[data-dragging] {
       background: var(
-        --parley-scroll-area-thumb-hover,
+        --parley-scroll-area-thumb-emphasis,
         color-mix(in oklch, var(--parley-color-text) 60%, transparent)
       );
     }

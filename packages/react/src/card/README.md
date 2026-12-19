@@ -35,7 +35,7 @@ None. The card is not focusable; controls inside it keep their own keyboard beha
 - The title is announced as "heading level 3" (or its `headingLevel`). Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-card-bg`, `--parley-card-text`, `--parley-card-border`, `--parley-card-radius`, `--parley-card-padding`, `--parley-card-gap`, `--parley-card-shadow`, `--parley-card-title-weight`, `--parley-card-description-color`
+`--parley-card-bg`, `--parley-card-color`, `--parley-card-border`, `--parley-card-radius`, `--parley-card-padding`, `--parley-card-gap`, `--parley-card-shadow`, `--parley-card-title-weight`, `--parley-card-description-color`
 
 ## Messages
 None. All text comes from the consumer.

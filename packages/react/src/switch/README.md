@@ -44,7 +44,7 @@ Enter does not toggle: it is a native checkbox, and Enter submits its form inste
 - Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-switch-width`, `--parley-switch-height`, `--parley-switch-track-off`, `--parley-switch-track-on`, `--parley-switch-thumb`, `--parley-switch-thumb-size`, `--parley-switch-gap`
+`--parley-switch-width`, `--parley-switch-height`, `--parley-switch-track`, `--parley-switch-track-checked`, `--parley-switch-thumb`, `--parley-switch-thumb-size`, `--parley-switch-gap`
 
 ## Messages
 None. All text comes from the consumer.

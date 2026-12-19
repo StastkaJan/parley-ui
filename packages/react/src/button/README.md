@@ -40,7 +40,7 @@ Rest props, `className` and `ref` go to the `<button>`. Children are the label a
 - Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-button-bg`, `--parley-button-text`, `--parley-button-border`, `--parley-button-radius`, `--parley-button-height`, `--parley-button-padding-inline`, `--parley-button-gap`, `--parley-button-font-weight`. Hover and active shades are mixed from `--parley-button-bg` with `color-mix(in oklch, …)`.
+`--parley-button-bg`, `--parley-button-color`, `--parley-button-border`, `--parley-button-radius`, `--parley-button-height`, `--parley-button-padding-inline`, `--parley-button-gap`, `--parley-button-font-weight`. Hover and active shades are mixed from `--parley-button-bg` with `color-mix(in oklch, …)`.
 
 ## Messages
 | Key | en | Use |

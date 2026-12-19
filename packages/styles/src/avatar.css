@@ -10,7 +10,7 @@
     block-size: var(--_size);
     overflow: hidden;
     border-radius: var(--parley-avatar-radius, var(--parley-radius-full));
-    color: var(--parley-avatar-text, var(--parley-color-text));
+    color: var(--parley-avatar-color, var(--parley-color-text));
     font-size: calc(var(--_size) * 0.4);
     font-weight: var(--parley-font-weight-medium);
     line-height: 1;

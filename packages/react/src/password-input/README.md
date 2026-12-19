@@ -40,7 +40,7 @@ A password input with a show/hide toggle.
 - Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-password-input-bg`, `--parley-password-input-text`, `--parley-password-input-border`, `--parley-password-input-border-invalid`, `--parley-password-input-radius`, `--parley-password-input-height`, `--parley-password-input-padding-inline`, `--parley-password-input-toggle-color`
+`--parley-password-input-bg`, `--parley-password-input-color`, `--parley-password-input-border`, `--parley-password-input-border-invalid`, `--parley-password-input-radius`, `--parley-password-input-height`, `--parley-password-input-padding-inline`, `--parley-password-input-toggle-color`
 
 ## Messages
 | Key | en | Use |

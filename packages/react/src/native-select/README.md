@@ -30,7 +30,7 @@ Native select. Closed: Arrow keys (Windows/Linux) change the value, Space / Alt+
 - "<label>, combo box, <value>" (NVDA, JAWS), "<label>, <value>, pop-up button" (VoiceOver). Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-native-select-bg`, `--parley-native-select-text`, `--parley-native-select-border`, `--parley-native-select-border-invalid`, `--parley-native-select-radius`, `--parley-native-select-height`, `--parley-native-select-padding-inline`, `--parley-native-select-chevron-color`
+`--parley-native-select-bg`, `--parley-native-select-color`, `--parley-native-select-border`, `--parley-native-select-border-invalid`, `--parley-native-select-radius`, `--parley-native-select-height`, `--parley-native-select-padding-inline`, `--parley-native-select-chevron-color`
 
 ## Messages
 None. All text comes from the consumer.
