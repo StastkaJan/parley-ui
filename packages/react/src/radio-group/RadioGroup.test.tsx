@@ -193,16 +193,16 @@ describe("RadioGroup", () => {
     for (const r of screen.getAllByRole("radio")) expect(r).not.toBeChecked()
   })
 
-  test("wrapper rule: Item style on the label; aria-label and ref on the input", () => {
+  test("wrapper rule: Item style on the label; ref on the input, and an own aria-label replaces aria-labelledby", () => {
     const ref = createRef<HTMLInputElement>()
     render(
       <RadioGroup.Root legend="Size">
         <RadioGroup.Item value="s" label="S" aria-label="Small" style={{ marginTop: "7px" }} ref={ref} />
       </RadioGroup.Root>,
     )
-    const radio = screen.getByRole("radio", { name: "S" })
+    const radio = screen.getByRole("radio", { name: "Small" })
     expect(ref.current).toBe(radio)
-    expect(radio.getAttribute("aria-label")).toBe("Small")
+    expect(radio.hasAttribute("aria-labelledby")).toBe(false)
     expect(radio.style.marginTop).toBe("")
     expect(radio.closest("label")?.style.marginTop).toBe("7px")
     expect(radio.closest("label")?.hasAttribute("aria-label")).toBe(false)

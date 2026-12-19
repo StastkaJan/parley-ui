@@ -145,7 +145,7 @@ function Item({
         checked={checked}
         disabled={isDisabled || undefined}
         required={ctx.required || undefined}
-        aria-labelledby={labelId}
+        aria-labelledby={rest["aria-label"] === undefined ? labelId : undefined}
         aria-describedby={descriptionId}
         onChange={(event) => {
           onChange?.(event)
