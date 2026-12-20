@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "lib": ["dom", "dom.iterable", "es2024"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "noUncheckedIndexedAccess": false,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "resolveJsonModule": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": ["node", "vitest/globals", "@vitest/browser-playwright"],
+    "paths": {
+      "@zag-js/*": ["./packages/core/src/vendor/zag/*/src"],
+      "@parley-ui/core/*": ["./packages/core/src/*"],
+      "parley-ui": ["./packages/react/src"]
+    }
+  },
+  "include": ["types", "packages/*/src", "apps/docs/.storybook", "apps/docs/src", "e2e", "scripts", "*.ts"],
+  "exclude": ["packages/core/src/vendor/zag/*/tests", "**/dist"]
+}

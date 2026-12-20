@@ -2,7 +2,7 @@
 
 Status: **approved direction**.
 
-**Current phase: 0 (foundation).** This line is the single place that tracks the current phase; update it when a phase is done. Date: 2026-12-18.
+**Current phase: 1 (Tier A).** Phase 0 is done (2026-12-18). This line is the single place that tracks the current phase; update it when a phase is done.
 
 **Owner decisions (2026-12-18):**
 - A maintained library, not a portfolio piece.
@@ -11,13 +11,12 @@ Status: **approved direction**.
 - npm name `parley-ui`.
 
 **Also decided (2026-12-18):**
-- "More languages" means other **frameworks** (Vue, Svelte, web components), so behaviour is copied from Zag.js (ADR-1). Zag facts: [research/zag.md](research/zag.md).
+- "More languages" means other **frameworks** (Vue, Svelte, web components), so behaviour is copied from Zag.js (ADR-1).
 - 1.0 ships before the chat module.
 - No npm org; later framework packages get unscoped names (e.g. `parley-ui-vue`).
 
 Related documents:
 - [chat-module.md](chat-module.md): detail for the chat and voice module.
-- [research/](research/): market notes.
 - The v0.1 docs (spec.md, conventions.md, web-guidance.md, the component READMEs) stay the base for conventions. §9 lists the edits they need.
 
 ## 1. Where we are
@@ -108,7 +107,7 @@ C4Container
     Container(core, "packages/core", "Vanilla TS", "Vendored state machines, DOM utils, positioning, i18n messages")
     Container(styles, "packages/styles", "CSS @layer parley", "Tokens + one CSS file per component, framework-free")
     Container(react, "packages/react -> npm parley-ui", "React 19", "Bindings + components, chat module at parley-ui/chat")
-    Container(docs, "apps/docs", "Storybook 9", "Docs, stories, AT results; Cloudflare Pages")
+    Container(docs, "apps/docs", "Storybook", "Docs, stories, AT results; Cloudflare Pages")
     Container(future, "packages/vue, svelte, wc", "later", "Same core + styles")
   }
   Rel(react, core, "useMachine(machine) -> prop getters")
@@ -119,10 +118,11 @@ C4Container
 
 **Publishing.** The npm package `parley-ui` is the React package. It bundles `core` and re-exports `parley-ui/styles.css` and per-component CSS. There is no npm org; later framework packages get unscoped names (`parley-ui-vue`, …), and `core` stays private inside the monorepo until a second framework ships.
 
-**Size budgets.** Gzipped, for a single named import that includes the shared core, set from phase 0 measurements; these are the starting caps:
-- simple component (Button, Switch): ≤ 3 kB
-- overlay (Dialog, Menu): ≤ 10 kB
-- complex component (Combobox, DatePicker): ≤ 20 kB
+**Size budgets.** Gzipped JS for a single named import, including the shared core it pulls in (paid once per page). Measured in phase 0 (2026-12-18, `.size-limit.js` probes on the vendored 1.49.4 code): a native component 0.3 kB, the smallest machine (Avatar) 5.7 kB, Dialog 18.5 kB, Combobox 32.6 kB (it includes `@floating-ui/dom`). The starting caps were 3 / 10 / 20 kB; machines alone exceed the last two, so the caps are set from the measurements plus about 15 % headroom:
+- native or plain-markup component (Button, Switch): ≤ 3 kB
+- simple machine (Avatar, ToggleGroup, Tabs): ≤ 8 kB
+- overlay (Dialog, Menu, Popover): ≤ 22 kB
+- complex component (Combobox, Select, DatePicker): ≤ 38 kB
 - full CSS: ≤ 30 kB
 
 ### Decisions (ADRs)
@@ -133,11 +133,11 @@ C4Container
 | ADR-2 | **Vendor, don't fork.** Copy the machines we use plus everything they import (about 9 internal packages per overlay), together with Zag's own machine tests, into `packages/core/src/vendor/zag/`. Each file gets an `UPSTREAM.md` row with the upstream path, tag and any local edits. **Upgrade only to tagged releases, once per parley minor (at most quarterly), budget one day each.** | **Git submodule or subtree:** it pulls in the whole repo and its build. **A full fork:** too much to maintain. |
 | ADR-3 | **Styled components with plain CSS**: tokens → `--parley-<component>-*` → `@layer parley`. **Anatomy is Zag's `data-scope` / `data-part` / `data-state` only.** `data-slot` from v0.1 is dropped, so no part carries two attributes. Native components set the same attributes by hand. | **Tailwind:** that is shadcn's lane, and it ties the CSS to one toolchain. **CSS-in-JS:** has a runtime cost and isn't framework-neutral. |
 | ADR-4 | **Native where the platform is enough**: Input, Textarea, PasswordInput, Checkbox, CheckboxGroup (`<fieldset>`), RadioGroup (native radios), Switch (`<input type=checkbox role=switch>`), Toggle (`<button aria-pressed>`), simple Select, Collapsible (`<details>`), Progress, Meter, Separator. Everything else uses a machine. Native components are plain markup, so porting them is cheap. | **Machines everywhere:** adds bytes and diverges from native form behaviour. |
-| ADR-5 | **Positioning: Zag's `popper` (vendored) with `@floating-ui/dom` as the only runtime npm dependency** (MIT, framework-agnostic, 162 M/wk, so fixes keep arriving). Tier D adds `@internationalized/date` (Apache-2.0) for dates. | **Vendor floating-ui too:** more drift for no portability gain. **Anchor positioning only:** only Baseline Newly since 2026-12-08. |
-| ADR-7 | **Overlays use Zag's DOM model**: a portal, `role=dialog` on a `div`, focus trap, `aria-hidden` on siblings, scroll lock, and a z-index scale from tokens. **No `<dialog>`, `popover` or top layer.** This is the same model as Base UI, Ark and Chakra. | **Patching the machines to use `showModal`/`popover`:** these are local edits to the most complex code, re-merged on every upgrade, which defeats vendoring. Revisit when the platform versions are Baseline Widely and Zag adopts them. |
+| ADR-5 | **Positioning: Zag's `popper` (vendored) with `@floating-ui/dom` as a runtime npm dependency** (MIT, framework-agnostic, 162 M/wk, so fixes keep arriving). The phase 0 dependency inventory found three more that the vendored packages import: `proxy-compare` (MIT, Zag `store`), `@internationalized/number` (Apache-2.0, `number-input`) and `csstype` (MIT, types only). They are runtime dependencies too, at the ranges Zag's tag expects (`vendor/zag/UPSTREAM.md`). Tier D adds `@internationalized/date` (Apache-2.0) for dates. | **Vendor floating-ui too:** more drift for no portability gain. **Anchor positioning only:** only Baseline Newly since 2026-12-08. |
+| ADR-7 | **Overlays use Zag's DOM model**: a portal, `role=dialog` on a `div`, focus trap, `aria-hidden` on siblings, scroll lock, and a z-index scale from tokens. **No `<dialog>`, `popover` or top layer.** This is the same model as Base UI, Ark and Chakra. | **Patching the machines to use `showModal`/`popover`:** these are local edits to the most complex code, re-merged on every upgrade, which defeats vendoring. Revisit when the platform versions are Baseline Widely and Zag adopts them. **One local patch (phase 0):** the outside of a modal is marked `inert` instead of `aria-hidden`, using upstream's own `suppressOthers`; `aria-hidden` left focusable elements behind the modal (axe `aria-hidden-focus`). |
 | ADR-6 | **Messages for every built-in string**: v0.1's design, kept. Where a copied machine has a `translations` prop, `messages` feeds it. Any English string hard-coded in copied code is replaced and noted in `UPSTREAM.md`. | **English hard-coded in the copied code:** blocks i18n. |
 
-**Licence duty.** Keep Zag's MIT notice in `packages/core/src/vendor/zag/LICENSE`, and list it in `THIRD_PARTY_NOTICES.md`, shipped in the npm tarball. The same applies to any Base UI code copied as reference tests. Tier D adds the Apache-2.0 notice for `@internationalized/date`.
+**Licence duty.** Keep Zag's MIT notice in `packages/core/src/vendor/zag/LICENSE`, and list it in `THIRD_PARTY_NOTICES.md` (generated by `scripts/notices.mjs` at build time), shipped in the npm tarball. `@internationalized/number` is an npm dependency, not bundled, so its Apache-2.0 notice ships with it. The same applies to any Base UI code copied as reference tests. Tier D adds the Apache-2.0 notice for `@internationalized/date`.
 
 **Folder layout:** see conventions.md §1.
 

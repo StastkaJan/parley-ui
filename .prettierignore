@@ -1,0 +1,7 @@
+packages/core/src/vendor/
+pnpm-lock.yaml
+dist/
+storybook-static/
+e2e/__screenshots__/
+CHANGELOG.md
+*.md

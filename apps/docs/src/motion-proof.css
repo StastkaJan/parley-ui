@@ -1,0 +1,52 @@
+@keyframes parley-proof-in {
+  from {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+@keyframes parley-proof-out {
+  to {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+.proof-button {
+  padding: var(--parley-space-2) var(--parley-space-4);
+}
+
+.proof-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--parley-z-overlay);
+  background: var(--parley-color-backdrop);
+}
+
+.proof-positioner {
+  position: fixed;
+  inset: 0;
+  z-index: var(--parley-z-overlay);
+  display: grid;
+  place-items: center;
+}
+
+.proof-content {
+  max-inline-size: 28rem;
+  padding: var(--parley-space-6);
+  border-radius: var(--parley-radius-lg);
+  background: var(--parley-color-surface-raised);
+  box-shadow: var(--parley-shadow-overlay);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .proof-content[data-state="open"],
+  .proof-backdrop[data-state="open"] {
+    animation: parley-proof-in var(--parley-duration-normal) var(--parley-ease-out);
+  }
+
+  .proof-content[data-state="closed"],
+  .proof-backdrop[data-state="closed"] {
+    animation: parley-proof-out var(--parley-duration-fast) var(--parley-ease-in);
+  }
+}

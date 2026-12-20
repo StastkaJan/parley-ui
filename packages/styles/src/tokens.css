@@ -1,0 +1,86 @@
+/* Global tokens. Override any of them on :root or inside [data-parley-theme="<name>"]. */
+@layer parley.base {
+  :root {
+    color-scheme: light dark;
+
+    --parley-color-bg: light-dark(oklch(99% 0.003 260deg), oklch(17% 0.01 260deg));
+    --parley-color-surface: light-dark(oklch(100% 0 0deg), oklch(21% 0.012 260deg));
+    --parley-color-surface-raised: light-dark(oklch(100% 0 0deg), oklch(25% 0.014 260deg));
+    --parley-color-surface-sunken: light-dark(oklch(96.5% 0.005 260deg), oklch(14% 0.01 260deg));
+    --parley-color-text: light-dark(oklch(22% 0.02 260deg), oklch(95% 0.008 260deg));
+    --parley-color-text-muted: light-dark(oklch(46% 0.02 260deg), oklch(76% 0.015 260deg));
+    --parley-color-border: light-dark(oklch(84% 0.01 260deg), oklch(38% 0.015 260deg));
+    --parley-color-border-strong: light-dark(oklch(56% 0.015 260deg), oklch(62% 0.015 260deg));
+    --parley-color-primary: light-dark(oklch(50% 0.19 264deg), oklch(72% 0.14 264deg));
+    --parley-color-primary-text: light-dark(oklch(100% 0 0deg), oklch(18% 0.03 264deg));
+    --parley-color-danger: light-dark(oklch(52% 0.2 27deg), oklch(72% 0.16 25deg));
+    --parley-color-danger-text: light-dark(oklch(100% 0 0deg), oklch(18% 0.04 25deg));
+    --parley-color-success: light-dark(oklch(50% 0.13 150deg), oklch(75% 0.15 150deg));
+    --parley-color-success-text: light-dark(oklch(100% 0 0deg), oklch(18% 0.04 150deg));
+    --parley-color-warning: light-dark(oklch(55% 0.13 70deg), oklch(80% 0.14 80deg));
+    --parley-color-warning-text: light-dark(oklch(100% 0 0deg), oklch(20% 0.04 80deg));
+    --parley-color-ring: light-dark(oklch(50% 0.19 264deg), oklch(78% 0.13 264deg));
+    --parley-color-backdrop: light-dark(oklch(20% 0.02 260deg / 45%), oklch(5% 0.01 260deg / 65%));
+
+    --parley-radius-sm: 0.25rem;
+    --parley-radius-md: 0.5rem;
+    --parley-radius-lg: 0.75rem;
+    --parley-radius-full: 9999px;
+
+    --parley-space-1: 0.25rem;
+    --parley-space-2: 0.5rem;
+    --parley-space-3: 0.75rem;
+    --parley-space-4: 1rem;
+    --parley-space-5: 1.25rem;
+    --parley-space-6: 1.5rem;
+    --parley-space-7: 2rem;
+    --parley-space-8: 2.5rem;
+
+    --parley-font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --parley-font-family-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --parley-font-size-xs: 0.75rem;
+    --parley-font-size-sm: 0.875rem;
+    --parley-font-size-md: 1rem;
+    --parley-font-size-lg: 1.125rem;
+    --parley-font-size-xl: 1.375rem;
+    --parley-font-weight-normal: 400;
+    --parley-font-weight-medium: 500;
+    --parley-font-weight-bold: 650;
+    --parley-line-height: 1.5;
+    --parley-line-height-tight: 1.25;
+
+    --parley-duration-fast: 100ms;
+    --parley-duration-normal: 180ms;
+    --parley-duration-slow: 300ms;
+    --parley-ease: cubic-bezier(0.2, 0, 0, 1);
+    --parley-ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --parley-ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+    --parley-z-overlay: 1000;
+    --parley-z-popover: 1100;
+    --parley-z-toast: 1200;
+    --parley-z-tooltip: 1300;
+    --parley-shadow-sm: 0 1px 2px oklch(0% 0 0deg / 8%);
+    --parley-shadow-overlay: 0 4px 12px oklch(0% 0 0deg / 12%), 0 16px 40px oklch(0% 0 0deg / 16%);
+
+    --parley-ring-width: 2px;
+    --parley-ring-offset: 2px;
+
+    --parley-size-control-sm: 2rem;
+    --parley-size-control-md: 2.5rem;
+    --parley-size-control-lg: 3rem;
+    --parley-size-icon-sm: 1rem;
+    --parley-size-icon-md: 1.25rem;
+    --parley-size-icon-lg: 1.5rem;
+    --parley-size-target-min: 24px;
+    --parley-size-target-touch: 44px;
+  }
+
+  [data-parley-color-scheme="light"] {
+    color-scheme: light;
+  }
+
+  [data-parley-color-scheme="dark"] {
+    color-scheme: dark;
+  }
+}

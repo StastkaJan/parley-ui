@@ -1,0 +1,20 @@
+name: Accessibility issue
+description: Keyboard, screen reader, focus, contrast, zoom or motion problem. Triaged first.
+labels: [a11y, bug]
+body:
+  - type: input
+    id: component
+    attributes: { label: Component }
+    validations: { required: true }
+  - type: input
+    id: at
+    attributes:
+      { label: "Assistive technology, browser and OS", placeholder: "NVDA 2026.1, Firefox 150, Windows 11" }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: What you did, and what was announced or happened }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: What you expected (the README keyboard table or the WAI-ARIA pattern) }

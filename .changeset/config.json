@@ -1,0 +1,20 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@3.1.1/schema.json",
+  "changelog": [
+    "@changesets/changelog-github",
+    {
+      "repo": "StastkaJan/parley-ui"
+    }
+  ],
+  "commit": false,
+  "fixed": [["parley-ui", "@parley-ui/core", "@parley-ui/styles"]],
+  "linked": [],
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": ["docs"],
+  "privatePackages": {
+    "version": true,
+    "tag": false
+  }
+}

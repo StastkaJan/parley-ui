@@ -19,8 +19,6 @@ Still valid:
 
 Inputs:
 - the current repo (one commit, docs only)
-- [research/chat-ui-libs.md](research/chat-ui-libs.md)
-- [research/voice-and-motion.md](research/voice-and-motion.md)
 - the component-library knowledge base
 
 Reviewed by two fresh reviewers (design, implementation readiness); their findings are folded in.
@@ -71,8 +69,6 @@ None of them gives all four of these together, and these are the gaps the resear
 | Works without Tailwind | The demo is fully restyled with CSS variables alone | `theme.spec.ts` |
 
 ## 3. Market in one table
-
-Full notes with sources are in [research/](research/).
 
 | Library | What it is | Why we are not it |
 |---|---|---|

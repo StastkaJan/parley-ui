@@ -7,7 +7,8 @@ Each component README lists only what is specific to it; everything here applies
 ```
 packages/
   core/src/
-    vendor/zag/                 copied Zag.js machines + @zag-js/react binding, UPSTREAM.md, LICENSE
+    vendor/zag/                 copied Zag.js packages (src + their tests), UPSTREAM.md, LICENSE
+  core/vendor-patches/          local edits to vendor/, one .patch each (CONTRIBUTING.md §5)
     messages/                   Messages type, en.ts, cs.ts, resolve(component, override)
     utils/                      cx (className join), composeRefs, safeUrl (protocol allowlist)
   styles/src/
@@ -17,7 +18,8 @@ packages/
     index.css                   imports all → parley-ui/styles.css
   react/src/
     provider/                   ParleyProvider (messages, locale, dir, theme scope), useMessages
-    utils/                      useControllableState (exported for consumers)
+    utils/                      useControllableState (exported), usePresence (exit animations, internal)
+    test/                       test helpers (expectNoAxeViolations)
     <name>/                     <Name>.tsx, <Name>.test.tsx, <Name>.stories.tsx, README.md, index.ts
     index.ts                    public exports (snapshot-tested)
 apps/docs/                      Storybook config, MDX docs pages, Theming / i18n / Accessibility pages
@@ -26,6 +28,7 @@ e2e/                            Playwright specs
 
 - Folders and CSS files use kebab-case (`radio-group/`, `radio-group.css`). Components use PascalCase (`RadioGroup.tsx`).
 - Exports are named only. Each component folder has an `index.ts` that re-exports, and `src/index.ts` re-exports those.
+- Machines are imported as `import * as dialog from "@zag-js/dialog"` and the binding as `@zag-js/react`. These resolve to `vendor/zag/` (tsconfig `paths`, `vite.shared.ts`, the tsdown alias); `@zag-js` is never an npm dependency.
 
 ## 2. Behaviour: machine or native
 
@@ -73,7 +76,7 @@ Split these into parts or slots.
   - State is shown with `data-state`, `data-disabled`, `data-invalid`… and ARIA attributes.
   - CSS selects on those attributes, never on DOM depth.
 - **Three theming levels**, each overridable without touching our CSS:
-  1. **Global tokens** in `tokens.css` on `:root` and on any `[data-parley-theme]` scope:
+  1. **Global tokens** in `tokens.css` on `:root`. A `[data-parley-theme="<name>"]` scope overrides only the tokens it changes; the rest inherit:
      - colour: `--parley-color-bg|surface|surface-raised|text|text-muted|primary|primary-text|danger|success|border|ring`, in `oklch`, with `light-dark()`
      - shape: `--parley-radius-sm|md|lg|full`
      - space: `--parley-space-1..8`
@@ -90,7 +93,7 @@ Split these into parts or slots.
 
 ## 5. Motion
 
-- **Opening and closing** (mount/unmount): CSS **keyframes** keyed on `[data-state="open"]` / `[data-state="closed"]`. Zag's `presence` waits for `animationend`, not `transitionend`.
+- **Opening and closing** (mount/unmount): CSS **keyframes** keyed on `[data-state="open"]` / `[data-state="closed"]`. Zag's `presence` waits for `animationend`, not `transitionend`. Use `usePresence` and spread its `props` **after** the machine's part props: machines set `hidden` on closed parts, and `usePresence` lifts it until the exit animation ends (proved in `usePresence.test.tsx`).
 - **State changes on a mounted element** (hover, press, check): **transitions**, so they can be interrupted.
 - **Durations:** overlays ≤ 200 ms (`--parley-duration-normal`). Ease-out on enter. Popovers scale from the trigger (`transform-origin: var(--transform-origin)` from Zag's popper).
 - **Reduced motion:** every animation and transition sits inside `@media (prefers-reduced-motion: no-preference)`. Continuous motion (spinner, skeleton shimmer) has a still state.

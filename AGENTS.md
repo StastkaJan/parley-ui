@@ -23,8 +23,14 @@ The current phase is the "Current phase" line at the top of plan.md. Work outsid
 | `apps/docs/` | Storybook and MDX docs pages |
 | `e2e/` | Playwright specs |
 
-## Commands (created in phase 0)
-`pnpm check` (types, lint, unit tests) · `pnpm test:e2e` · `pnpm build` · `pnpm size` · `pnpm storybook` · `pnpm upstream:diff`
+## Commands
+Node 24 (`.nvmrc`) and pnpm (`packageManager`).
+- `pnpm check`: types, ESLint + Stylelint + Prettier, `vendor:check`, unit tests (Vitest browser mode in Chromium, plus Zag's copied tests)
+- `pnpm test:e2e`: Playwright in Chromium, Firefox and WebKit against the built Storybook
+- `pnpm test:visual [--update]`: screenshot diffs inside the pinned Playwright Docker image
+- `pnpm build` · `pnpm size` · `pnpm pack:check` (tarball, publint, attw) · `pnpm types:floor`
+- `pnpm storybook` · `pnpm upstream:diff` (Zag drift report)
+- `@zag-js/*` imports resolve to `packages/core/src/vendor/zag/` (tsconfig `paths`, `vite.shared.ts`, tsdown alias). `@zag-js` is never an npm dependency.
 
 ## MUST
 - Use the semantic element: `<button type="button">`, `<a href>` for navigation, a real `<label>`, `<fieldset>` + `<legend>`.

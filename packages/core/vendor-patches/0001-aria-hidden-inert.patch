@@ -1,0 +1,19 @@
+Reason: modal overlays mark the outside inert instead of aria-hidden, so focusable content behind them is out of the tab order and the accessibility tree (axe aria-hidden-focus). Uses upstream's own suppressOthers, which falls back to aria-hidden without inert support.
+
+--- a/aria-hidden/src/index.ts
++++ b/aria-hidden/src/index.ts
+@@ -1,4 +1,4 @@
+-import { hideOthers } from "./aria-hidden"
++import { suppressOthers } from "./aria-hidden"
+ 
+ const raf = (fn: VoidFunction) => {
+   const frameId = requestAnimationFrame(() => fn())
+@@ -22,7 +22,7 @@
+       const targets = typeof targetsOrFn === "function" ? targetsOrFn() : targetsOrFn
+       const elements = targets.filter(Boolean) as HTMLElement[]
+       if (elements.length === 0) return
+-      cleanups.push(hideOthers(elements))
++      cleanups.push(suppressOthers(elements))
+     }),
+   )
+   return () => {

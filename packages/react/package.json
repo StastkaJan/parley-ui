@@ -1,0 +1,61 @@
+{
+  "name": "parley-ui",
+  "version": "0.0.0",
+  "description": "Accessible, styled React components you theme with plain CSS variables. Translatable, keyboard-complete, built on Zag.js state machines.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/StastkaJan/parley-ui.git",
+    "directory": "packages/react"
+  },
+  "homepage": "https://github.com/StastkaJan/parley-ui#readme",
+  "bugs": "https://github.com/StastkaJan/parley-ui/issues",
+  "keywords": [
+    "react",
+    "components",
+    "ui",
+    "accessibility",
+    "a11y",
+    "design-system",
+    "zag"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./css/*.css": "./dist/css/*.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "build": "tsdown && node ../../scripts/build-css.mjs dist && node ../../scripts/notices.mjs .",
+    "pack:check": "node ../../scripts/check-tarball.mjs && publint --strict && attw --pack . --profile esm-only --entrypoints ."
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@floating-ui/dom": "^1.7.6",
+    "@internationalized/number": "^3.6.10",
+    "csstype": "^3.2.4",
+    "proxy-compare": "^3.0.1"
+  },
+  "devDependencies": {
+    "@parley-ui/core": "workspace:*",
+    "@parley-ui/styles": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

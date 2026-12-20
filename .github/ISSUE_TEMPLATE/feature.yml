@@ -1,0 +1,18 @@
+name: Feature or component proposal
+description: A new component, prop or variant (CONTRIBUTING.md §6).
+labels: [feature]
+body:
+  - type: textarea
+    id: useful
+    attributes: { label: Useful, description: "At least two real use cases." }
+    validations: { required: true }
+  - type: textarea
+    id: unique
+    attributes:
+      { label: Unique, description: "Why it cannot be a variant or composition of existing components." }
+    validations: { required: true }
+  - type: textarea
+    id: fits
+    attributes:
+      { label: Fits the plan, description: "Where it sits in docs/plan.md §6, or why it should be added." }
+    validations: { required: true }

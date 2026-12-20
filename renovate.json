@@ -1,0 +1,27 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "schedule": ["before 6am on monday"],
+  "ignorePaths": ["packages/core/src/vendor/**"],
+  "packageRules": [
+    {
+      "matchDepTypes": ["devDependencies"],
+      "groupName": "dev dependencies",
+      "automerge": true
+    },
+    {
+      "matchPackageNames": ["pnpm"],
+      "groupName": "pnpm",
+      "automerge": false
+    },
+    {
+      "matchDepTypes": ["dependencies", "peerDependencies"],
+      "enabled": false
+    },
+    {
+      "matchPackageNames": ["@playwright/test", "playwright"],
+      "groupName": "playwright (bump the visual image tag in ci.yml and re-baseline)",
+      "automerge": false
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+import { readdirSync } from "node:fs"
+
+const vendor = new URL("./packages/core/src/vendor/zag/", import.meta.url).pathname
+const alias = Object.fromEntries(
+  readdirSync(vendor, { withFileTypes: true })
+    .filter((e) => e.isDirectory())
+    .map(({ name }) => [`@zag-js/${name}`, `${vendor}${name}/src/index.ts`]),
+)
+alias["@parley-ui/core/utils"] = new URL("./packages/core/src/utils/index.ts", import.meta.url).pathname
+alias["@parley-ui/core/messages"] = new URL("./packages/core/src/messages/index.ts", import.meta.url).pathname
+
+const fixture = (name, limit) => ({
+  name: `phase 0 probe: ${name} (vendored core, no CSS)`,
+  path: `scripts/size-fixtures/${name}.tsx`,
+  limit,
+  ignore: ["react", "react-dom", "react/jsx-runtime"],
+  gzip: true,
+  modifyEsbuildConfig: (config) => ({ ...config, alias, jsx: "automatic" }),
+})
+
+export default [
+  fixture("button", "3 kB"),
+  fixture("avatar", "8 kB"),
+  fixture("dialog", "22 kB"),
+  fixture("combobox", "38 kB"),
+  {
+    name: "parley-ui: whole package",
+    path: "packages/react/dist/index.js",
+    limit: "60 kB",
+    ignore: ["react", "react-dom"],
+    gzip: true,
+  },
+  { name: "parley-ui: styles.css", path: "packages/react/dist/styles.css", limit: "30 kB", gzip: true },
+]
