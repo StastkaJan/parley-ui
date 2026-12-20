@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { createRef } from "react"
 import { describe, expect, test } from "vitest"
+import { Field } from "../field"
 import { ParleyProvider } from "../provider"
 import { expectNoAxeViolations } from "../test/axe"
 import { Meter } from "."
@@ -17,10 +18,32 @@ describe("Meter", () => {
     expect(meter.closest(".parley-meter")?.hasAttribute("data-tone")).toBe(false)
   })
 
-  test("the label is required by the types", () => {
-    // @ts-expect-error a meter without a label
-    const missing = <Meter value={1} />
-    expect(missing).toBeTruthy()
+  test("inside Field: Field.Label names it and Field.Description describes it", () => {
+    render(
+      <Field.Root>
+        <Field.Label>Disk</Field.Label>
+        <Meter value={30} />
+        <Field.Description>Of 512 GB.</Field.Description>
+      </Field.Root>,
+    )
+    expect(screen.getByRole("meter", { name: "Disk" })).toHaveAccessibleDescription("Of 512 GB.")
+    expect(document.querySelectorAll("label")).toHaveLength(1)
+  })
+
+  test("inside Field: an own aria-describedby comes first and keeps the Field's description; an own id is still named", () => {
+    render(
+      <>
+        <p id="extra">Updated hourly.</p>
+        <Field.Root>
+          <Field.Label>Disk</Field.Label>
+          <Meter id="disk" value={30} aria-describedby="extra" />
+          <Field.Description>Of 512 GB.</Field.Description>
+        </Field.Root>
+      </>,
+    )
+    const meter = screen.getByRole("meter", { name: "Disk" })
+    expect(meter.id).toBe("disk")
+    expect(meter).toHaveAccessibleDescription("Updated hourly. Of 512 GB.")
   })
 
   test("tone follows low, high and optimum", () => {

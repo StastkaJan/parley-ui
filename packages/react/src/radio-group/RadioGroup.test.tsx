@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { createRef, useState } from "react"
 import { describe, expect, test, vi } from "vitest"
+import { Field } from "../field"
 import { expectNoAxeViolations } from "../test/axe"
 import { RadioGroup, type RadioGroupRootProps } from "."
 
@@ -110,6 +111,48 @@ describe("RadioGroup", () => {
     expect(group.getAttribute("aria-describedby")).toBe("err")
     expect(screen.getByRole("radio", { name: "Short" }).closest("label")?.dataset.invalid).toBe("true")
     for (const r of screen.getAllByRole("radio")) expect(r).toBeDisabled()
+  })
+
+  test("inside Field.Root: the legend names the group, the field's description and error describe it; radios take no field id", () => {
+    const { container } = render(
+      <Field.Root invalid>
+        <Field.Description>Pick one.</Field.Description>
+        <Options />
+        <Field.Error>Choose a style.</Field.Error>
+      </Field.Root>,
+    )
+    const group = screen.getByRole("group", { name: "Response style" })
+    expect(group).toHaveAccessibleDescription("Pick one. Choose a style.")
+    expect(group.dataset.invalid).toBe("true")
+    const ids = [...container.querySelectorAll("[id]")].map((el) => el.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(radio("Short").getAttribute("aria-describedby")).toBeNull()
+    expect(radio("Short").closest("label")?.dataset.invalid).toBe("true")
+    expect(radio("Balanced")).toHaveAccessibleDescription("The default.")
+  })
+
+  test("inside Field.Root: own aria-describedby ids come first, then the field's, without duplicates; invalid={false} wins", () => {
+    function Described({ describedBy }: { describedBy: string }) {
+      return (
+        <>
+          <p id="extra">Applies to new chats.</p>
+          <Field.Root invalid>
+            <Options aria-describedby={describedBy} invalid={false} />
+            <Field.Description>Pick one.</Field.Description>
+            <Field.Error>Choose a style.</Field.Error>
+          </Field.Root>
+        </>
+      )
+    }
+    const { rerender } = render(<Described describedBy="extra" />)
+    const group = screen.getByRole("group", { name: "Response style" })
+    const descriptionId = screen.getByText("Pick one.").id
+    const errorId = screen.getByText("Choose a style.").id
+    expect(group.getAttribute("aria-describedby")).toBe(`extra ${descriptionId} ${errorId}`)
+    expect(group).toHaveAccessibleDescription("Applies to new chats. Pick one. Choose a style.")
+    expect(group.hasAttribute("data-invalid")).toBe(false)
+    rerender(<Described describedBy={`${descriptionId} extra`} />)
+    expect(group.getAttribute("aria-describedby")).toBe(`${descriptionId} extra ${errorId}`)
   })
 
   test("submits the selected value under name", async () => {

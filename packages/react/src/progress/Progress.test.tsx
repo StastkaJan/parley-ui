@@ -81,6 +81,16 @@ describe("Progress", () => {
     )
   })
 
+  test("inside Field: an own id is still named by Field.Label", () => {
+    render(
+      <Field.Root>
+        <Field.Label>Backup</Field.Label>
+        <Progress id="backup" value={10} />
+      </Field.Root>,
+    )
+    expect(screen.getByRole("progressbar", { name: "Backup" }).id).toBe("backup")
+  })
+
   test("inside Field: Field.Label names it and Field.Description describes it", () => {
     render(
       <Field.Root>

@@ -1,5 +1,6 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
 import { createContext, use, useId, useMemo, useRef, type ComponentProps, type ReactNode } from "react"
+import { useField } from "../field"
 import { useControllableState, useFormReset } from "../utils"
 
 interface RadioGroupContextValue {
@@ -36,7 +37,7 @@ export interface RadioGroupRootProps extends Omit<ComponentProps<"fieldset">, "d
   disabled?: boolean | undefined
   /** One option must be chosen before the form submits (native validation). */
   required?: boolean | undefined
-  /** Shows the invalid style. Link the error text with `aria-describedby` on the Root so it is announced. */
+  /** Shows the invalid style. Defaults to the surrounding `Field`. Outside a `Field`, link the error text with `aria-describedby` on the Root so it is announced. */
   invalid?: boolean | undefined
 }
 
@@ -50,12 +51,15 @@ function Root({
   orientation = "vertical",
   disabled = false,
   required = false,
-  invalid = false,
+  invalid,
   className,
   children,
   ref,
+  "aria-describedby": ownDescribedBy,
   ...rest
 }: RadioGroupRootProps) {
+  const field = useField({ "aria-describedby": ownDescribedBy })
+  const isInvalid = invalid ?? !!field["aria-invalid"]
   const generatedName = useId()
   const [current, setValue] = useControllableState<string | null>({
     value,
@@ -65,8 +69,8 @@ function Root({
   const root = useRef<HTMLFieldSetElement>(null)
   useFormReset(root, current, setValue)
   const context = useMemo<RadioGroupContextValue>(
-    () => ({ name: name ?? generatedName, value: current, setValue, disabled, required, invalid }),
-    [name, generatedName, current, setValue, disabled, required, invalid],
+    () => ({ name: name ?? generatedName, value: current, setValue, disabled, required, invalid: isInvalid }),
+    [name, generatedName, current, setValue, disabled, required, isInvalid],
   )
   return (
     <fieldset
@@ -74,8 +78,9 @@ function Root({
       data-part="root"
       data-orientation={orientation}
       data-disabled={disabled || undefined}
-      data-invalid={invalid || undefined}
+      data-invalid={isInvalid || undefined}
       disabled={disabled || undefined}
+      aria-describedby={field["aria-describedby"]}
       className={cx("parley-radio-group", className)}
       ref={composeRefs(ref, root)}
       {...rest}

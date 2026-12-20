@@ -21,9 +21,11 @@ Pick exactly one of a few visible options.
 | `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | Layout only; arrow keys work both ways |
 | `disabled` | `boolean` | `false` | Native `fieldset disabled` |
 | `required` | `boolean` | `false` | Native `required` on every radio: the form won't submit with nothing selected |
-| `invalid` | `boolean` | `false` | The invalid style (`data-invalid`). Link the error text with `aria-describedby` on the Root |
+| `invalid` | `boolean` | | The invalid style (`data-invalid`). Defaults to the surrounding `Field.Root`; an explicit value wins |
 
-Rest props, `className` and `ref` go on the `<fieldset>`. Link an error message with `aria-describedby` on the Root. A form reset goes back to the value of the first render (what the browser restores) and fires `onValueChange`, with `null` if nothing was selected: uncontrolled, the group follows; controlled, the parent decides, and if it keeps its value the radios are set back to match `value`.
+Rest props, `className` and `ref` go on the `<fieldset>`. A form reset goes back to the value of the first render (what the browser restores) and fires `onValueChange`, with `null` if nothing was selected: uncontrolled, the group follows; controlled, the parent decides, and if it keeps its value the radios are set back to match `value`.
+
+**Inside `Field.Root`:** the group carries the field: the legend names it, and the fieldset's `aria-describedby` lists your own ids, then `Field.Description` and `Field.Error`, without duplicates. `invalid` falls back to the field. Radios take no field id, description or label, so ids stay unique and the description is read once. Use `legend` for the name, not `Field.Label`. Outside a `Field`, link the error text with `aria-describedby` on the Root.
 
 **`RadioGroup.Item`**
 
@@ -67,5 +69,5 @@ Browser differences (probed with Playwright, 2026-12-18): Chromium and Firefox w
 None. All text comes from the consumer.
 
 ## Tests
-- Unit: group named by the legend, shared generated `name`; Tab enters at the checked radio (or the first), ↓ / ↑ move and select, Tab and Shift+Tab leave and return; Space selects; controlled and uncontrolled; controlled `value={null}` clears the selection; label and description click; disabled option and group; `required` fails `checkValidity()`; `FormData`; form reset restores `defaultValue` and reports it (`null` included); controlled reset reports the first value and the radios follow `value` when the parent keeps it; a radio with value `""` is not selected by default; pass-through; Item outside Root throws; axe unchecked, checked, horizontal, invalid, disabled.
+- Unit: group named by the legend, shared generated `name`; Tab enters at the checked radio (or the first), ↓ / ↑ move and select, Tab and Shift+Tab leave and return; Space selects; controlled and uncontrolled; controlled `value={null}` clears the selection; label and description click; disabled option and group; `required` fails `checkValidity()`; `FormData`; form reset restores `defaultValue` and reports it (`null` included); controlled reset reports the first value and the radios follow `value` when the parent keeps it; a radio with value `""` is not selected by default; inside `Field.Root` the fieldset is described by `Field.Description` and `Field.Error` after its own ids, without duplicates, `invalid` falls back to the field and `invalid={false}` wins, radios take no field id; pass-through; Item outside Root throws; axe unchecked, checked, horizontal, invalid, disabled.
 - e2e (`e2e/radio-group.spec.ts`, Chromium, Firefox, WebKit): Tab in at the checked radio, ↓ ↑ → move and select, Tab out and Shift+Tab back; Tab in at the first radio with none checked, Space selects; arrows skip a disabled option; axe in five stories.

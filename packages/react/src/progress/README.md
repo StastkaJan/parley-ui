@@ -42,4 +42,4 @@ None. It is not focusable.
 None. The label comes from the consumer; the percent comes from `Intl`.
 
 ## Tests
-- Unit: role, name, value and max; indeterminate and complete states, and back to indeterminate; locale percent and clamping; `max={0}` shows 0 %, not NaN, with `data-state="loading"` and an empty native bar, also with a value; `formatValue` and `aria-valuetext`; Field label and description; reduced motion; pass-through; axe in every state.
+- Unit: role, name, value and max; indeterminate and complete states, and back to indeterminate; locale percent and clamping; `max={0}` shows 0 %, not NaN, with `data-state="loading"` and an empty native bar, also with a value; `formatValue` and `aria-valuetext`; Field label and description, own id still named; reduced motion; pass-through; axe in every state.

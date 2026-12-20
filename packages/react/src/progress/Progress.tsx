@@ -29,10 +29,10 @@ export function Progress({
   "aria-describedby": ownDescribedBy,
   ...rest
 }: ProgressProps) {
-  const field = useField({ "aria-describedby": ownDescribedBy })
+  const field = useField({ id, "aria-describedby": ownDescribedBy })
   const { locale } = useLocale()
   const ownId = useId()
-  const controlId = id ?? field.id ?? ownId
+  const controlId = field.id ?? ownId
   const indeterminate = value == null
   const state = indeterminate ? "indeterminate" : max > 0 && value >= max ? "complete" : "loading"
   const text = indeterminate

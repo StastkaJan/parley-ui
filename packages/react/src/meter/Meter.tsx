@@ -1,6 +1,7 @@
 import type { ToneOf } from "../utils"
 import { cx } from "@parley-ui/core/utils"
 import { useId, type ComponentProps, type ReactNode } from "react"
+import { useField } from "../field"
 import { useLocale } from "../provider"
 
 export interface MeterProps extends Omit<ComponentProps<"meter">, "value" | "min" | "max" | "children"> {
@@ -16,8 +17,8 @@ export interface MeterProps extends Omit<ComponentProps<"meter">, "value" | "min
   high?: number | undefined
   /** The best value. With `low` and `high` it decides the tone: success, warning or danger. */
   optimum?: number | undefined
-  /** Visible label; names the meter. Required. */
-  label: ReactNode
+  /** Visible label; names the meter. Inside `Field.Root` use `Field.Label` instead. */
+  label?: ReactNode | undefined
   /** Shows the value next to the label: a percent of the range in the provider locale, or the `formatValue` text. */
   showValue?: boolean | undefined
   /** Text for the value, e.g. "7 of 10 GB". Also read by screen readers as `aria-valuetext`. */
@@ -62,11 +63,13 @@ export function Meter({
   className,
   style,
   id,
+  "aria-describedby": ownDescribedBy,
   ...rest
 }: MeterProps) {
+  const field = useField({ id, "aria-describedby": ownDescribedBy })
   const { locale } = useLocale()
   const ownId = useId()
-  const controlId = id ?? ownId
+  const controlId = field.id ?? ownId
   const tone = meterTone(value, min, max, low, high, optimum)
   const text =
     formatValue?.(value, min, max) ??
@@ -79,9 +82,11 @@ export function Meter({
       className={cx("parley-meter", className)}
       style={style}
     >
-      <label data-scope="meter" data-part="label" htmlFor={controlId}>
-        {label}
-      </label>
+      {label != null && (
+        <label data-scope="meter" data-part="label" htmlFor={controlId}>
+          {label}
+        </label>
+      )}
       {showValue && (
         <span data-scope="meter" data-part="value-text">
           {text}
@@ -99,6 +104,7 @@ export function Meter({
         high={high}
         optimum={optimum}
         aria-valuetext={formatValue ? text : undefined}
+        aria-describedby={field["aria-describedby"]}
         {...rest}
       />
     </div>
