@@ -18,19 +18,19 @@ function useTabsContext(part: string): TabsContextValue {
 
 export interface TabsRootProps extends Omit<ComponentProps<"div">, "defaultValue" | "dir"> {
   /** Controlled value of the selected tab. `undefined` means uncontrolled. */
-  value?: string
+  value?: string | undefined
   /** Starting selected tab when uncontrolled. */
-  defaultValue?: string
+  defaultValue?: string | undefined
   /** Called with the value of the newly selected tab. */
-  onValueChange?: (value: string) => void
+  onValueChange?: ((value: string) => void) | undefined
   /** `automatic` selects a tab when it gets focus; `manual` waits for Enter or Space. */
-  activationMode?: "automatic" | "manual"
+  activationMode?: "automatic" | "manual" | undefined
   /** Which arrow keys move between tabs, and the layout. */
-  orientation?: "horizontal" | "vertical"
+  orientation?: "horizontal" | "vertical" | undefined
   /** Arrow keys wrap from the last tab to the first and back. */
-  loopFocus?: boolean
+  loopFocus?: boolean | undefined
   /** Mounts a panel the first time its tab is selected, then keeps it mounted. */
-  lazyMount?: boolean
+  lazyMount?: boolean | undefined
 }
 
 /** Switches between panels of one view. */
@@ -74,7 +74,7 @@ export interface TabsTriggerProps extends Omit<ComponentProps<"button">, "value"
   /** Identifies the tab and its panel. */
   value: string
   /** Disables this tab; arrow keys skip it. */
-  disabled?: boolean
+  disabled?: boolean | undefined
 }
 
 /** One tab. Children are its label. */

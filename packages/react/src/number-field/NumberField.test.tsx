@@ -222,6 +222,22 @@ describe("NumberField", () => {
     await expectValue(new Intl.NumberFormat("en", { style: "currency", currency: "EUR" }).format(12))
   })
 
+  test("inside Field: an own aria-describedby comes first and keeps the Field's description", () => {
+    render(
+      <>
+        <p id="extra">Between 1 and 90.</p>
+        <Field.Root>
+          <Field.Label>Days</Field.Label>
+          <NumberField aria-describedby="extra" />
+          <Field.Description>Older chats are deleted.</Field.Description>
+        </Field.Root>
+      </>,
+    )
+    expect(screen.getByRole("spinbutton", { name: "Days" })).toHaveAccessibleDescription(
+      "Between 1 and 90. Older chats are deleted.",
+    )
+  })
+
   test("inside Field: label, description, invalid, required and disabled", () => {
     const { rerender } = render(
       <Field.Root invalid required>
@@ -243,6 +259,28 @@ describe("NumberField", () => {
     )
     expect(screen.getByRole("spinbutton")).toBeDisabled()
     expect(screen.getByRole("button", { name: "Increase" })).toBeDisabled()
+  })
+
+  test("invalid: the prop sets aria-invalid and data-invalid and wins over the Field and the range; otherwise the Field decides", () => {
+    const root = () => box().closest(".parley-number-field")!
+    const { rerender } = render(<Days invalid />)
+    expect(box().getAttribute("aria-invalid")).toBe("true")
+    expect(root().hasAttribute("data-invalid")).toBe(true)
+    rerender(
+      <Field.Root invalid>
+        <Field.Label>Days</Field.Label>
+        <NumberField defaultValue={30} />
+      </Field.Root>,
+    )
+    expect(box().getAttribute("aria-invalid")).toBe("true")
+    rerender(
+      <Field.Root invalid>
+        <Field.Label>Days</Field.Label>
+        <NumberField defaultValue={300} max={90} invalid={false} />
+      </Field.Root>,
+    )
+    expect(box().hasAttribute("aria-invalid")).toBe(false)
+    expect(root().hasAttribute("data-invalid")).toBe(false)
   })
 
   test("controlled: follows value, reports changes, null is empty", async () => {
@@ -288,6 +326,17 @@ describe("NumberField", () => {
     )
     expect(screen.getByRole("button", { name: "Přidat" })).toBeTruthy()
     expect(screen.getByRole("button", { name: "Méně" })).toBeTruthy()
+  })
+
+  test("wrapper rule: style on the wrapper; aria-label and ref on the input", () => {
+    const ref = createRef<HTMLInputElement>()
+    render(<NumberField aria-label="Quantity" style={{ marginTop: "7px" }} ref={ref} />)
+    const input = screen.getByRole("spinbutton", { name: "Quantity" })
+    expect(ref.current).toBe(input)
+    expect(input.style.marginTop).toBe("")
+    const root = input.closest<HTMLElement>(".parley-number-field")
+    expect(root?.style.marginTop).toBe("7px")
+    expect(root?.hasAttribute("aria-label")).toBe(false)
   })
 
   test("pass-through: className on the wrapper, rest props, id and ref on the input", async () => {

@@ -13,7 +13,7 @@ function Example(props: CardRootProps) {
         <Card.Title>Team plan</Card.Title>
         <Card.Description>For up to 10 people.</Card.Description>
       </Card.Header>
-      <Card.Content>Shared inboxes and reports.</Card.Content>
+      <Card.Body>Shared inboxes and reports.</Card.Body>
       <Card.Footer>
         <Button>Choose plan</Button>
       </Card.Footer>
@@ -31,7 +31,7 @@ describe("Card", () => {
 
   test("level picks h2 to h6", () => {
     for (const level of [2, 3, 4, 5, 6] as const) {
-      const { unmount } = render(<Card.Title level={level}>Title</Card.Title>)
+      const { unmount } = render(<Card.Title headingLevel={level}>Title</Card.Title>)
       expect(screen.getByRole("heading", { level }).tagName).toBe(`H${level}`)
       unmount()
     }
@@ -55,7 +55,7 @@ describe("Card", () => {
           </Card.Title>
           <Card.Description className="d">Desc</Card.Description>
         </Card.Header>
-        <Card.Content className="c">Body</Card.Content>
+        <Card.Body className="c">Body</Card.Body>
         <Card.Footer className="f">Foot</Card.Footer>
       </Card.Root>,
     )
@@ -65,7 +65,8 @@ describe("Card", () => {
     expect(region.dataset.variant).toBe("filled")
     expect(screen.getByText("Plan").className).toBe("parley-card-title t")
     expect(screen.getByText("Desc").className).toBe("parley-card-description d")
-    expect(screen.getByText("Body").className).toBe("parley-card-content c")
+    expect(screen.getByText("Body").className).toBe("parley-card-body c")
+    expect(screen.getByText("Body").dataset.part).toBe("body")
     expect(screen.getByText("Foot").className).toBe("parley-card-footer f")
     expect(screen.getByText("Desc").parentElement!.className).toBe("parley-card-header h")
   })

@@ -15,9 +15,9 @@ A password input with a show/hide toggle.
 | `visible` | `boolean` | | Controlled: the password is shown as plain text |
 | `defaultVisible` | `boolean` | `false` | Uncontrolled start state |
 | `onVisibleChange` | `(visible: boolean) => void` | | Called when the toggle is pressed, and with `false` when the form submits |
-| `messages` | `Partial<Messages["passwordInput"]>` | | Overrides the `passwordInput` slice |
+| `messages` | `MessageOverrides<"passwordInput">` | | Overrides the `passwordInput` slice |
 
-**Wrapper rule:** `className` goes on the wrapper `span`; rest props (`value`, `defaultValue`, `onChange`, `autoComplete`, `name`, …) and `ref` go to the `<input>`. Inside `Field.Root` the input takes `id`, `aria-labelledby` (unless it has its own `aria-label`), `aria-describedby`, `aria-invalid`, `required` and `disabled` from `useField()`; explicit props win. Its own `id` becomes the Field's control id, so the label follows it; its own `aria-describedby` ids come first, then the description and error, without duplicates. The input defaults to `spellCheck={false}`, `autoCapitalize="off"` and `autoCorrect="off"` so a shown password is not sent to a spell-check service. Pass `autoComplete="current-password"` or `"new-password"` so password managers work.
+**Wrapper rule:** `className` and `style` go on the wrapper `span`; rest props (`value`, `defaultValue`, `onChange`, `autoComplete`, `name`, …) and `ref` go to the `<input>`. Inside `Field.Root` the input takes `id`, `aria-labelledby` (unless it has its own `aria-label`), `aria-describedby`, `aria-invalid`, `required` and `disabled` from `useField()`; explicit props win. Its own `id` becomes the Field's control id, so the label follows it; its own `aria-describedby` ids come first, then the description and error, without duplicates. The input defaults to `spellCheck={false}`, `autoCapitalize="off"` and `autoCorrect="off"` so a shown password is not sent to a spell-check service. Pass `autoComplete="current-password"` or `"new-password"` so password managers work.
 
 ## Anatomy
 `span.parley-password-input[data-scope="password-input"][data-part="root"][data-size][data-state="hidden"|"visible"][data-disabled]` > `input[data-part="input"]`, `button[data-part="toggle"]` (> `svg`, `aria-hidden`)
@@ -40,7 +40,7 @@ A password input with a show/hide toggle.
 - Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-password-input-bg`, `--parley-password-input-text`, `--parley-password-input-border`, `--parley-password-input-border-invalid`, `--parley-password-input-radius`, `--parley-password-input-height`, `--parley-password-input-padding-inline`, `--parley-password-input-toggle-color`
+`--parley-password-input-bg`, `--parley-password-input-color`, `--parley-password-input-border`, `--parley-password-input-border-invalid`, `--parley-password-input-radius`, `--parley-password-input-height`, `--parley-password-input-padding-inline`, `--parley-password-input-toggle-color`
 
 ## Messages
 | Key | en | Use |

@@ -3,7 +3,7 @@
   [data-scope="toggle-group"][data-part="item"] {
     --_height: var(--parley-toggle-height, var(--parley-size-control-md));
     --_bg: var(--parley-toggle-bg, transparent);
-    --_text: var(--parley-toggle-text, var(--parley-color-text));
+    --_text: var(--parley-toggle-color, var(--parley-color-text));
     --_border: var(--parley-toggle-border, var(--parley-color-border-strong));
 
     display: inline-flex;
@@ -43,12 +43,15 @@
     }
 
     &[data-state="on"] {
-      --_bg: var(--parley-toggle-bg-on, color-mix(in oklch, var(--parley-color-primary) 14%, transparent));
-      --_text: var(--parley-toggle-text-on, var(--parley-color-primary));
-      --_border: var(--parley-toggle-border-on, var(--parley-color-primary));
+      --_bg: var(
+        --parley-toggle-bg-pressed,
+        color-mix(in oklch, var(--parley-color-primary) 14%, transparent)
+      );
+      --_text: var(--parley-toggle-color-pressed, var(--parley-color-primary));
+      --_border: var(--parley-toggle-border-pressed, var(--parley-color-primary));
 
       &[data-variant="ghost"] {
-        --_border: var(--parley-toggle-border-on, transparent);
+        --_border: var(--parley-toggle-border-pressed, transparent);
       }
     }
 

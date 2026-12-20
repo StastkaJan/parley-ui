@@ -16,6 +16,7 @@ export interface CheckboxGroupContextValue {
   value: string[]
   name: string | undefined
   disabled: boolean
+  invalid: boolean
   toggle: (value: string, checked: boolean) => void
   register: (value: string, disabled: boolean) => () => void
 }
@@ -29,19 +30,19 @@ export interface CheckboxProps extends Omit<
   "type" | "checked" | "defaultChecked" | "value" | "children"
 > {
   /** Controlled state. `"indeterminate"` shows the mixed mark; clicking it reports `true`. */
-  checked?: CheckedState
+  checked?: CheckedState | undefined
   /** Starting state when uncontrolled. */
-  defaultChecked?: CheckedState
+  defaultChecked?: CheckedState | undefined
   /** Called with the new state after a click or Space. */
-  onCheckedChange?: (checked: boolean) => void
+  onCheckedChange?: ((checked: boolean) => void) | undefined
   /** Visible label; names the checkbox. */
   label: ReactNode
   /** Hint under the label, linked with `aria-describedby`. */
-  description?: ReactNode
+  description?: ReactNode | undefined
   /** Value submitted with the form, and the item's key inside `CheckboxGroup`. */
-  value?: string
-  /** Marks the checkbox `aria-invalid` and shows the invalid style. */
-  invalid?: boolean
+  value?: string | undefined
+  /** Marks the checkbox `aria-invalid` and shows the invalid style. Inside an invalid `CheckboxGroup` it is invalid too. */
+  invalid?: boolean | undefined
 }
 
 /** One on/off choice that takes effect on submit: a native checkbox inside its label. */
@@ -52,10 +53,11 @@ export function Checkbox({
   label,
   description,
   value,
-  invalid = false,
+  invalid,
   disabled,
   name,
   className,
+  style,
   ref,
   onChange,
   id: ownId,
@@ -99,9 +101,9 @@ export function Checkbox({
     "aria-label": rest["aria-label"],
   })
   const field = group ? {} : fromField
-  const isInvalid = invalid || !!field["aria-invalid"]
   const dataState = state === "indeterminate" ? "indeterminate" : state ? "checked" : "unchecked"
   const isDisabled = ownDisabled || (inGroup && group.disabled) || !!field.disabled
+  const isInvalid = invalid ?? ((inGroup && group.invalid) || !!field["aria-invalid"])
 
   return (
     <label
@@ -111,6 +113,7 @@ export function Checkbox({
       data-disabled={isDisabled || undefined}
       data-invalid={isInvalid || undefined}
       className={cx("parley-checkbox", className)}
+      style={style}
     >
       <input
         data-scope="checkbox"

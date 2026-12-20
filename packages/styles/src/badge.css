@@ -1,7 +1,7 @@
 @layer parley.components {
   .parley-badge {
     --_bg: var(--parley-badge-bg, var(--_tone));
-    --_text: var(--parley-badge-text, var(--_tone-text));
+    --_text: var(--parley-badge-color, var(--_tone-text));
     --_border: var(--parley-badge-border, transparent);
 
     display: inline-flex;
@@ -48,12 +48,12 @@
 
     &[data-variant="soft"] {
       --_bg: var(--parley-badge-bg, color-mix(in oklch, var(--_tone) 14%, transparent));
-      --_text: var(--parley-badge-text, var(--_ink, var(--_tone)));
+      --_text: var(--parley-badge-color, var(--_ink, var(--_tone)));
     }
 
     &[data-variant="outline"] {
       --_bg: var(--parley-badge-bg, transparent);
-      --_text: var(--parley-badge-text, var(--_ink, var(--_tone)));
+      --_text: var(--parley-badge-color, var(--_ink, var(--_tone)));
       --_border: var(--parley-badge-border, color-mix(in oklch, var(--_tone) 60%, transparent));
     }
 

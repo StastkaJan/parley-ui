@@ -12,11 +12,11 @@ function useCollapsibleState(part: string) {
 
 export interface CollapsibleRootProps extends Omit<ComponentProps<"details">, "open"> {
   /** Controlled open state. `undefined` means uncontrolled. */
-  open?: boolean
+  open?: boolean | undefined
   /** Starting state when uncontrolled. */
-  defaultOpen?: boolean
+  defaultOpen?: boolean | undefined
   /** Called with the new state after the summary is pressed or find-in-page opens it. */
-  onOpenChange?: (open: boolean) => void
+  onOpenChange?: ((open: boolean) => void) | undefined
 }
 
 /** One section that shows or hides its content: a native `<details>`. */

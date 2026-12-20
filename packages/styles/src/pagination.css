@@ -72,10 +72,10 @@
     }
 
     & [aria-current="page"] {
-      border-color: var(--parley-pagination-current-bg, var(--parley-color-primary));
-      color: var(--parley-pagination-current-text, var(--parley-color-primary-text));
+      border-color: var(--parley-pagination-item-bg-current, var(--parley-color-primary));
+      color: var(--parley-pagination-item-color-current, var(--parley-color-primary-text));
       font-weight: var(--parley-font-weight-medium);
-      background: var(--parley-pagination-current-bg, var(--parley-color-primary));
+      background: var(--parley-pagination-item-bg-current, var(--parley-color-primary));
     }
 
     & [data-part="ellipsis"] {

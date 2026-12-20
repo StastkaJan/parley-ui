@@ -7,7 +7,7 @@ Pick a value, or a range, from a continuous scale by dragging a thumb or with th
 - **Don't use** when the user needs an exact number; use NumberField. Don't use for a value the user can't change; use Meter or Progress.
 
 ## API
-`<Slider label? value? defaultValue? onValueChange? min? max? step? orientation? marks? formatValue? name? disabled? messages? …divProps>`
+`<Slider label? value? defaultValue? onValueChange? min? max? step? orientation? marks? formatValue? name? disabled? invalid? messages? …divProps>`
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -21,9 +21,10 @@ Pick a value, or a range, from a continuous scale by dragging a thumb or with th
 | `label` | `ReactNode` | | Visible label that names the thumbs. Inside `Field.Root` use `Field.Label`; without a visible label pass `aria-labelledby` |
 | `name` | `string` | | Each thumb holds a hidden input; a range submits `name[]` twice |
 | `disabled` | `boolean` | | Also taken from `Field.Root` |
-| `messages` | `Partial<Messages["slider"]>` | | Names of the range thumbs |
+| `invalid` | `boolean` | | Sets `aria-invalid` on every thumb and `data-invalid` on the parts. Defaults to the surrounding `Field.Root` |
+| `messages` | `MessageOverrides<"slider">` | | Names of the range thumbs |
 
-`className`, rest props and `ref` go on the root `div`; `aria-label` is not accepted because the root is not the control (use `label` or `aria-labelledby`). Inside `Field.Root` the thumbs take the Field's label, description, invalid and disabled state. Arrow keys follow the `dir` from `ParleyProvider`. The visible value is not rendered; show it next to the slider from `value` if the user needs it.
+**Wrapper rule:** `className`, `style`, `ref` and the other div props go on the root `div`; `aria-label`, `aria-labelledby` and `aria-describedby` go on every thumb (range thumbs add "Minimum" / "Maximum" to the name). A visible `label` or `Field.Label` wins over `aria-label`. Inside a `Field`, the own `aria-describedby` comes first, then the Field's description. Inside `Field.Root` the thumbs take the Field's label, description, invalid and disabled state. Arrow keys follow the `dir` from `ParleyProvider`. The visible value is not rendered; show it next to the slider from `value` if the user needs it.
 
 ## Anatomy
 `div.parley-slider[data-scope="slider"][data-part="root"][data-orientation][data-disabled][data-invalid]` > `label[data-part="label"]`, `div[data-part="control"]` > (`div[data-part="track"]` > `div[data-part="range"]`), `div[data-part="thumb"][role="slider"]` > `input[hidden]`; `div[data-part="marker-group"]` > `span[data-part="marker"][data-state="under-value|at-value|over-value"]`
@@ -50,7 +51,7 @@ Zag handles only the arrows along the track; the cross-axis arrows (Up/Down on a
 - "<label>, slider, 50" (or the `aria-valuetext`), then the new value on each key press. Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-slider-track-size`, `--parley-slider-thumb-size`, `--parley-slider-thumb-border-width`, `--parley-slider-track`, `--parley-slider-fill`, `--parley-slider-thumb-bg`, `--parley-slider-length`
+`--parley-slider-track-size`, `--parley-slider-thumb-size`, `--parley-slider-thumb-border-width`, `--parley-slider-track-bg`, `--parley-slider-fill-bg`, `--parley-slider-thumb-bg`, `--parley-slider-length`
 
 ## Messages
 | Key | en | Use |
@@ -59,5 +60,5 @@ Zag handles only the arrows along the track; the cross-axis arrows (Up/Down on a
 | `slider.end` | `Maximum` | Name of the last thumb of a range, after the label |
 
 ## Tests
-- Unit: role, name, min, max, value; keyboard (Tab in and out, all four arrows, Page, Home/End, the limits); RTL; vertical with step; range names and limits; `formatValue`; disabled; Field label, description, invalid and disabled; `aria-labelledby`; FormData for one value and a range; controlled and uncontrolled; marks; 24 px hit area; messages from the prop and the provider; pass-through; axe in every state and focused.
+- Unit: role, name, min, max, value; keyboard (Tab in and out, all four arrows, Page, Home/End, the limits); RTL; vertical with step; range names and limits; `formatValue`; disabled; Field label, description, invalid and disabled; `invalid` on every thumb, winning over the Field; `aria-labelledby`; FormData for one value and a range; controlled and uncontrolled; marks; 24 px hit area; messages from the prop and the provider; pass-through; axe in every state and focused.
 - e2e (`e2e/slider.spec.ts`, Chromium, Firefox, WebKit): keyboard, RTL, pointer click and drag, axe.

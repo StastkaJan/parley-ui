@@ -11,7 +11,7 @@ The trail of links from the site root to the current page.
 
 | Part | Props | Notes |
 |---|---|---|
-| `Breadcrumb.Root` | `messages?: Partial<Messages["breadcrumb"]>` + nav props | `<nav aria-label>` > `<ol>` |
+| `Breadcrumb.Root` | `messages?: MessageOverrides<"breadcrumb">` + nav props | `<nav aria-label>` > `<ol>` |
 | `Breadcrumb.Item` | li props | One step |
 | `Breadcrumb.Link` | `current?: boolean` (default `false`) + anchor props | `href` must be http, https, mailto or relative; other URLs are dropped. Set `current` on the last link |
 
@@ -37,7 +37,7 @@ Every part accepts `className`, rest props and `ref`; `Item` and `Link` outside 
 - On the landmark: "Breadcrumb, navigation, list, 3 items". On the last link: "Profile, current page, link". Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-breadcrumb-gap`, `--parley-breadcrumb-font-size`, `--parley-breadcrumb-link-color`, `--parley-breadcrumb-current-color`, `--parley-breadcrumb-separator-color`
+`--parley-breadcrumb-gap`, `--parley-breadcrumb-font-size`, `--parley-breadcrumb-link-color`, `--parley-breadcrumb-item-color-current`, `--parley-breadcrumb-separator-color`
 
 ## Messages
 | Key | en | Use |

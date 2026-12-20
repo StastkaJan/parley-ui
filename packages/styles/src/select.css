@@ -16,7 +16,7 @@
     padding-inline: var(--parley-select-padding-inline, var(--parley-space-3));
     border: 1px solid var(--parley-select-border, var(--parley-color-border-strong));
     border-radius: var(--parley-select-radius, var(--parley-radius-md));
-    color: var(--parley-select-text, var(--parley-color-text));
+    color: var(--parley-select-color, var(--parley-color-text));
     font: inherit;
     font-size: var(--parley-font-size-md);
     text-align: start;
@@ -134,7 +134,7 @@
 
     &[data-highlighted] {
       background: var(
-        --parley-select-item-active-bg,
+        --parley-select-item-bg-highlighted,
         color-mix(in oklch, var(--parley-color-primary) 14%, transparent)
       );
     }

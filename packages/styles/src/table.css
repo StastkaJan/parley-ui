@@ -70,11 +70,11 @@
   }
 
   .parley-table-header-cell {
-    font-weight: var(--parley-table-header-weight, var(--parley-font-weight-medium));
+    font-weight: var(--parley-table-head-font-weight, var(--parley-font-weight-medium));
   }
 
   .parley-table-head .parley-table-header-cell {
-    color: var(--parley-table-head-text, var(--parley-color-text-muted));
+    color: var(--parley-table-head-color, var(--parley-color-text-muted));
     background: var(--_head-bg);
   }
 

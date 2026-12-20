@@ -36,7 +36,7 @@ Rest props, `className` and `ref` go to the `<button>`. `onClick` runs before th
 - Announced as "<label>, toggle button, not pressed" / "pressed" (wording varies by screen reader). Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-toggle-bg`, `--parley-toggle-text`, `--parley-toggle-border`, `--parley-toggle-bg-on`, `--parley-toggle-text-on`, `--parley-toggle-border-on`, `--parley-toggle-height`, `--parley-toggle-padding-inline`, `--parley-toggle-radius`, `--parley-toggle-gap`. Hover and active shades are mixed from the background with `color-mix(in oklch, …)`.
+`--parley-toggle-bg`, `--parley-toggle-color`, `--parley-toggle-border`, `--parley-toggle-bg-pressed`, `--parley-toggle-color-pressed`, `--parley-toggle-border-pressed`, `--parley-toggle-height`, `--parley-toggle-padding-inline`, `--parley-toggle-radius`, `--parley-toggle-gap`. Hover and active shades are mixed from the background with `color-mix(in oklch, …)`.
 
 ## Messages
 None. All text comes from the consumer.

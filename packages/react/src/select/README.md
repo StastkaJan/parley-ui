@@ -16,11 +16,22 @@ A button that opens a list of options to pick from, with custom option rendering
 | `Select.Content` | div props, `children?: (item) => ReactNode` | Portal, positioner and the `role="listbox"` panel. Mounted only while open or animating out |
 | `Select.Item` | `item`, div props, `children?` | `role="option"` with a check mark while selected. Default content is the item's text |
 
-- **Items:** `items` is any array. Without the mapping props an item is `{ value: string; label: string; disabled?: boolean }`. Values are always `string[]`, also for a single pick.
+- **Items:** `items` is any array. Without the mapping props an item is `{ value: string; label: string; disabled?: boolean }`. Values are always `string[]`, also for a single pick; read a single pick as `value[0]`:
+
+  ```tsx
+  const [value, setValue] = useState<string[]>([])
+  const country = value[0] // undefined until something is picked
+
+  <Select.Root items={countries} value={value} onValueChange={setValue} aria-label="Country">
+    <Select.Trigger />
+    <Select.Content />
+  </Select.Root>
+  ```
 - **Groups:** `groupBy(item)` returns a group key; items render in groups with the key as a visible label that names the group.
 - **`multiple`:** the list stays open after a pick; the trigger shows the picked labels joined with ", ".
 - **Forms:** the hidden `<select>` carries `name`, `required`, `multiple` and the options, so `FormData`, native validation and form reset work. Inside `Field`, `Field.Label` points at it, and focusing it moves focus to the trigger.
 - Controlled and uncontrolled work for `value` and `open`. Every part accepts `className`, rest props and `ref`; handlers merge with the machine's.
+- **Wrapper rule:** `Select.Root` keeps `className`, `style`, `ref` and the other div props on its `div`; `aria-label`, `aria-labelledby` and `aria-describedby` on the Root go to the trigger. Inside a `Field`, the trigger is described by the Root's `aria-describedby` first, then the Field's description; a `Field.Label` names it over a Root `aria-label`. The trigger takes its own `ref` and `id` on `Select.Trigger`.
 
 ## Anatomy
 `[data-scope="select"]` with `data-part` = `root` (`.parley-select`), `trigger` (`.parley-select-trigger[data-state][data-placeholder-shown][data-invalid]`), `value-text`, `indicator`, `positioner` (`.parley-select-positioner`), `content` (`.parley-select-content[data-state]`), `item-group`, `item-group-label`, `item` (`[data-highlighted][data-state="checked|unchecked"][data-disabled]`), `item-text`, `item-indicator`.
@@ -40,7 +51,7 @@ A button that opens a list of options to pick from, with custom option rendering
 | Tab | Ignored while the list is open (Zag keeps focus in it); close with Escape or a pick first |
 
 ## Accessibility
-- The trigger is a `<button role="combobox">` with `aria-haspopup="listbox"`, `aria-expanded` and `aria-controls`, named by the `Field.Label` (`aria-labelledby`). Without a `Field`, give it `aria-label`.
+- The trigger is a `<button role="combobox">` with `aria-haspopup="listbox"`, `aria-expanded` and `aria-controls`, named by the `Field.Label` (`aria-labelledby`). Without a `Field`, give `Select.Root` or `Select.Trigger` an `aria-label`.
 - While open, focus is on the listbox, which tracks the highlighted option with `aria-activedescendant`. `multiple` adds `aria-multiselectable`. Options carry `aria-selected` and `aria-disabled`. Groups are `role="group"` named by their label.
 - The hidden `<select>` is `aria-hidden` and out of the Tab order.
 - The open list shows a focus ring only while no option is highlighted; the highlighted option is the focus indicator otherwise.
@@ -50,7 +61,7 @@ A button that opens a list of options to pick from, with custom option rendering
 - Focus on the trigger: "<label>, <value or placeholder>, combo box / pop-up button, collapsed". On open: the highlighted option and its position. Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-select-height`, `--parley-select-radius`, `--parley-select-bg`, `--parley-select-text`, `--parley-select-border`, `--parley-select-border-invalid`, `--parley-select-padding-inline`, `--parley-select-list-bg`, `--parley-select-list-max-height`, `--parley-select-item-active-bg`
+`--parley-select-height`, `--parley-select-radius`, `--parley-select-bg`, `--parley-select-color`, `--parley-select-border`, `--parley-select-border-invalid`, `--parley-select-padding-inline`, `--parley-select-list-bg`, `--parley-select-list-max-height`, `--parley-select-item-bg-highlighted`
 
 ## Messages
 | Key | en | Use |

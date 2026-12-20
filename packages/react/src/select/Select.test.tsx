@@ -185,6 +185,50 @@ describe("Select", () => {
     expect(trigger()).toBeDisabled()
   })
 
+  test("wrapper rule: Root style and ref on the root; aria-label, aria-labelledby and aria-describedby on the trigger", () => {
+    const ref = createRef<HTMLDivElement>()
+    const { rerender } = render(
+      <>
+        <p id="hint">Where you live</p>
+        <Select.Root
+          items={countries}
+          aria-label="Country"
+          aria-describedby="hint"
+          style={{ marginTop: "7px" }}
+          ref={ref}
+        >
+          <Select.Trigger />
+        </Select.Root>
+      </>,
+    )
+    expect(ref.current?.className).toBe("parley-select")
+    expect(ref.current?.style.marginTop).toBe("7px")
+    expect(ref.current?.hasAttribute("aria-label")).toBe(false)
+    expect(ref.current?.hasAttribute("aria-describedby")).toBe(false)
+    expect(trigger().tagName).toBe("BUTTON")
+    expect(trigger().style.marginTop).toBe("")
+    expect(trigger()).toHaveAccessibleDescription("Where you live")
+    rerender(
+      <>
+        <p id="name">Home country</p>
+        <Select.Root items={countries} aria-labelledby="name">
+          <Select.Trigger />
+        </Select.Root>
+      </>,
+    )
+    expect(screen.getByRole("combobox", { name: "Home country" }).tagName).toBe("BUTTON")
+  })
+
+  test("inside a Field, the trigger is described by the Root's aria-describedby first, then the Field's description", () => {
+    render(
+      <>
+        <p id="extra">Shown on invoices.</p>
+        <Example aria-describedby="extra" />
+      </>,
+    )
+    expect(trigger()).toHaveAccessibleDescription("Shown on invoices. Where you live.")
+  })
+
   test("pass-through: className, rest props and ref on each part", () => {
     const triggerRef = createRef<HTMLButtonElement>()
     const contentRef = createRef<HTMLDivElement>()

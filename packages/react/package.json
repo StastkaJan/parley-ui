@@ -46,9 +46,7 @@
   },
   "dependencies": {
     "@floating-ui/dom": "^1.7.6",
-    "@internationalized/number": "^3.6.10",
-    "csstype": "^3.2.4",
-    "proxy-compare": "^3.0.1"
+    "@internationalized/number": "^3.6.10"
   },
   "devDependencies": {
     "@parley-ui/core": "workspace:*",

@@ -1,5 +1,5 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides, Messages } from "@parley-ui/core/messages"
 import * as select from "@zag-js/select"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, Fragment, use, useId, useMemo, type ComponentProps, type ReactNode } from "react"
@@ -11,13 +11,15 @@ import { usePresence } from "../utils/usePresence"
 export interface SelectItem {
   value: string
   label: string
-  disabled?: boolean
+  disabled?: boolean | undefined
 }
 
 interface SelectContextValue {
   api: select.Api
   messages: Messages["select"]
   readOnly: boolean
+  label: { "aria-label"?: string | undefined; "aria-labelledby"?: string | undefined }
+  describedBy: string | undefined
 }
 
 const SelectContext = createContext<SelectContextValue | null>(null)
@@ -32,39 +34,39 @@ export interface SelectRootProps<T = SelectItem> extends Omit<ComponentProps<"di
   /** All options, in order. */
   items: readonly T[]
   /** Text shown and matched by typeahead for an item. Default `item.label`. */
-  itemToString?: (item: T) => string
+  itemToString?: ((item: T) => string) | undefined
   /** Value stored and submitted for an item. Default `item.value`. */
-  itemToValue?: (item: T) => string
+  itemToValue?: ((item: T) => string) | undefined
   /** Whether an item can't be picked. Default `item.disabled`. */
-  isItemDisabled?: (item: T) => boolean
+  isItemDisabled?: ((item: T) => boolean) | undefined
   /** Group key (shown as the group's label) for an item. Items then render in groups. */
-  groupBy?: (item: T) => string
+  groupBy?: ((item: T) => string) | undefined
   /** Controlled selected values. */
-  value?: string[]
+  value?: string[] | undefined
   /** Starting selected values when uncontrolled. */
-  defaultValue?: string[]
+  defaultValue?: string[] | undefined
   /** Called with the new selected values and their items. */
-  onValueChange?: (value: string[], items: T[]) => void
+  onValueChange?: ((value: string[], items: T[]) => void) | undefined
   /** Controlled open state of the list. */
-  open?: boolean
+  open?: boolean | undefined
   /** Starting open state when uncontrolled. */
-  defaultOpen?: boolean
+  defaultOpen?: boolean | undefined
   /** Called when the list asks to open or close. */
-  onOpenChange?: (open: boolean) => void
+  onOpenChange?: ((open: boolean) => void) | undefined
   /** Allows more than one value; the list stays open after a pick. */
-  multiple?: boolean
+  multiple?: boolean | undefined
   /** Disables the trigger. Defaults to the surrounding `Field`. */
-  disabled?: boolean
+  disabled?: boolean | undefined
   /** Shows the value but blocks changes. */
-  readOnly?: boolean
+  readOnly?: boolean | undefined
   /** Marks the trigger `aria-invalid`. Defaults to the surrounding `Field`. */
-  invalid?: boolean
+  invalid?: boolean | undefined
   /** Makes the hidden `<select>` `required`. Defaults to the surrounding `Field`. */
-  required?: boolean
+  required?: boolean | undefined
   /** Name of the hidden `<select>` that submits the value with the form. */
-  name?: string
+  name?: string | undefined
   /** Overrides the `select` messages. */
-  messages?: Partial<Messages["select"]>
+  messages?: MessageOverrides<"select"> | undefined
 }
 
 /** Holds the select state and renders its wrapper `<div>` with a hidden native `<select>` for forms. */
@@ -89,11 +91,14 @@ function Root<T = SelectItem>({
   messages,
   className,
   children,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
   ...rest
 }: SelectRootProps<T>) {
   const { dir } = useLocale()
   const m = useMessages("select", messages)
-  const field = useField()
+  const field = useField({ "aria-describedby": ariaDescribedBy })
   const labelId = useFieldLabelId()
   const collection = useMemo(
     () =>
@@ -132,7 +137,15 @@ function Root<T = SelectItem>({
   const api = select.connect(service, normalizeProps) as select.Api
 
   return (
-    <SelectContext value={{ api, messages: m, readOnly }}>
+    <SelectContext
+      value={{
+        api,
+        messages: m,
+        readOnly,
+        label: { "aria-label": ariaLabel, ...(ariaLabelledBy && { "aria-labelledby": ariaLabelledBy }) },
+        describedBy: field["aria-describedby"],
+      }}
+    >
       <div {...mergeProps(api.getRootProps(), { className: cx("parley-select", className) }, rest)}>
         {children}
         <select {...api.getHiddenSelectProps()}>
@@ -153,12 +166,12 @@ function Root<T = SelectItem>({
 
 /** The button that shows the value (or the `select.placeholder` message) and opens the list. `role="combobox"`. */
 function Trigger({ className, ...rest }: Omit<ComponentProps<"button">, "children">) {
-  const { api, messages, readOnly } = useSelectContext("Trigger")
-  const describedBy = useField()["aria-describedby"]
+  const { api, messages, readOnly, label, describedBy } = useSelectContext("Trigger")
   return (
     <button
       {...mergeProps(
         api.getTriggerProps(),
+        label,
         { "aria-readonly": readOnly || undefined },
         describedBy ? { "aria-describedby": describedBy } : {},
         { className: cx("parley-select-trigger", className) },
@@ -184,7 +197,7 @@ function Trigger({ className, ...rest }: Omit<ComponentProps<"button">, "childre
 
 export interface SelectContentProps<T = SelectItem> extends Omit<ComponentProps<"div">, "children"> {
   /** Renders one option; return a `Select.Item`. Default: `<Select.Item item={item} />`. */
-  children?: (item: T) => ReactNode
+  children?: ((item: T) => ReactNode) | undefined
 }
 
 /** The listbox popup, in a portal under the trigger. Takes focus while open and renders the items and their groups. */
@@ -230,7 +243,7 @@ export interface SelectItemProps<T = SelectItem> extends ComponentProps<"div"> {
   /** The item this option stands for. */
   item: T
   /** Option content. Default: the item's text. */
-  children?: ReactNode
+  children?: ReactNode | undefined
 }
 
 /** One option (`role="option"`), with a check mark while selected. */

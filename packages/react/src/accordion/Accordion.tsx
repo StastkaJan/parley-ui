@@ -27,19 +27,19 @@ function useItemContext(part: string) {
 
 export interface AccordionRootProps extends Omit<ComponentProps<"div">, "defaultValue" | "dir"> {
   /** Lets more than one item be open. */
-  multiple?: boolean
+  multiple?: boolean | undefined
   /** Lets the open item close when only one may be open. */
-  collapsible?: boolean
+  collapsible?: boolean | undefined
   /** Controlled values of the open items. `undefined` means uncontrolled. */
-  value?: string[]
+  value?: string[] | undefined
   /** Starting open items when uncontrolled. */
-  defaultValue?: string[]
+  defaultValue?: string[] | undefined
   /** Called with the values of the open items. */
-  onValueChange?: (value: string[]) => void
+  onValueChange?: ((value: string[]) => void) | undefined
   /** Disables every item. */
-  disabled?: boolean
+  disabled?: boolean | undefined
   /** Heading level of each item's trigger, to fit the page outline. */
-  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6 | undefined
 }
 
 /** Stacked sections that open and close under their headings. */
@@ -77,7 +77,7 @@ export interface AccordionItemProps extends ComponentProps<"div"> {
   /** Identifies the item in the accordion's value. */
   value: string
   /** Disables this item. */
-  disabled?: boolean
+  disabled?: boolean | undefined
 }
 
 /** One section: a `Trigger` and its `Content`. */

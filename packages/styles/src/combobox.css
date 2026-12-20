@@ -16,7 +16,7 @@
     padding-inline-end: var(--parley-space-1);
     border: 1px solid var(--parley-combobox-border, var(--parley-color-border-strong));
     border-radius: var(--parley-combobox-radius, var(--parley-radius-md));
-    color: var(--parley-combobox-text, var(--parley-color-text));
+    color: var(--parley-combobox-color, var(--parley-color-text));
     background: var(--parley-combobox-bg, var(--parley-color-surface));
 
     &:hover:not([data-disabled], [data-focus]) {
@@ -174,7 +174,7 @@
 
     &[data-highlighted] {
       background: var(
-        --parley-combobox-item-active-bg,
+        --parley-combobox-item-bg-highlighted,
         color-mix(in oklch, var(--parley-color-primary) 14%, transparent)
       );
     }

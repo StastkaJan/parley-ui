@@ -32,7 +32,7 @@ Not interactive; not a Tab stop.
 - Read as plain text inside its context. Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-badge-bg`, `--parley-badge-text`, `--parley-badge-border`, `--parley-badge-radius`, `--parley-badge-padding-inline`
+`--parley-badge-bg`, `--parley-badge-color`, `--parley-badge-border`, `--parley-badge-radius`, `--parley-badge-padding-inline`
 
 ## Messages
 None. All text comes from the consumer.

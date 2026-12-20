@@ -32,7 +32,7 @@ None. It is not focusable.
 - Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-skeleton-bg`, `--parley-skeleton-highlight`, `--parley-skeleton-height`, `--parley-skeleton-radius`, `--parley-skeleton-duration`
+`--parley-skeleton-bg`, `--parley-skeleton-highlight-color`, `--parley-skeleton-height`, `--parley-skeleton-radius`, `--parley-skeleton-duration`
 
 ## Messages
 None. It has no text.

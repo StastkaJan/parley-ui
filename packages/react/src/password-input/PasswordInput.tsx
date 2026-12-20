@@ -1,5 +1,5 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import { useEffect, useId, useRef, type ComponentProps, type MouseEvent } from "react"
 import { useField } from "../field"
 import { useMessages } from "../provider"
@@ -7,18 +7,18 @@ import { useControllableState } from "../utils"
 
 export interface PasswordInputProps extends Omit<ComponentProps<"input">, "type" | "size"> {
   /** Control height. */
-  size?: "sm" | "md" | "lg"
+  size?: "sm" | "md" | "lg" | undefined
   /** Whether the password is shown as plain text (controlled). */
-  visible?: boolean
+  visible?: boolean | undefined
   /** Whether the password starts shown (uncontrolled). */
-  defaultVisible?: boolean
+  defaultVisible?: boolean | undefined
   /** Called when the toggle shows or hides the password. */
-  onVisibleChange?: (visible: boolean) => void
+  onVisibleChange?: ((visible: boolean) => void) | undefined
   /** Overrides the `passwordInput` messages. */
-  messages?: Partial<Messages["passwordInput"]>
+  messages?: MessageOverrides<"passwordInput"> | undefined
 }
 
-/** A password input with a show/hide toggle. `className` goes on the wrapper; rest props and `ref` go to the `<input>`. Joins `Field` like `Input`. */
+/** A password input with a show/hide toggle. `className` and `style` go on the wrapper; rest props and `ref` go to the `<input>`. Joins `Field` like `Input`. */
 export function PasswordInput({
   size = "md",
   visible,
@@ -26,6 +26,7 @@ export function PasswordInput({
   onVisibleChange,
   messages,
   className,
+  style,
   id,
   "aria-describedby": describedBy,
   ref,
@@ -62,6 +63,7 @@ export function PasswordInput({
       data-state={shown ? "visible" : "hidden"}
       data-disabled={disabled || undefined}
       className={cx("parley-password-input", className)}
+      style={style}
     >
       <input
         data-scope="password-input"

@@ -5,7 +5,7 @@
 
     inline-size: 100%;
     min-inline-size: 0;
-    color: var(--parley-number-field-text, var(--parley-color-text));
+    color: var(--parley-number-field-color, var(--parley-color-text));
 
     &[data-size="sm"] {
       --_height: var(--parley-number-field-height, var(--parley-size-control-sm));

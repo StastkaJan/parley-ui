@@ -1,19 +1,19 @@
-import { cx } from "@parley-ui/core/utils"
-import { useId, type ComponentProps, type ReactNode } from "react"
+import { composeRefs, cx } from "@parley-ui/core/utils"
+import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react"
 import { useField } from "../field"
 import { useLocale } from "../provider"
 
 export interface ProgressProps extends Omit<ComponentProps<"progress">, "value" | "max" | "children"> {
   /** Current value. `null` or `undefined` shows an indeterminate bar. */
-  value?: number | null
+  value?: number | null | undefined
   /** The value at which the task is done. */
-  max?: number
+  max?: number | undefined
   /** Visible label; names the bar. Inside `Field.Root` use `Field.Label` instead. */
-  label?: ReactNode
+  label?: ReactNode | undefined
   /** Shows the value next to the label: a percent in the provider locale, or the `formatValue` text. */
-  showValue?: boolean
+  showValue?: boolean | undefined
   /** Text for the value, e.g. "3 of 10 files". Also read by screen readers as `aria-valuetext`. */
-  formatValue?: (value: number, max: number) => string
+  formatValue?: ((value: number, max: number) => string) | undefined
 }
 
 /** Shows how far a task has got: a native `<progress>` with a label and an optional value. */
@@ -24,13 +24,31 @@ export function Progress({
   showValue = false,
   formatValue,
   className,
+  style,
   id,
+  ref,
+  "aria-describedby": ownDescribedBy,
   ...rest
 }: ProgressProps) {
-  const field = useField()
+  const field = useField({ id, "aria-describedby": ownDescribedBy })
   const { locale } = useLocale()
   const ownId = useId()
-  const controlId = id ?? field.id ?? ownId
+  const controlId = field.id ?? ownId
+  const track = useRef<HTMLProgressElement>(null)
+  const ariaLabel = rest["aria-label"]
+  const ariaLabelledBy = rest["aria-labelledby"]
+  const title = rest.title?.trim()
+  useEffect(() => {
+    if (
+      process.env.NODE_ENV !== "production" &&
+      !ariaLabel &&
+      !ariaLabelledBy &&
+      !title &&
+      !track.current?.labels?.length
+    ) {
+      console.warn("parley-ui: Progress has no accessible name. Add a label, a Field.Label or an aria-label.")
+    }
+  }, [label, ariaLabel, ariaLabelledBy, title, controlId])
   const indeterminate = value == null
   const state = indeterminate ? "indeterminate" : max > 0 && value >= max ? "complete" : "loading"
   const text = indeterminate
@@ -45,6 +63,7 @@ export function Progress({
       data-part="root"
       data-state={state}
       className={cx("parley-progress", className)}
+      style={style}
     >
       {label != null && (
         <label data-scope="progress" data-part="label" htmlFor={controlId}>
@@ -65,6 +84,7 @@ export function Progress({
         value={indeterminate ? undefined : max > 0 ? value : 0}
         aria-valuetext={formatValue ? text : undefined}
         aria-describedby={field["aria-describedby"]}
+        ref={composeRefs(ref, track)}
         {...rest}
       />
     </div>

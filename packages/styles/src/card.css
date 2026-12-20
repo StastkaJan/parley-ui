@@ -7,7 +7,7 @@
     padding: var(--parley-card-padding, var(--parley-space-5));
     border: 1px solid var(--parley-card-border, transparent);
     border-radius: var(--parley-card-radius, var(--parley-radius-lg));
-    color: var(--parley-card-text, var(--parley-color-text));
+    color: var(--parley-card-color, var(--parley-color-text));
     background: var(--parley-card-bg, var(--parley-color-surface));
 
     &[data-variant="outline"] {
@@ -37,7 +37,7 @@
   .parley-card-title {
     margin: 0;
     font-size: var(--parley-font-size-lg);
-    font-weight: var(--parley-card-title-weight, var(--parley-font-weight-bold));
+    font-weight: var(--parley-card-title-font-weight, var(--parley-font-weight-bold));
     line-height: var(--parley-line-height-tight);
   }
 

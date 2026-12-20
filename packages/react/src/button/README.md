@@ -17,7 +17,7 @@ An action trigger.
 | `loading` | `boolean` | `false` | Sets `aria-busy` and `aria-disabled`, shows a spinner, ignores clicks. Stays focusable, so focus is not lost mid-submit. Width does not change. |
 | `iconOnly` | `boolean` | `false` | Square button for an icon. Requires `aria-label` or `aria-labelledby` (a type error otherwise). |
 | `type` | `"button" \| "submit" \| "reset"` | `"button"` | |
-| `messages` | `Partial<Messages["button"]>` | | Overrides the `button` slice |
+| `messages` | `MessageOverrides<"button">` | | Overrides the `button` slice |
 
 Rest props, `className` and `ref` go to the `<button>`. Children are the label and any icons.
 
@@ -40,7 +40,7 @@ Rest props, `className` and `ref` go to the `<button>`. Children are the label a
 - Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-button-bg`, `--parley-button-text`, `--parley-button-border`, `--parley-button-radius`, `--parley-button-height`, `--parley-button-padding-inline`, `--parley-button-gap`, `--parley-button-font-weight`. Hover and active shades are mixed from `--parley-button-bg` with `color-mix(in oklch, …)`.
+`--parley-button-bg`, `--parley-button-color`, `--parley-button-border`, `--parley-button-radius`, `--parley-button-height`, `--parley-button-padding-inline`, `--parley-button-gap`, `--parley-button-font-weight`. Hover and active shades are mixed from `--parley-button-bg` with `color-mix(in oklch, …)`.
 
 ## Messages
 | Key | en | Use |

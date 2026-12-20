@@ -31,7 +31,7 @@ Native textarea: Enter inserts a new line, Tab leaves the field.
 - "<label>, edit text, multi-line". Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-textarea-bg`, `--parley-textarea-text`, `--parley-textarea-border`, `--parley-textarea-border-invalid`, `--parley-textarea-radius`, `--parley-textarea-padding-block`, `--parley-textarea-padding-inline`
+`--parley-textarea-bg`, `--parley-textarea-color`, `--parley-textarea-border`, `--parley-textarea-border-invalid`, `--parley-textarea-radius`, `--parley-textarea-padding-block`, `--parley-textarea-padding-inline`
 
 ## Messages
 None. All text comes from the consumer.

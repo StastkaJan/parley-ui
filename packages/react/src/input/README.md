@@ -30,7 +30,7 @@ Native text input.
 - "<label>, edit text" (or "email", "search" by type). Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-input-bg`, `--parley-input-text`, `--parley-input-border`, `--parley-input-border-invalid`, `--parley-input-radius`, `--parley-input-height`, `--parley-input-padding-inline`
+`--parley-input-bg`, `--parley-input-color`, `--parley-input-border`, `--parley-input-border-invalid`, `--parley-input-radius`, `--parley-input-height`, `--parley-input-padding-inline`
 
 ## Messages
 None. All text comes from the consumer.

@@ -1,1 +1,1 @@
-export { Popover, type Placement, type PopoverRootProps } from "./Popover"
+export { Popover, type Placement, type PopoverCloseButtonProps, type PopoverRootProps } from "./Popover"

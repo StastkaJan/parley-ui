@@ -27,9 +27,9 @@ function useFieldsetContext(part: string): FieldsetContextValue {
 
 export interface FieldsetRootProps extends ComponentProps<"fieldset"> {
   /** Shows `Fieldset.Error` and adds it to the group's description. */
-  invalid?: boolean
+  invalid?: boolean | undefined
   /** Disables every control inside (native `<fieldset disabled>`). */
-  disabled?: boolean
+  disabled?: boolean | undefined
 }
 
 /** Groups related controls under a legend, with a description and an error for the whole group. */

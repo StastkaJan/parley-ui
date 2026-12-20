@@ -48,15 +48,33 @@ A component not in this table needs its row added (owner OK) before work starts.
 
 - **Root:** render the semantic element. Spread rest props on the root and merge `className` with `cx()`. Accept `ref` as a prop (React 19, no `forwardRef`).
 - **Compound parts:** `Dialog.Trigger`, `Dialog.Content`… Each part accepts `className`, rest props and `ref`. Parts read context through `use<Name>Context()`, which throws `"<Part> must be used inside <Name>"`.
-- **Inputs with a wrapper** (Switch, Checkbox, Select, Slider, NumberField): `className` goes on the wrapper, rest props and `ref` on the native control. State it in the component README.
+- **Inputs with a wrapper** (Checkbox, Switch, RadioGroup.Item, NumberField, PasswordInput, NativeSelect, Meter, Progress): `className` and `style` go on the wrapper; `ref`, `id`, `aria-*` and every other prop (`name`, `value`, `required`, `onChange`, …) go on the control. Layout props style the box you see; everything a form, a script or assistive tech reads goes to the element that holds the value.
+- **Roots whose control is a separate part or several elements** (Select.Root, Combobox.Root, Slider, ScrollArea): `className`, `style`, `ref`, `id` and the other div props stay on the root; `aria-label`, `aria-labelledby` and `aria-describedby` go to the control (Select's trigger, Combobox's input, every Slider thumb; ScrollArea moves only the name, to its viewport). The Trigger and Input parts take their own `ref` and `id`; a range Slider has more than one thumb, so no single control could own the ref.
+- Compound roots (Select.Root, Combobox.Root, Slider) keep their own element for `ref`, `id`, `style` and `className`; only the name and description are routed to the control.
+- **Description order:** one order everywhere: the control's own `aria-describedby` ids first, then the Field's description and error (`useField` joins them and drops duplicates). A visible `Field.Label` names the control over a root `aria-label`.
+- State the rule in the component README ("Wrapper rule").
+- **Groups:** RadioGroup is compound (`RadioGroup.Root` + `RadioGroup.Item`) and CheckboxGroup is flat (`CheckboxGroup` around plain `Checkbox`es) on purpose: a Checkbox stands alone and is reused inside the group, while a radio only exists inside a group.
 - **Stateful props** come as a trio: `value` / `defaultValue` / `onValueChange`, or `open` / `defaultOpen` / `onOpenChange`, `checked` / …. `undefined` means uncontrolled.
 - **Events:**
-  - Change handlers are named `on<Thing>Change` and receive the value first: `(value, details)`.
+  - Change handlers are named `on<Thing>Change` and receive the new value only (Select and Combobox also pass the picked items). A details argument may be added later; that is not a breaking change.
+  - `Menu.Root onSelect(value)` and `Menu.Item onSelect()` differ on purpose: the item already knows its value.
   - Other events are `on<Action>`.
 - **Visual options** are string enums (`variant`, `size`) with one default, never piles of booleans.
   - Shared sizes: `sm | md | lg`.
-  - Shared variants: `solid | soft | outline | ghost`, plus `tone` = `neutral | primary | danger | success`.
-- **Ids** come from `useId()` and can be overridden with an `id` prop.
+  - Shared variants: `solid | soft | outline | ghost`.
+  - Tones: one list, `Tone` = `neutral | primary | info | success | warning | danger`, exported from `parley-ui`. Each component accepts a subset typed as `ToneOf<…>` (`ToneOf<T extends Tone> = T`), so a tone outside the list is a type error in our own code, and a tone the component does not render is a type error for consumers. Add a tone to a subset only together with its CSS.
+
+    | Component | Accepted tones | Default |
+    | --- | --- | --- |
+    | Alert | `info`, `success`, `warning`, `danger` | `info` |
+    | Badge | `neutral`, `primary`, `success`, `warning`, `danger` | `neutral` |
+    | Button (and AlertDialog Action / Cancel) | `neutral`, `primary`, `success`, `danger` | `primary` |
+    | Menu.Item | `neutral`, `danger` | `neutral` |
+    | Meter (computed from `low` / `high` / `optimum`, not a prop) | `success`, `warning`, `danger` | none |
+
+  - `tone` is a colour role and says `danger` (Alert, Badge, Button, Menu). A toast's `type` says what happened (`info | success | warning | error | loading`, as in the toast APIs people know), so `toaster.error()` and `data-type="error"` stay, and an `error` toast renders in the danger tone. The split is deliberate: a kind of event is not renamed to match a colour.
+- **`invalid`** on a form control defaults to the surrounding `Field`; an explicit prop wins. `invalid={false}` suppresses the invalid marks (`aria-invalid`, `data-invalid`); native validity still blocks submit and the message stays described.
+- **Ids** come from `useId()` and can be overridden with an `id` prop. Exception: `Toaster` takes no `id`, because the toast machine finds its region by its own id (Alt+T).
 - **JSDoc:** every exported component and prop gets one line of JSDoc (Storybook shows it).
 - **Source of truth for the API:** the README is the design until the code exists. After that, the TypeScript types + JSDoc are the truth, the MDX page renders them (`<ArgTypes>`), and the README keeps behaviour, keyboard and anatomy only.
 
@@ -77,16 +95,23 @@ Split these into parts or slots.
   - CSS selects on those attributes, never on DOM depth.
 - **Three theming levels**, each overridable without touching our CSS:
   1. **Global tokens** in `tokens.css` on `:root`. A `[data-parley-theme="<name>"]` scope overrides only the tokens it changes; the rest inherit:
-     - colour: `--parley-color-bg|surface|surface-raised|text|text-muted|primary|primary-text|danger|success|border|ring`, in `oklch`, with `light-dark()`
+     - colour: `--parley-color-bg|surface|surface-raised|surface-sunken|text|text-muted|border|border-strong|ring|backdrop`, and `primary|info|success|warning|danger` each with a `-text` pair. All in `oklch`, with `light-dark()`
      - shape: `--parley-radius-sm|md|lg|full`
      - space: `--parley-space-1..8`
-     - type: `--parley-font-family`, `--parley-font-size-sm|md|lg`, `--parley-line-height`
-     - motion: `--parley-duration-fast|normal|slow`, `--parley-ease`, `--parley-ease-out`
-     - layer: `--parley-z-overlay|popover|toast|tooltip`, `--parley-shadow-overlay`
+     - type: `--parley-font-family|family-mono`, `--parley-font-size-xs|sm|md|lg|xl`, `--parley-font-weight-normal|medium|bold`, `--parley-line-height|line-height-tight`
+     - motion: `--parley-duration-fast|normal|slow`, `--parley-ease|ease-in|ease-out`
+     - layer: `--parley-z-overlay|popover|toast|tooltip`, `--parley-shadow-sm|overlay`
      - focus: `--parley-ring-width|offset`
      - size: `--parley-size-control-sm|md|lg` (control heights), `--parley-size-icon-sm|md|lg`, `--parley-size-target-min` (24px), `--parley-size-target-touch` (44px)
      - Nested `<ParleyProvider theme>`s combine on the page, but portaled overlays (Dialog, Popover, Menu, Toast…) render in the innermost theme only: put shared tokens on `:root` or repeat them in the inner theme.
-  2. **Component variables:** `--parley-<component>-<property>`, with the global token as fallback.
+  This list is complete and frozen at 1.0: removing or renaming a token is a major change.
+  2. **Component variables:** `--parley-<component>[-<part>]-<property>[-<state>]`, with the global token as fallback. Examples: `--parley-button-color`, `--parley-toggle-bg-pressed`, `--parley-switch-track-bg-checked`, `--parley-menu-item-bg-highlighted`, `--parley-meter-fill-bg-danger`.
+     - **component:** the name of its CSS file in `packages/styles/src` (`radio-group`, not `radio`); a part styled in another component's CSS takes that prefix (`--parley-form-error-summary-bg`).
+     - **part:** an anatomy part of that component (`item`, `track`, `thumb`, `title`…), or none.
+     - **property:** exactly one CSS property word: `bg`, `color` (text colour), `border`, `border-color`, `border-width`, `border-block-end-width`, `radius`, `shadow`, `font-size`, `font-weight`, `size`, `width`, `height` and their `min-`/`max-` forms, `length`, `gap`, `indent`, `padding`, `padding-block`, `padding-inline`, `duration`, `thickness`. A name that ends in a part (a meter's bare `fill`) is not allowed.
+     - **state or variant**, optional and last: an ARIA state (`checked`, `pressed`, `selected`, `current`, `expanded`, `disabled`, `invalid`), a Zag `data-*` state (`highlighted`, `dragging`), a CSS pseudo-class (`hover`, `focus`), or a tone (`primary`, `neutral`, `info`, `success`, `warning`, `danger`).
+     - **`-text`** appears only in the global on-tone tokens: `--parley-color-<tone>-text` is the text colour on that tone. Only the global tokens defined in `tokens.css` are exempt from this grammar; they keep their names.
+     - `pnpm lint` runs `scripts/css-names.mjs`: it parses every `--parley-*` name in the styles, READMEs, docs, stories and changesets against this grammar, and fails on a `var(--parley-…)` that has neither a definition nor a fallback. Component variable names are public API under the same rule as tokens.
   3. **Plain CSS:** our CSS sits in `@layer parley` (sub-layers `parley.base`, `parley.components`), so unlayered consumer CSS always wins. These layer names are public API.
 - **No raw values outside `tokens.css`:** no colour, px or z-index. Exceptions: 1px borders, 0, and px inside `@media` / `@container` conditions (custom properties don't work there). Hover and active shades use `color-mix(in oklch, …)` from the variable.
 - **Logical properties only:** `margin-inline-start`, not `margin-left`.

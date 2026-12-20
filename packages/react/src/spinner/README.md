@@ -12,8 +12,8 @@ A standalone loading indicator.
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `size` | `"sm" \| "md" \| "lg"` | `"md"` | Diameter from `--parley-size-icon-*` |
-| `label` | `ReactNode` | `spinner.label` | Visually hidden text with context, e.g. "Loading results" |
-| `messages` | `Partial<Messages["spinner"]>` | | Overrides the `spinner` slice |
+| `label` | `ReactNode` | `spinner.loading` | Visually hidden text with context, e.g. "Loading results" |
+| `messages` | `MessageOverrides<"spinner">` | | Overrides the `spinner` slice |
 
 Rest props, `className` and `ref` go to the root `<span>`.
 
@@ -34,12 +34,12 @@ None. It is not focusable.
 - Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-spinner-size`, `--parley-spinner-color` (default `currentcolor`), `--parley-spinner-track`, `--parley-spinner-thickness`, `--parley-spinner-duration`
+`--parley-spinner-size`, `--parley-spinner-color` (default `currentcolor`), `--parley-spinner-track-border-color`, `--parley-spinner-thickness`, `--parley-spinner-duration`
 
 ## Messages
 | Key | en | Use |
 |---|---|---|
-| `spinner.label` | `Loading` | Visually hidden text in the status region, when no `label` is given |
+| `spinner.loading` | `Loading` | Visually hidden text in the status region, when no `label` is given |
 
 ## Tests
 - Status role with "Loading"; not a Tab stop; `label` replaces the text; messages through the prop and the provider.

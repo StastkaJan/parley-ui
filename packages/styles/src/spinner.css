@@ -9,7 +9,7 @@
     inline-size: var(--_size);
     block-size: var(--_size);
     border: var(--parley-spinner-thickness, calc(var(--_size) / 8)) solid
-      var(--parley-spinner-track, color-mix(in oklch, var(--_color) 20%, transparent));
+      var(--parley-spinner-track-border-color, color-mix(in oklch, var(--_color) 20%, transparent));
     border-block-start-color: var(--_color);
     border-radius: var(--parley-radius-full);
     vertical-align: middle;

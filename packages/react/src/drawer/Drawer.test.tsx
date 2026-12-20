@@ -40,6 +40,24 @@ const waitOpen = () =>
 const waitClosed = () => vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), { timeout: 2000 })
 
 describe("Drawer", () => {
+  test("the corner close button and the close trigger have their own ids and data-parts; both close", async () => {
+    render(<Example />)
+    await userEvent.click(screen.getByRole("button", { name: "Filters" }))
+    await waitOpen()
+    const ids = [...document.querySelectorAll("[id]")].map((el) => el.id)
+    expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([])
+    const button = screen.getByRole("button", { name: "Close" })
+    const trigger = screen.getByRole("button", { name: "Done" })
+    expect(button.dataset.part).toBe("close-button")
+    expect(trigger.dataset.part).toBe("close-trigger")
+    await userEvent.click(button)
+    await waitClosed()
+    await userEvent.click(screen.getByRole("button", { name: "Filters" }))
+    await waitOpen()
+    await userEvent.click(screen.getByRole("button", { name: "Done" }))
+    await waitClosed()
+  })
+
   test("closed at start; the trigger opens it with name, description and focus inside", async () => {
     render(<Example />)
     expect(screen.queryByRole("dialog")).toBeNull()

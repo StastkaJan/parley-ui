@@ -11,7 +11,7 @@ A static message box that tells the user about a state: a note, a success, a war
 
 | Part | Props | Notes |
 |---|---|---|
-| `Alert.Root` | `tone?: "info" \| "success" \| "warning" \| "danger"` (default `"info"`), `messages?: Partial<Messages["alert"]>` | `div` with the tone's icon and hidden tone name |
+| `Alert.Root` | `tone?: "info" \| "success" \| "warning" \| "danger"` (default `"info"`), `messages?: MessageOverrides<"alert">` | `div` with the tone's icon and hidden tone name |
 | `Alert.Title` | | `div`, bold. Not a heading element; put an `h2`…`h6` inside if the page outline needs one |
 | `Alert.Description` | | `div` |
 
@@ -36,7 +36,7 @@ None. The alert is not focusable; links or buttons inside keep their own keyboar
 - Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-alert-bg`, `--parley-alert-text`, `--parley-alert-border`, `--parley-alert-radius`, `--parley-alert-padding`, `--parley-alert-gap`, `--parley-alert-icon-color`, `--parley-alert-title-weight`. Background and border are mixed from the tone colour with `color-mix(in oklch, …)`.
+`--parley-alert-bg`, `--parley-alert-color`, `--parley-alert-border`, `--parley-alert-radius`, `--parley-alert-padding`, `--parley-alert-gap`, `--parley-alert-icon-color`, `--parley-alert-title-font-weight`. Background and border are mixed from the tone colour with `color-mix(in oklch, …)`.
 
 ## Messages
 | Key | en | Use |

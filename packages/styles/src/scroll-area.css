@@ -55,7 +55,7 @@
     flex: none;
     border-radius: var(--parley-radius-full);
     background: var(
-      --parley-scroll-area-thumb,
+      --parley-scroll-area-thumb-bg,
       color-mix(in oklch, var(--parley-color-text) 40%, transparent)
     );
 
@@ -70,7 +70,7 @@
     &:hover,
     &[data-dragging] {
       background: var(
-        --parley-scroll-area-thumb-hover,
+        --parley-scroll-area-thumb-bg-hover,
         color-mix(in oklch, var(--parley-color-text) 60%, transparent)
       );
     }

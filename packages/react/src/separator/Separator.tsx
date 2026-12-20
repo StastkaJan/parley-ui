@@ -3,9 +3,9 @@ import type { ComponentProps } from "react"
 
 export interface SeparatorProps extends Omit<ComponentProps<"div">, "children"> {
   /** Direction of the line. */
-  orientation?: "horizontal" | "vertical"
+  orientation?: "horizontal" | "vertical" | undefined
   /** Visual only: hidden from assistive technology. */
-  decorative?: boolean
+  decorative?: boolean | undefined
 }
 
 /** A line between groups of content: `<hr>`, or `role="separator"` when vertical. */

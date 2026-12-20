@@ -1,27 +1,28 @@
+import type { ToneOf } from "../utils"
 import { cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import type { ComponentProps, MouseEvent } from "react"
 import { useMessages } from "../provider"
 
 interface ButtonBaseProps extends Omit<ComponentProps<"button">, "type"> {
   /** Visual weight. */
-  variant?: "solid" | "soft" | "outline" | "ghost"
+  variant?: "solid" | "soft" | "outline" | "ghost" | undefined
   /** Colour role. */
-  tone?: "primary" | "neutral" | "danger" | "success"
+  tone?: ToneOf<"primary" | "neutral" | "danger" | "success"> | undefined
   /** Control height. */
-  size?: "sm" | "md" | "lg"
+  size?: "sm" | "md" | "lg" | undefined
   /** Shows a spinner and ignores clicks; stays focusable and announces "Loading". */
-  loading?: boolean
+  loading?: boolean | undefined
   /** Native button type. */
-  type?: "button" | "submit" | "reset"
+  type?: "button" | "submit" | "reset" | undefined
   /** Overrides the `button` messages. */
-  messages?: Partial<Messages["button"]>
+  messages?: MessageOverrides<"button"> | undefined
 }
 
 type IconOnlyProps =
-  | { iconOnly: true; "aria-label": string; "aria-labelledby"?: string }
-  | { iconOnly: true; "aria-labelledby": string; "aria-label"?: string }
-  | { iconOnly?: false }
+  | { iconOnly: true; "aria-label": string; "aria-labelledby"?: string | undefined }
+  | { iconOnly: true; "aria-labelledby": string; "aria-label"?: string | undefined }
+  | { iconOnly?: false | undefined }
 
 /** Props of `Button`. An `iconOnly` button needs `aria-label` or `aria-labelledby`. */
 export type ButtonProps = ButtonBaseProps & IconOnlyProps
@@ -64,9 +65,11 @@ export function Button({
       onClick={handleClick}
       {...rest}
     >
-      <span data-part="label">{children}</span>
+      <span data-scope="button" data-part="label">
+        {children}
+      </span>
       {loading && (
-        <span data-part="spinner">
+        <span data-scope="button" data-part="spinner">
           <span className="parley-visually-hidden">{m.loading}</span>
         </span>
       )}

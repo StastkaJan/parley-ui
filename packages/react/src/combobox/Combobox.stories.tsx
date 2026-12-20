@@ -16,7 +16,7 @@ const languages = [
 ]
 type Language = (typeof languages)[number]
 
-function Example({ invalid, ...args }: ComboboxRootProps<Language> & { invalid?: boolean }) {
+function Example({ invalid, ...args }: ComboboxRootProps<Language> & { invalid?: boolean | undefined }) {
   return (
     <form style={{ display: "grid", gap: "1rem", maxInlineSize: "22rem", paddingBlockEnd: "22rem" }}>
       <Field.Root invalid={!!invalid}>

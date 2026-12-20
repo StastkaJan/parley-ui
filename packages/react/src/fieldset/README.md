@@ -35,7 +35,7 @@ None of its own. Tab moves through the controls inside; a disabled fieldset take
 - Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-fieldset-gap`, `--parley-fieldset-padding`, `--parley-fieldset-border`, `--parley-fieldset-radius`, `--parley-fieldset-legend-color`, `--parley-fieldset-legend-weight`, `--parley-fieldset-description-color`, `--parley-fieldset-error-color`
+`--parley-fieldset-gap`, `--parley-fieldset-padding`, `--parley-fieldset-border`, `--parley-fieldset-radius`, `--parley-fieldset-legend-color`, `--parley-fieldset-legend-font-weight`, `--parley-fieldset-description-color`, `--parley-fieldset-error-color`
 
 ## Messages
 None. All text comes from the consumer.

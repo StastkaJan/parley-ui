@@ -8,7 +8,7 @@ import { ParleyProvider } from "../provider"
 import { expectNoAxeViolations } from "../test/axe"
 import { Popover, type PopoverRootProps } from "."
 
-function Example(props: PopoverRootProps) {
+function Example({ messages, ...props }: PopoverRootProps & { messages?: { close?: string } }) {
   return (
     <>
       <button type="button">Before</button>
@@ -18,7 +18,7 @@ function Example(props: PopoverRootProps) {
           <Popover.Arrow />
           <Popover.Title>Filters</Popover.Title>
           <Popover.Description>Narrow the list.</Popover.Description>
-          <Popover.CloseButton />
+          <Popover.CloseButton {...(messages ? { messages } : {})} />
           <label>
             Only unread <input type="checkbox" />
           </label>

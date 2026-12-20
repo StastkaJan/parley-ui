@@ -20,30 +20,30 @@ function useToggleGroupContext(part: string): ToggleGroupContextValue {
 
 interface ToggleGroupRootBaseProps extends Omit<ComponentProps<"div">, "defaultValue" | "dir"> {
   /** Lets more than one item be on; otherwise the group behaves as a radio group. */
-  multiple?: boolean
+  multiple?: boolean | undefined
   /** Controlled values of the items that are on. `undefined` means uncontrolled. */
-  value?: string[]
+  value?: string[] | undefined
   /** Starting values when uncontrolled. */
-  defaultValue?: string[]
+  defaultValue?: string[] | undefined
   /** Called with the new values. */
-  onValueChange?: (value: string[]) => void
+  onValueChange?: ((value: string[]) => void) | undefined
   /** Which arrow keys move focus, and the layout direction. */
-  orientation?: "horizontal" | "vertical"
+  orientation?: "horizontal" | "vertical" | undefined
   /** Arrow keys wrap from the last item to the first and back. */
-  loopFocus?: boolean
+  loopFocus?: boolean | undefined
   /** Disables every item. */
-  disabled?: boolean
+  disabled?: boolean | undefined
   /** Visual weight of the items. */
-  variant?: "outline" | "ghost"
+  variant?: "outline" | "ghost" | undefined
   /** Height of the items. */
-  size?: "sm" | "md" | "lg"
+  size?: "sm" | "md" | "lg" | undefined
 }
 
 /** Props of `ToggleGroup.Root`. The group needs `aria-label` or `aria-labelledby`. */
 export type ToggleGroupRootProps = ToggleGroupRootBaseProps &
   (
-    | { "aria-label": string; "aria-labelledby"?: string }
-    | { "aria-labelledby": string; "aria-label"?: string }
+    | { "aria-label": string; "aria-labelledby"?: string | undefined }
+    | { "aria-labelledby": string; "aria-label"?: string | undefined }
   )
 
 /** A set of toggles with one Tab stop and arrow-key focus. */
@@ -94,7 +94,7 @@ export interface ToggleGroupItemProps extends Omit<ComponentProps<"button">, "va
   /** Identifies the item in the group's value. */
   value: string
   /** Disables this item. */
-  disabled?: boolean
+  disabled?: boolean | undefined
 }
 
 /** One toggle in the group. An icon-only item needs `aria-label`. */

@@ -7,7 +7,7 @@
     padding-inline: var(--parley-input-padding-inline, var(--parley-space-3));
     border: 1px solid var(--parley-input-border, var(--parley-color-border-strong));
     border-radius: var(--parley-input-radius, var(--parley-radius-md));
-    color: var(--parley-input-text, var(--parley-color-text));
+    color: var(--parley-input-color, var(--parley-color-text));
     font: inherit;
     font-size: var(--parley-font-size-md);
     background: var(--parley-input-bg, var(--parley-color-surface));

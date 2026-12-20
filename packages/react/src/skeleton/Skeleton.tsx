@@ -3,7 +3,7 @@ import type { ComponentProps } from "react"
 
 export interface SkeletonProps extends Omit<ComponentProps<"div">, "children"> {
   /** Placeholder shape. Size it with `style` or a class. */
-  shape?: "text" | "rect" | "circle"
+  shape?: "text" | "rect" | "circle" | undefined
 }
 
 /** A placeholder block shown while content loads. Hidden from assistive technology. */

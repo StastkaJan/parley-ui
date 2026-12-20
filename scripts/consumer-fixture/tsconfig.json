@@ -6,6 +6,7 @@
     "moduleResolution": "nodenext",
     "jsx": "react-jsx",
     "strict": true,
+    "exactOptionalPropertyTypes": true,
     "noEmit": true,
     "skipLibCheck": false,
     "types": [],

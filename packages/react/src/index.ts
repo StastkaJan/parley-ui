@@ -16,7 +16,7 @@ export {
   type ComboboxItemProps,
   type ComboboxRootProps,
 } from "./combobox"
-export { ContextMenu } from "./context-menu"
+export { ContextMenu, type ContextMenuRootProps } from "./context-menu"
 export { Dialog, type DialogCloseButtonProps, type DialogContentProps, type DialogRootProps } from "./dialog"
 export { Drawer, type DrawerCloseButtonProps, type DrawerRootProps, type DrawerSide } from "./drawer"
 export { Field, useField, type FieldLabelProps, type FieldRootProps, type UseFieldProps } from "./field"
@@ -38,7 +38,7 @@ export { NativeSelect, type NativeSelectProps } from "./native-select"
 export { NumberField, type NumberFieldProps } from "./number-field"
 export { Pagination, type PaginationProps } from "./pagination"
 export { PasswordInput, type PasswordInputProps } from "./password-input"
-export { Popover, type Placement, type PopoverRootProps } from "./popover"
+export { Popover, type Placement, type PopoverCloseButtonProps, type PopoverRootProps } from "./popover"
 export { Progress, type ProgressProps } from "./progress"
 export { RadioGroup, type RadioGroupItemProps, type RadioGroupRootProps } from "./radio-group"
 export { ScrollArea, type ScrollAreaProps } from "./scroll-area"
@@ -62,14 +62,16 @@ export {
   Toaster,
   type CreateToasterOptions,
   type ToasterProps,
+  type ToastAction,
   type ToasterStore,
   type ToastOptions,
   type ToastPlacement,
+  type ToastType,
 } from "./toast"
 export { Toggle, type ToggleProps } from "./toggle"
 export { ToggleGroup, type ToggleGroupItemProps, type ToggleGroupRootProps } from "./toggle-group"
 export { Tooltip, type TooltipRootProps } from "./tooltip"
 export { VisuallyHidden, type VisuallyHiddenProps } from "./visually-hidden"
 export { ParleyProvider, useLocale, useMessages, type ParleyProviderProps } from "./provider"
-export { useControllableState, type UseControllableStateProps } from "./utils"
-export { cs, en, type Messages, type PartialMessages } from "@parley-ui/core/messages"
+export { useControllableState, type Tone, type UseControllableStateProps } from "./utils"
+export { cs, en, type MessageOverrides, type Messages, type PartialMessages } from "@parley-ui/core/messages"

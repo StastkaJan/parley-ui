@@ -1,5 +1,5 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import {
   createContext,
   use,
@@ -53,12 +53,12 @@ export function useField({
   "aria-describedby": ownDescribedBy,
   "aria-label": ownLabel,
 }: UseFieldProps = {}): {
-  id?: string
-  "aria-labelledby"?: string
-  "aria-describedby"?: string
-  "aria-invalid"?: true
-  required?: true
-  disabled?: true
+  id?: string | undefined
+  "aria-labelledby"?: string | undefined
+  "aria-describedby"?: string | undefined
+  "aria-invalid"?: true | undefined
+  required?: true | undefined
+  disabled?: true | undefined
 } {
   const ctx = use(FieldContext)
   const setOwnControlId = ctx?.setOwnControlId
@@ -88,13 +88,13 @@ export function useFieldLabelId(): string | undefined {
 
 export interface FieldRootProps extends ComponentProps<"div"> {
   /** Shows `Field.Error` and marks the control `aria-invalid`. Inside `Form`, a failed native check after submit does the same. */
-  invalid?: boolean
+  invalid?: boolean | undefined
   /** Marks the control `required` and shows the required mark after the label. */
-  required?: boolean
+  required?: boolean | undefined
   /** Disables the control. */
-  disabled?: boolean
+  disabled?: boolean | undefined
   /** Id for the control. Defaults to a generated one. */
-  controlId?: string
+  controlId?: string | undefined
 }
 
 /** Wraps one form control with its label, description and error, and wires their ids. */
@@ -153,7 +153,7 @@ function Root({
 
 export interface FieldLabelProps extends ComponentProps<"label"> {
   /** Overrides the `field` messages. */
-  messages?: Partial<Messages["field"]>
+  messages?: MessageOverrides<"field"> | undefined
 }
 
 /** The control's label: a real `<label for>`. Shows the required mark (hidden from screen readers; the control says "required"). */
@@ -172,7 +172,7 @@ function Label({ className, children, messages, ...rest }: FieldLabelProps) {
     >
       {children}
       {ctx.required && (
-        <span data-part="required-mark" aria-hidden="true">
+        <span data-scope="field" data-part="required-mark" aria-hidden="true">
           {m.requiredMark}
         </span>
       )}

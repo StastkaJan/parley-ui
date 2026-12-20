@@ -8,17 +8,19 @@ export interface SwitchProps extends Omit<
   "type" | "role" | "checked" | "defaultChecked" | "size" | "children"
 > {
   /** Controlled state. */
-  checked?: boolean
+  checked?: boolean | undefined
   /** Starting state when uncontrolled. */
-  defaultChecked?: boolean
+  defaultChecked?: boolean | undefined
   /** Called with the new state after a click or Space. */
-  onCheckedChange?: (checked: boolean) => void
+  onCheckedChange?: ((checked: boolean) => void) | undefined
   /** Visible label; names the switch. */
   label: ReactNode
   /** Hint under the label, linked with `aria-describedby`. */
-  description?: ReactNode
+  description?: ReactNode | undefined
   /** Track size. */
-  size?: "sm" | "md"
+  size?: "sm" | "md" | undefined
+  /** Marks the switch `aria-invalid` and shows the invalid style. Defaults to the surrounding `Field`. */
+  invalid?: boolean | undefined
 }
 
 /** An on/off setting that applies at once: a native checkbox with `role="switch"` inside its label. */
@@ -29,8 +31,10 @@ export function Switch({
   label,
   description,
   size = "md",
+  invalid,
   disabled,
   className,
+  style,
   onChange,
   ref,
   id: ownId,
@@ -57,6 +61,7 @@ export function Switch({
     "aria-label": rest["aria-label"],
   })
   const isDisabled = disabled ?? field.disabled
+  const isInvalid = invalid ?? !!field["aria-invalid"]
   const state = on ? "checked" : "unchecked"
   return (
     <label
@@ -65,7 +70,9 @@ export function Switch({
       data-state={state}
       data-size={size}
       data-disabled={isDisabled || undefined}
+      data-invalid={isInvalid || undefined}
       className={cx("parley-switch", className)}
+      style={style}
     >
       <input
         data-scope="switch"
@@ -79,7 +86,7 @@ export function Switch({
         required={field.required}
         aria-labelledby={rest["aria-label"] === undefined ? labelId : undefined}
         aria-describedby={field["aria-describedby"]}
-        aria-invalid={field["aria-invalid"]}
+        aria-invalid={isInvalid || undefined}
         onChange={handleChange}
         ref={composeRefs(ref, input)}
         {...rest}

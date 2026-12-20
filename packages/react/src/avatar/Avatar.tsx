@@ -25,11 +25,11 @@ function useAvatarContext(part: string): AvatarContextValue {
 
 export interface AvatarRootProps extends ComponentProps<"span"> {
   /** Diameter, from `--parley-size-control-*`. */
-  size?: "sm" | "md" | "lg"
+  size?: "sm" | "md" | "lg" | undefined
   /** Shape. */
-  shape?: "circle" | "square"
+  shape?: "circle" | "square" | undefined
   /** Called when the image loads or fails. */
-  onStatusChange?: (status: "loaded" | "error") => void
+  onStatusChange?: ((status: "loaded" | "error") => void) | undefined
 }
 
 /** A user image with a fallback shown while it loads or when it fails. */

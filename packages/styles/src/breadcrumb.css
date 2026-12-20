@@ -45,12 +45,12 @@
     text-underline-offset: 0.2em;
 
     &:not([href]) {
-      color: var(--parley-breadcrumb-current-color, var(--parley-color-text));
+      color: var(--parley-breadcrumb-item-color-current, var(--parley-color-text));
       text-decoration: none;
     }
 
     &[aria-current="page"] {
-      color: var(--parley-breadcrumb-current-color, var(--parley-color-text));
+      color: var(--parley-breadcrumb-item-color-current, var(--parley-color-text));
       font-weight: var(--parley-font-weight-medium);
       text-decoration: none;
     }

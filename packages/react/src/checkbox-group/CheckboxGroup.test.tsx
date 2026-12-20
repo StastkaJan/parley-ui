@@ -148,7 +148,57 @@ describe("CheckboxGroup", () => {
     }
   })
 
-  test("inside Field.Root: the group carries the field's description and error; no item or select all takes the field id", () => {
+  test("invalid: the prop marks the group and every item, select all included, and wins over the Field; otherwise the Field decides", () => {
+    const group = () => screen.getByRole("group", { name: "Toppings" })
+    const names = ["All", "Cheese", "Ham", "Olives"]
+    const { rerender } = render(<Toppings selectAll="All" invalid />)
+    expect(group().dataset.invalid).toBe("true")
+    for (const name of names) {
+      expect(box(name).getAttribute("aria-invalid")).toBe("true")
+      expect(box(name).closest("label")?.dataset.invalid).toBe("true")
+    }
+    rerender(
+      <Field.Root invalid>
+        <Toppings selectAll="All" />
+      </Field.Root>,
+    )
+    expect(group().dataset.invalid).toBe("true")
+    for (const name of names) expect(box(name).getAttribute("aria-invalid")).toBe("true")
+    rerender(
+      <Field.Root invalid>
+        <Toppings selectAll="All" invalid={false} />
+      </Field.Root>,
+    )
+    expect(group().hasAttribute("data-invalid")).toBe(false)
+    for (const name of names) expect(box(name).hasAttribute("aria-invalid")).toBe(false)
+  })
+
+  test("inside Field.Root: disabled falls back to the field, select all included; an explicit prop wins", () => {
+    const names = ["All", "Cheese", "Ham", "Olives"]
+    const { rerender } = render(
+      <Field.Root disabled>
+        <Toppings selectAll="All" />
+      </Field.Root>,
+    )
+    const group = screen.getByRole("group", { name: "Toppings" })
+    expect(group.dataset.disabled).toBe("true")
+    for (const name of names) {
+      expect(box(name)).toBeDisabled()
+      expect(box(name).closest("label")?.dataset.disabled).toBe("true")
+    }
+    rerender(
+      <Field.Root disabled>
+        <Toppings selectAll="All" disabled={false} />
+      </Field.Root>,
+    )
+    expect(group.hasAttribute("data-disabled")).toBe(false)
+    for (const name of names) {
+      expect(box(name)).toBeEnabled()
+      expect(box(name).closest("label")?.hasAttribute("data-disabled")).toBe(false)
+    }
+  })
+
+  test("inside Field.Root: the group carries the field's description and error; no item or select all takes the field id; invalid still reaches the items through the group", () => {
     const { container } = render(
       <Field.Root invalid>
         <Toppings selectAll="All toppings" />
@@ -163,7 +213,7 @@ describe("CheckboxGroup", () => {
     for (const name of ["All toppings", "Cheese", "Ham", "Olives"]) {
       const item = box(name) as HTMLInputElement
       expect(item.getAttribute("aria-describedby")).toBeNull()
-      expect(item.hasAttribute("aria-invalid")).toBe(false)
+      expect(item.getAttribute("aria-invalid")).toBe("true")
       expect(item.required).toBe(false)
     }
     expect(screen.getByText("Pick at least one.").id).not.toBe("")
@@ -178,13 +228,14 @@ describe("CheckboxGroup", () => {
     expect(group.getAttribute("aria-describedby")).toBe("hint")
   })
 
-  test("axe: none, some and all checked, disabled", async () => {
+  test("axe: none, some and all checked, disabled, invalid", async () => {
     render(
       <div>
         <Toppings selectAll="All one" />
         <Toppings selectAll="All two" legend="Two" defaultValue={["ham"]} />
         <Toppings selectAll="All three" legend="Three" defaultValue={["cheese", "ham", "olives"]} />
         <Toppings legend="Four" disabled />
+        <Toppings selectAll="All five" legend="Five" invalid />
       </div>,
     )
     await expectNoAxeViolations()

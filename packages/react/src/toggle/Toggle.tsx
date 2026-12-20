@@ -4,15 +4,15 @@ import { useControllableState } from "../utils"
 
 export interface ToggleProps extends Omit<ComponentProps<"button">, "type"> {
   /** Controlled pressed state. `undefined` means uncontrolled. */
-  pressed?: boolean
+  pressed?: boolean | undefined
   /** Starting pressed state when uncontrolled. */
-  defaultPressed?: boolean
+  defaultPressed?: boolean | undefined
   /** Called with the new pressed state. */
-  onPressedChange?: (pressed: boolean) => void
+  onPressedChange?: ((pressed: boolean) => void) | undefined
   /** Visual weight. */
-  variant?: "outline" | "ghost"
+  variant?: "outline" | "ghost" | undefined
   /** Control height. */
-  size?: "sm" | "md" | "lg"
+  size?: "sm" | "md" | "lg" | undefined
 }
 
 /** An on/off button: a native `<button aria-pressed>`. */

@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react"
 import { createRef } from "react"
-import { describe, expect, test } from "vitest"
+import { describe, expect, test, vi } from "vitest"
+import { Field } from "../field"
 import { ParleyProvider } from "../provider"
 import { expectNoAxeViolations } from "../test/axe"
 import { Meter } from "."
@@ -17,10 +18,59 @@ describe("Meter", () => {
     expect(meter.closest(".parley-meter")?.hasAttribute("data-tone")).toBe(false)
   })
 
-  test("the label is required by the types", () => {
-    // @ts-expect-error a meter without a label
-    const missing = <Meter value={1} />
-    expect(missing).toBeTruthy()
+  test("inside Field: Field.Label names it and Field.Description describes it", () => {
+    render(
+      <Field.Root>
+        <Field.Label>Disk</Field.Label>
+        <Meter value={30} />
+        <Field.Description>Of 512 GB.</Field.Description>
+      </Field.Root>,
+    )
+    expect(screen.getByRole("meter", { name: "Disk" })).toHaveAccessibleDescription("Of 512 GB.")
+    expect(document.querySelectorAll("label")).toHaveLength(1)
+  })
+
+  test("inside Field: an own aria-describedby comes first and keeps the Field's description; an own id is still named", () => {
+    render(
+      <>
+        <p id="extra">Updated hourly.</p>
+        <Field.Root>
+          <Field.Label>Disk</Field.Label>
+          <Meter id="disk" value={30} aria-describedby="extra" />
+          <Field.Description>Of 512 GB.</Field.Description>
+        </Field.Root>
+      </>,
+    )
+    const meter = screen.getByRole("meter", { name: "Disk" })
+    expect(meter.id).toBe("disk")
+    expect(meter).toHaveAccessibleDescription("Updated hourly. Of 512 GB.")
+  })
+
+  test("dev warning only without a name: no label, Field.Label, outside label, aria-label, aria-labelledby or title", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    try {
+      render(
+        <>
+          <Meter label="Named" value={3} max={10} />
+          <Meter aria-label="Named" value={3} max={10} />
+          <Meter title="Named" value={3} max={10} />
+          <span id="outside-name">Named</span>
+          <Meter aria-labelledby="outside-name" value={3} max={10} />
+          <label htmlFor="outside">Named</label>
+          <Meter id="outside" value={3} max={10} />
+          <Field.Root>
+            <Field.Label>Named</Field.Label>
+            <Meter value={3} max={10} />
+          </Field.Root>
+        </>,
+      )
+      expect(warn).not.toHaveBeenCalled()
+      render(<Meter title=" " value={3} max={10} />)
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("Meter has no accessible name"))
+    } finally {
+      warn.mockRestore()
+    }
   })
 
   test("tone follows low, high and optimum", () => {
@@ -82,6 +132,16 @@ describe("Meter", () => {
     )
     expect(screen.getByRole("meter", { name: "Storage" }).getAttribute("aria-valuetext")).toBe("7 of 10 GB")
     expect(screen.getByText("7 of 10 GB")).toBeTruthy()
+  })
+
+  test("wrapper rule: style on the wrapper; aria-label and ref on the <meter>", () => {
+    const ref = createRef<HTMLMeterElement>()
+    render(<Meter label="CPU" aria-label="Processor" value={0.5} style={{ marginTop: "7px" }} ref={ref} />)
+    const meter = screen.getByRole("meter", { name: "Processor" })
+    expect(ref.current).toBe(meter)
+    expect(meter.style.marginTop).toBe("")
+    expect(meter.parentElement?.style.marginTop).toBe("7px")
+    expect(meter.parentElement?.hasAttribute("aria-label")).toBe(false)
   })
 
   test("pass-through: className on the wrapper, rest props and ref on the <meter>", () => {

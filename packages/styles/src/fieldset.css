@@ -15,7 +15,7 @@
     padding: 0;
     color: var(--parley-fieldset-legend-color, var(--parley-color-text));
     font-size: var(--parley-font-size-md);
-    font-weight: var(--parley-fieldset-legend-weight, var(--parley-font-weight-bold));
+    font-weight: var(--parley-fieldset-legend-font-weight, var(--parley-font-weight-bold));
     line-height: var(--parley-line-height-tight);
 
     .parley-fieldset:disabled > & {

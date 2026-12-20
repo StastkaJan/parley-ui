@@ -1,5 +1,5 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import * as dialog from "@zag-js/dialog"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, use, useId, type ComponentProps, type ReactNode } from "react"
@@ -18,24 +18,24 @@ function useDialogContext(part: string): DialogApi {
 
 export interface DialogRootProps {
   /** Controlled open state. */
-  open?: boolean
+  open?: boolean | undefined
   /** Starting open state when uncontrolled. */
-  defaultOpen?: boolean
+  defaultOpen?: boolean | undefined
   /** Called when the dialog asks to open or close. */
-  onOpenChange?: (open: boolean) => void
+  onOpenChange?: ((open: boolean) => void) | undefined
   /** Modal: traps focus, makes the outside inert and locks scroll. Default `true`. */
-  modal?: boolean
+  modal?: boolean | undefined
   /** `alertdialog` for confirmations that need an answer: no closing by clicking outside. */
-  role?: "dialog" | "alertdialog"
+  role?: "dialog" | "alertdialog" | undefined
   /** Close on Escape. Default `true`. */
-  closeOnEscape?: boolean
+  closeOnEscape?: boolean | undefined
   /** Close on a click or focus outside. Default `true`, `false` for `alertdialog`. */
-  closeOnInteractOutside?: boolean
+  closeOnInteractOutside?: boolean | undefined
   /** Element to focus on open. Default: the first focusable element inside. */
-  initialFocus?: () => HTMLElement | null
+  initialFocus?: (() => HTMLElement | null) | undefined
   /** Element to focus on close. Default: the trigger. */
-  finalFocus?: () => HTMLElement | null
-  children?: ReactNode
+  finalFocus?: (() => HTMLElement | null) | undefined
+  children?: ReactNode | undefined
 }
 
 /** State holder for a dialog. Renders no element. */
@@ -76,7 +76,7 @@ function Trigger(props: ButtonProps) {
 
 export interface DialogContentProps extends ComponentProps<"div"> {
   /** Width. */
-  size?: "sm" | "md" | "lg" | "full"
+  size?: "sm" | "md" | "lg" | "full" | undefined
 }
 
 /** The dialog panel with its backdrop, rendered in a portal and animated in and out. */
@@ -160,18 +160,19 @@ function CloseTrigger(props: ButtonProps) {
 
 export interface DialogCloseButtonProps extends Omit<ComponentProps<"button">, "children"> {
   /** Overrides the `dialog` messages. */
-  messages?: Partial<Messages["dialog"]>
+  messages?: MessageOverrides<"dialog"> | undefined
 }
 
 /** The corner "×" button, named from `dialog.close`. */
 function CloseButton({ messages, className, ...rest }: DialogCloseButtonProps) {
   const api = useDialogContext("CloseButton")
   const m = useMessages("dialog", messages)
+  const id = useId()
   return (
     <Button
       {...(mergeProps(
         api.getCloseTriggerProps(),
-        { className: cx("parley-dialog-close", className) },
+        { id, "data-part": "close-button", className: cx("parley-dialog-close", className) },
         rest,
       ) as object)}
       iconOnly

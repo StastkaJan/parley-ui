@@ -8,7 +8,7 @@
     padding-inline: var(--parley-textarea-padding-inline, var(--parley-space-3));
     border: 1px solid var(--parley-textarea-border, var(--parley-color-border-strong));
     border-radius: var(--parley-textarea-radius, var(--parley-radius-md));
-    color: var(--parley-textarea-text, var(--parley-color-text));
+    color: var(--parley-textarea-color, var(--parley-color-text));
     font: inherit;
     font-size: var(--parley-font-size-md);
     line-height: var(--parley-line-height);

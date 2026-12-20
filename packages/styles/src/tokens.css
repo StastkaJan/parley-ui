@@ -19,6 +19,8 @@
     --parley-color-success-text: light-dark(oklch(100% 0 0deg), oklch(18% 0.04 150deg));
     --parley-color-warning: light-dark(oklch(55% 0.13 70deg), oklch(80% 0.14 80deg));
     --parley-color-warning-text: light-dark(oklch(100% 0 0deg), oklch(20% 0.04 80deg));
+    --parley-color-info: light-dark(oklch(50% 0.12 235deg), oklch(75% 0.12 230deg));
+    --parley-color-info-text: light-dark(oklch(100% 0 0deg), oklch(18% 0.03 230deg));
     --parley-color-ring: light-dark(oklch(50% 0.19 264deg), oklch(78% 0.13 264deg));
     --parley-color-backdrop: light-dark(oklch(20% 0.02 260deg / 45%), oklch(5% 0.01 260deg / 65%));
 

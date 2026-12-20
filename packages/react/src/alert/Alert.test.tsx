@@ -101,4 +101,38 @@ describe("Alert", () => {
     )
     await expectNoAxeViolations()
   })
+
+  test("the info tone draws with --parley-color-info, not the primary colour", () => {
+    render(
+      <>
+        <Alert.Root data-testid="info">Note</Alert.Root>
+        <span data-testid="info-token" style={{ color: "var(--parley-color-info)" }} />
+        <span data-testid="primary-token" style={{ color: "var(--parley-color-primary)" }} />
+      </>,
+    )
+    const icon = screen.getByTestId("info").querySelector<SVGElement>('[data-part="icon"]')!
+    const color = (id: string) => getComputedStyle(screen.getByTestId(id)).color
+    expect(getComputedStyle(icon).color).toBe(color("info-token"))
+    expect(color("info-token")).not.toBe(color("primary-token"))
+  })
+
+  test("the tinted background keeps the tone's hue: info is bluish, not pink", () => {
+    render(
+      <>
+        <Alert.Root data-testid="info">Note</Alert.Root>
+        <Alert.Root data-testid="danger" tone="danger">
+          Error
+        </Alert.Root>
+      </>,
+    )
+    const rgb = (id: string) => {
+      const context = document.createElement("canvas").getContext("2d")!
+      context.fillStyle = getComputedStyle(screen.getByTestId(id)).backgroundColor
+      context.fillRect(0, 0, 1, 1)
+      const [r, , b] = context.getImageData(0, 0, 1, 1).data
+      return { r: r!, b: b! }
+    }
+    expect(rgb("info").b).toBeGreaterThan(rgb("info").r)
+    expect(rgb("danger").r).toBeGreaterThan(rgb("danger").b)
+  })
 })

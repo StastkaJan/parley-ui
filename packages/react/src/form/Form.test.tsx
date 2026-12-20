@@ -94,6 +94,22 @@ const summary = () => screen.queryByRole("alert")?.parentElement ?? null
 const links = () => screen.queryAllByRole("link").map((l) => l.textContent)
 
 describe("Form + ErrorSummary", () => {
+  test("headingLevel sets the summary heading level", async () => {
+    render(
+      <Form>
+        <ErrorSummary headingLevel={3} />
+        <Field.Root required>
+          <Field.Label>Name</Field.Label>
+          <Input name="name" />
+          <Field.Error />
+        </Field.Root>
+        <Button type="submit">Create account</Button>
+      </Form>,
+    )
+    await submit()
+    expect(screen.getByRole("heading", { level: 3, name: "There is a problem" })).toBeTruthy()
+  })
+
   test("nothing shows before the first submit", () => {
     render(<Signup />)
     expect(summary()).toBeNull()

@@ -1,0 +1,96 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+
+<Meta title="Guides/Accessibility" />
+
+# Accessibility results
+
+The target is WCAG 2.2 AA. Passing automated checks does not make a component accessible. Only testing with real assistive technology shows that, and those results are listed here with dates.
+
+## How each component is checked
+
+- **Unit tests** (Vitest browser mode, Chromium) cover:
+  - the keyboard pattern from the WAI-ARIA Authoring Practices;
+  - focus movement and focus return;
+  - names, roles and states;
+  - axe (WCAG 2.0–2.2 A and AA rules), closed and open;
+  - messages from the provider and the prop.
+
+  Every component's tests were mutation-checked: its behaviour was broken on purpose to confirm a test fails.
+
+- **e2e** (Playwright on the built Storybook) runs the keyboard and focus behaviour plus axe in three engines, for the components where the engines differ.
+- **Visual diffs** cover light, dark, right-to-left and 375 px.
+- Forced colours were checked only with Playwright's emulation, not in a real Windows High Contrast session.
+
+## Results (2026-12-19)
+
+| Component           | Unit + axe | e2e engines               | Screen readers |
+| ------------------- | ---------- | ------------------------- | -------------- |
+| Accordion           | yes        | Chromium, Firefox, WebKit | not tested     |
+| Alert               | yes        | –                         | not tested     |
+| AlertDialog         | yes        | –                         | not tested     |
+| Avatar              | yes        | –                         | not tested     |
+| Badge               | yes        | –                         | not tested     |
+| Breadcrumb          | yes        | –                         | not tested     |
+| Button              | yes        | –                         | not tested     |
+| Card                | yes        | –                         | not tested     |
+| Checkbox            | yes        | –                         | not tested     |
+| CheckboxGroup       | yes        | –                         | not tested     |
+| Collapsible         | yes        | –                         | not tested     |
+| Combobox            | yes        | Chromium, Firefox, WebKit | not tested     |
+| ContextMenu         | yes        | Chromium, Firefox, WebKit | not tested     |
+| Dialog              | yes        | Chromium, Firefox, WebKit | not tested     |
+| Drawer              | yes        | Chromium, Firefox, WebKit | not tested     |
+| Field               | yes        | –                         | not tested     |
+| Fieldset            | yes        | –                         | not tested     |
+| Form + ErrorSummary | yes        | Chromium, Firefox, WebKit | not tested     |
+| HoverCard           | yes        | Chromium, Firefox, WebKit | not tested     |
+| Input               | yes        | –                         | not tested     |
+| Kbd                 | yes        | –                         | not tested     |
+| Menu                | yes        | Chromium, Firefox, WebKit | not tested     |
+| Meter               | yes        | –                         | not tested     |
+| NativeSelect        | yes        | –                         | not tested     |
+| NumberField         | yes        | Chromium, Firefox, WebKit | not tested     |
+| Pagination          | yes        | –                         | not tested     |
+| PasswordInput       | yes        | Chromium, Firefox, WebKit | not tested     |
+| Popover             | yes        | Chromium, Firefox, WebKit | not tested     |
+| Progress            | yes        | –                         | not tested     |
+| RadioGroup          | yes        | Chromium, Firefox, WebKit | not tested     |
+| ScrollArea          | yes        | Chromium, Firefox, WebKit | not tested     |
+| Select              | yes        | Chromium, Firefox, WebKit | not tested     |
+| Separator           | yes        | –                         | not tested     |
+| Skeleton            | yes        | –                         | not tested     |
+| Slider              | yes        | Chromium, Firefox, WebKit | not tested     |
+| Spinner             | yes        | –                         | not tested     |
+| Switch              | yes        | –                         | not tested     |
+| Table               | yes        | –                         | not tested     |
+| Tabs                | yes        | Chromium, Firefox, WebKit | not tested     |
+| Textarea            | yes        | –                         | not tested     |
+| Toast               | yes        | –                         | not tested     |
+| Toggle              | yes        | –                         | not tested     |
+| ToggleGroup         | yes        | Chromium, Firefox, WebKit | not tested     |
+| Tooltip             | yes        | Chromium, Firefox, WebKit | not tested     |
+| VisuallyHidden      | yes        | –                         | not tested     |
+
+## Screen-reader matrix (to do before the 1.0 release)
+
+The plan's screen-reader gate is still open. For each component, test at least these pairs and record the date, the versions and the result here:
+
+- VoiceOver + Safari (macOS)
+- VoiceOver + Safari (iOS)
+- NVDA + Firefox (Windows)
+- NVDA + Chrome (Windows)
+- TalkBack + Chrome (Android)
+
+Start with Combobox: its README has a 9-step script. Each README's **Screen readers** section lists what to listen for.
+
+## Known gaps
+
+- The Select list ignores Tab while open (Zag's behaviour); APG expects Tab to pick and move on. Escape or picking an option closes it.
+- A Menu closes on Tab and returns focus to the trigger; APG moves focus to the next element.
+- ContextMenu opens with Shift+F10 through the browser's `contextmenu` event, so it depends on the browser. Under Playwright it was confirmed only in Chromium.
+- Accordion panels close without animation.
+- Unit tests run in Chromium only. Run in WebKit (2026-12-19), about 7–14 tests of the unit suite fail per run:
+  - nearly every run: the forced-colours tests of Button, Switch and ScrollArea (they use a Chromium-only protocol by design); ContextMenu Shift+F10 and submenu arrow keys; the Select and NumberField keyboard tests.
+  - some runs: the Combobox keyboard and filtering tests, the Slider keyboard, min/max/step and RTL tests (a second quick key press is lost, as in NumberField), the NumberField decimal-typing tests ("275" for "2.75", 25 for 2.5) and the NumberField test where Enter over the maximum must block a `Form` submit, and the Fieldset and Collapsible Tab walks.
+
+  The same Select, Combobox, NumberField and Slider keyboard flows, quick double presses included, pass in WebKit end-to-end (e2e specs, 5 repeats each), real typing enters decimals correctly, a NumberField over its range blocks a `Form` submit from Enter and from the submit button (8 repeats), and so do the Menu submenu arrow keys that ContextMenu shares. Those unit failures come from synthetic key events in Vitest's WebKit runner, not from Safari. Fieldset and Collapsible have no e2e spec, so their WebKit failures are not explained yet. ContextMenu Shift+F10 depends on the browser (see above).

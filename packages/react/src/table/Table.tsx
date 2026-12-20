@@ -26,11 +26,11 @@ function useTableContext(part: string): TableContextValue {
 
 export interface TableRootProps extends ComponentProps<"div"> {
   /** Row height and cell padding. */
-  density?: "compact" | "comfortable"
+  density?: "compact" | "comfortable" | undefined
   /** Shades every other body row. */
-  striped?: boolean
+  striped?: boolean | undefined
   /** Keeps the head row visible while the body scrolls. Give the root a `max-block-size` for vertical scrolling. */
-  stickyHeader?: boolean
+  stickyHeader?: boolean | undefined
 }
 
 /** A scroll container around a `<table>`. When the table overflows, it becomes a focusable region named by the caption (or `aria-label`), so keyboard users can scroll it. */
@@ -144,7 +144,7 @@ function Row({ className, ...rest }: ComponentProps<"tr">) {
 
 export interface TableHeaderCellProps extends ComponentProps<"th"> {
   /** Aligns the content to the end and uses tabular figures, for numbers. */
-  numeric?: boolean
+  numeric?: boolean | undefined
 }
 
 /** A `<th>`. `scope` defaults to `col` in the head and `row` elsewhere. For a sortable column, set `aria-sort` and put a button inside. */
@@ -165,7 +165,7 @@ function HeaderCell({ numeric = false, className, ...rest }: TableHeaderCellProp
 
 export interface TableCellProps extends ComponentProps<"td"> {
   /** Aligns the content to the end and uses tabular figures, for numbers. */
-  numeric?: boolean
+  numeric?: boolean | undefined
 }
 
 /** A `<td>`. */

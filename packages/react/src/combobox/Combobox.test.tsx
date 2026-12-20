@@ -379,6 +379,56 @@ describe("Combobox", () => {
     expect(screen.getByRole("button", { name: "Show suggestions" })).toBeDisabled()
   })
 
+  test("wrapper rule: Root style and ref on the root; aria-label, aria-labelledby and aria-describedby on the input", () => {
+    const ref = createRef<HTMLDivElement>()
+    const { rerender } = render(
+      <>
+        <p id="hint">What you speak</p>
+        <Combobox.Root
+          items={languages}
+          aria-label="Language"
+          aria-describedby="hint"
+          style={{ marginTop: "7px" }}
+          ref={ref}
+        >
+          <Combobox.Input />
+        </Combobox.Root>
+      </>,
+    )
+    expect(ref.current?.className).toBe("parley-combobox")
+    expect(ref.current?.style.marginTop).toBe("7px")
+    expect(ref.current?.hasAttribute("aria-label")).toBe(false)
+    expect(ref.current?.hasAttribute("aria-describedby")).toBe(false)
+    expect(input().tagName).toBe("INPUT")
+    expect(input().style.marginTop).toBe("")
+    expect(input()).toHaveAccessibleDescription("What you speak")
+    rerender(
+      <>
+        <p id="name">Spoken language</p>
+        <Combobox.Root items={languages} aria-labelledby="name">
+          <Combobox.Input />
+        </Combobox.Root>
+      </>,
+    )
+    expect(screen.getByRole("combobox", { name: "Spoken language" }).tagName).toBe("INPUT")
+  })
+
+  test("inside a Field, the input is described by the Root's aria-describedby first, then the Field's description", () => {
+    render(
+      <>
+        <p id="extra">Used for emails too.</p>
+        <Example aria-describedby="extra" />
+      </>,
+    )
+    expect(input()).toHaveAccessibleDescription("Used for emails too. The interface language.")
+  })
+
+  test("inside a Field, Field.Label names the input over a Root aria-label", () => {
+    render(<Example aria-label="Spoken language" />)
+    expect(input()).toBeTruthy()
+    expect(screen.queryByRole("combobox", { name: "Spoken language" })).toBeNull()
+  })
+
   test("pass-through: className, rest props and ref on each part", async () => {
     const inputRef = createRef<HTMLInputElement>()
     const contentRef = createRef<HTMLDivElement>()

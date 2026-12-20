@@ -1,5 +1,5 @@
 import { cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import * as slider from "@zag-js/slider"
 import { useId, type ComponentProps, type KeyboardEvent, type ReactNode } from "react"
@@ -11,39 +11,41 @@ export interface SliderMark {
   /** Where the mark sits. */
   value: number
   /** Text under the mark. */
-  label?: ReactNode
+  label?: ReactNode | undefined
 }
 
 export interface SliderProps extends Omit<
   ComponentProps<"div">,
-  "defaultValue" | "dir" | "onChange" | "aria-label" | "children"
+  "defaultValue" | "dir" | "onChange" | "children"
 > {
   /** Controlled values, one per thumb; two values make a range. `undefined` means uncontrolled. */
-  value?: number[]
+  value?: number[] | undefined
   /** Starting values when uncontrolled. Defaults to `[min]`. */
-  defaultValue?: number[]
+  defaultValue?: number[] | undefined
   /** Called with the new values while the user drags or presses keys. */
-  onValueChange?: (value: number[]) => void
+  onValueChange?: ((value: number[]) => void) | undefined
   /** Lowest value. */
-  min?: number
+  min?: number | undefined
   /** Highest value. */
-  max?: number
+  max?: number | undefined
   /** Distance between allowed values; arrow keys move by one step. */
-  step?: number
+  step?: number | undefined
   /** Which way the track runs. */
-  orientation?: "horizontal" | "vertical"
+  orientation?: "horizontal" | "vertical" | undefined
   /** Ticks with optional text along the track. Hidden from screen readers. */
-  marks?: SliderMark[]
+  marks?: SliderMark[] | undefined
   /** Text for a thumb's value, read by screen readers as `aria-valuetext`, e.g. `(v) => \`${v} %\``. */
-  formatValue?: (value: number, index: number) => string
+  formatValue?: ((value: number, index: number) => string) | undefined
   /** Visible label; names the thumbs. Inside `Field.Root` use `Field.Label` instead. */
-  label?: ReactNode
+  label?: ReactNode | undefined
   /** Form field name; each thumb submits its value through a hidden input (`name[]` for a range). */
-  name?: string
+  name?: string | undefined
   /** Disables every thumb. */
-  disabled?: boolean
+  disabled?: boolean | undefined
+  /** Marks every thumb `aria-invalid` and shows the invalid style. Defaults to the surrounding `Field`. */
+  invalid?: boolean | undefined
   /** Overrides the `slider` messages. */
-  messages?: Partial<Messages["slider"]>
+  messages?: MessageOverrides<"slider"> | undefined
 }
 
 /** Pick one value, or a range, by dragging a thumb or with the arrow keys. Built on the Zag `slider` machine. */
@@ -60,13 +62,17 @@ export function Slider({
   label,
   name,
   disabled,
+  invalid,
   messages,
   className,
+  "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
   ...rest
 }: SliderProps) {
-  const field = useField()
+  const field = useField({ "aria-describedby": ariaDescribedBy })
   const fieldLabelId = useFieldLabelId()
+  const isInvalid = invalid ?? !!field["aria-invalid"]
   const { dir } = useLocale()
   const m = useMessages("slider", messages)
   const id = useId()
@@ -89,14 +95,16 @@ export function Slider({
     value,
     defaultValue,
     disabled: disabled ?? field.disabled ?? false,
-    invalid: field["aria-invalid"] ?? false,
+    invalid: isInvalid,
     onValueChange: onValueChange
       ? (details: slider.ValueChangeDetails) => onValueChange(details.value)
       : undefined,
     getAriaValueText: formatValue
       ? (details: slider.ValueTextDetails) => formatValue(details.value, details.index)
       : undefined,
-    "aria-label": thumbs.map(thumbName),
+    "aria-label": thumbs.map((index) =>
+      labelId ? thumbName(index) : [ariaLabel, thumbName(index)].filter(Boolean).join(" ") || undefined,
+    ),
     "aria-labelledby": thumbs.map(
       (index) => [labelId, thumbName(index) && thumbId(index)].filter(Boolean).join(" ") || undefined,
     ),
@@ -118,6 +126,7 @@ export function Slider({
             key={index}
             {...mergeProps(api.getThumbProps({ index }), {
               "aria-describedby": field["aria-describedby"],
+              "aria-invalid": isInvalid || undefined,
               onKeyDown: (event: KeyboardEvent) => crossAxis[event.key]?.(index),
             })}
           >

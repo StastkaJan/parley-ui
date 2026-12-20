@@ -2,11 +2,19 @@ import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { createRef } from "react"
 import { describe, expect, test, vi } from "vitest"
+import { cdp, page } from "vitest/browser"
 import { Button } from "../button"
 import { Field } from "../field"
 import { Form } from "../form"
 import { expectNoAxeViolations } from "../test/axe"
 import { Switch } from "."
+
+const decode = async (base64: string) => {
+  const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${base64}`)).blob())
+  const context = new OffscreenCanvas(bitmap.width, bitmap.height).getContext("2d")!
+  context.drawImage(bitmap, 0, 0)
+  return context.getImageData(0, 0, bitmap.width, bitmap.height)
+}
 
 describe("Switch", () => {
   test("a native checkbox with role switch, named by its label, described by its description", () => {
@@ -150,6 +158,72 @@ describe("Switch", () => {
     expect(control.dataset.state).toBe("checked")
   })
 
+  test("invalid: the prop sets aria-invalid and data-invalid and wins over the Field; otherwise the Field decides", () => {
+    const control = () => screen.getByRole("switch", { name: "Voice" })
+    const { rerender } = render(<Switch label="Voice" invalid />)
+    expect(control().getAttribute("aria-invalid")).toBe("true")
+    expect(control().closest("label")?.dataset.invalid).toBe("true")
+    rerender(
+      <Field.Root invalid>
+        <Switch label="Voice" />
+      </Field.Root>,
+    )
+    expect(control().getAttribute("aria-invalid")).toBe("true")
+    expect(control().closest("label")?.dataset.invalid).toBe("true")
+    rerender(
+      <Field.Root invalid>
+        <Switch label="Voice" invalid={false} />
+      </Field.Root>,
+    )
+    expect(control().hasAttribute("aria-invalid")).toBe(false)
+    expect(control().closest("label")?.hasAttribute("data-invalid")).toBe(false)
+  })
+
+  test("forced colors: invalid draws a dashed outline outside the track, apart from the focus ring, checked or not", async () => {
+    await cdp().send("Emulation.setEmulatedMedia", { features: [{ name: "forced-colors", value: "active" }] })
+    try {
+      const cases = ["off", "off-invalid", "on", "on-invalid", "on-focused", "on-invalid-focused"]
+      render(
+        <>
+          {cases.map((id) => (
+            <div key={id} data-testid={id} style={{ padding: 16, inlineSize: "fit-content" }}>
+              <Switch label="Voice" invalid={id.includes("invalid")} defaultChecked={id.startsWith("on")} />
+            </div>
+          ))}
+        </>,
+      )
+      expect(matchMedia("(forced-colors: active)").matches).toBe(true)
+      const shot = async (id: string) => {
+        if (id.endsWith("focused")) {
+          const input = screen.getByTestId(id).querySelector("input")!
+          input.focus()
+          expect(input.matches(":focus-visible")).toBe(true)
+        }
+        return page.screenshot({ element: screen.getByTestId(id), save: false })
+      }
+      const shots: Record<string, ImageData> = {}
+      for (const id of cases) shots[id] = await decode(await shot(id))
+      const strongDiff = (a: string, b: string) => {
+        const [x, y] = [shots[a]!, shots[b]!]
+        expect([x.width, x.height]).toEqual([y.width, y.height])
+        let count = 0
+        for (let i = 0; i < x.data.length; i += 4) {
+          const delta = Math.max(...[0, 1, 2].map((c) => Math.abs(x.data[i + c]! - y.data[i + c]!)))
+          if (delta > 128) count++
+        }
+        return count
+      }
+      expect(strongDiff("on-focused", "on")).toBeGreaterThanOrEqual(50)
+      expect(strongDiff("off-invalid", "off")).toBeGreaterThanOrEqual(50)
+      expect(strongDiff("on-invalid", "on")).toBeGreaterThanOrEqual(50)
+      expect(strongDiff("on-invalid", "on-focused")).toBeGreaterThanOrEqual(50)
+      expect(strongDiff("on-invalid-focused", "on-focused")).toBeGreaterThanOrEqual(50)
+      expect(strongDiff("on-invalid-focused", "on-invalid")).toBeGreaterThanOrEqual(50)
+    } finally {
+      await cdp().send("Emulation.setEmulatedMedia", { features: [] })
+    }
+  })
+
   test("an own aria-label replaces aria-labelledby", () => {
     render(<Switch label="Voice" aria-label="Voice input" />)
     expect(screen.getByRole("switch", { name: "Voice input" }).hasAttribute("aria-labelledby")).toBe(false)
@@ -194,6 +268,16 @@ describe("Switch", () => {
     expect(control).toHaveAccessibleDescription("Voice input is required")
   })
 
+  test("wrapper rule: style on the label; aria-label and ref on the input", () => {
+    const ref = createRef<HTMLInputElement>()
+    render(<Switch label="Wi-Fi" aria-label="Wireless" style={{ marginTop: "7px" }} ref={ref} />)
+    const control = screen.getByRole("switch", { name: "Wireless" })
+    expect(ref.current).toBe(control)
+    expect(control.style.marginTop).toBe("")
+    expect(control.closest("label")?.style.marginTop).toBe("7px")
+    expect(control.closest("label")?.hasAttribute("aria-label")).toBe(false)
+  })
+
   test("pass-through: className on the label, rest props and ref on the input", () => {
     const ref = createRef<HTMLInputElement>()
     render(<Switch label="Voice" ref={ref} className="mine" data-testid="s" id="x" />)
@@ -203,7 +287,7 @@ describe("Switch", () => {
     expect(control.closest("label")?.className).toBe("parley-switch mine")
   })
 
-  test("axe: off, on, small, disabled, with description", async () => {
+  test("axe: off, on, small, disabled, with description, invalid", async () => {
     render(
       <div>
         <Switch label="One" />
@@ -211,6 +295,7 @@ describe("Switch", () => {
         <Switch label="Three" size="sm" />
         <Switch label="Four" disabled />
         <Switch label="Five" description="Hint" />
+        <Switch label="Six" invalid />
       </div>,
     )
     await expectNoAxeViolations()

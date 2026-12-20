@@ -152,6 +152,30 @@ describe("Slider", () => {
     expect(screen.getByRole("slider", { name: "Speed" }).getAttribute("aria-disabled")).toBe("true")
   })
 
+  test("invalid: the prop sets aria-invalid on every thumb and data-invalid on the root, and wins over the Field; otherwise the Field decides", () => {
+    const thumbs = () => screen.getAllByRole("slider")
+    const root = () => thumbs()[0]!.closest(".parley-slider")!
+    const { rerender } = render(<Slider label="Price" defaultValue={[10, 20]} invalid />)
+    for (const thumb of thumbs()) expect(thumb.getAttribute("aria-invalid")).toBe("true")
+    expect(root().hasAttribute("data-invalid")).toBe(true)
+    rerender(
+      <Field.Root invalid>
+        <Field.Label>Price</Field.Label>
+        <Slider defaultValue={[10, 20]} />
+      </Field.Root>,
+    )
+    for (const thumb of thumbs()) expect(thumb.getAttribute("aria-invalid")).toBe("true")
+    expect(root().hasAttribute("data-invalid")).toBe(true)
+    rerender(
+      <Field.Root invalid>
+        <Field.Label>Price</Field.Label>
+        <Slider defaultValue={[10, 20]} invalid={false} />
+      </Field.Root>,
+    )
+    for (const thumb of thumbs()) expect(thumb.hasAttribute("aria-invalid")).toBe(false)
+    expect(root().hasAttribute("data-invalid")).toBe(false)
+  })
+
   test("aria-labelledby names the thumbs when there is no visible label", () => {
     render(
       <>
@@ -242,6 +266,40 @@ describe("Slider", () => {
     )
     expect(screen.getByRole("slider", { name: "Cena Od" })).toBeTruthy()
     expect(screen.getByRole("slider", { name: "Cena Nejvýš" })).toBeTruthy()
+  })
+
+  test("wrapper rule: style and ref on the root; aria-label and aria-describedby on the thumbs", () => {
+    const ref = createRef<HTMLDivElement>()
+    const { rerender } = render(
+      <>
+        <p id="hint">Room loudness</p>
+        <Slider aria-label="Volume" aria-describedby="hint" style={{ marginTop: "7px" }} ref={ref} />
+      </>,
+    )
+    expect(ref.current?.className).toBe("parley-slider")
+    expect(ref.current?.style.marginTop).toBe("7px")
+    expect(ref.current?.hasAttribute("aria-label")).toBe(false)
+    expect(ref.current?.hasAttribute("aria-describedby")).toBe(false)
+    expect(screen.getByRole("slider", { name: "Volume" })).toHaveAccessibleDescription("Room loudness")
+    rerender(<Slider aria-label="Price" defaultValue={[10, 90]} />)
+    expect(screen.getByRole("slider", { name: "Price Minimum" })).toBeTruthy()
+    expect(screen.getByRole("slider", { name: "Price Maximum" })).toBeTruthy()
+  })
+
+  test("inside a Field, thumbs are described by the own aria-describedby first, then the Field's description", () => {
+    render(
+      <>
+        <p id="extra">Saved per device.</p>
+        <Field.Root>
+          <Field.Label>Speed</Field.Label>
+          <Slider aria-describedby="extra" />
+          <Field.Description>Words per second.</Field.Description>
+        </Field.Root>
+      </>,
+    )
+    expect(screen.getByRole("slider", { name: "Speed" })).toHaveAccessibleDescription(
+      "Saved per device. Words per second.",
+    )
   })
 
   test("pass-through: className, rest props and ref on the root", () => {

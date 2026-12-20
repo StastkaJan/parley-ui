@@ -1,5 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
+import { useState } from "react"
+import { Button } from "../button"
 import { Field } from "../field"
+import { Form } from "../form"
 import { NumberField } from "."
 
 const meta = {
@@ -47,3 +50,26 @@ export const Disabled: Story = { args: { disabled: true } }
 export const Dark: Story = { globals: { scheme: "dark" } }
 export const RightToLeft: Story = { globals: { dir: "rtl" } }
 export const Czech: Story = { args: { defaultValue: 1234.5 }, globals: { locale: "cs" } }
+
+function InFormExample() {
+  const [submitted, setSubmitted] = useState(0)
+  return (
+    <Form
+      onSubmit={(event) => {
+        event.preventDefault()
+        setSubmitted((n) => n + 1)
+      }}
+      style={{ display: "grid", gap: "0.75rem", inlineSize: "14rem" }}
+    >
+      <Field.Root>
+        <Field.Label>Guests</Field.Label>
+        <NumberField name="guests" min={2} max={10} />
+        <Field.Error />
+      </Field.Root>
+      <Button type="submit">Book</Button>
+      <output>Submitted {submitted} times</output>
+    </Form>
+  )
+}
+
+export const InForm: Story = { render: () => <InFormExample /> }

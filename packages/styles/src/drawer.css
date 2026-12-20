@@ -3,7 +3,7 @@
     position: fixed;
     inset: 0;
     z-index: var(--parley-z-overlay);
-    background: var(--parley-drawer-backdrop, var(--parley-color-backdrop));
+    background: var(--parley-drawer-backdrop-bg, var(--parley-color-backdrop));
   }
 
   .parley-drawer-positioner {

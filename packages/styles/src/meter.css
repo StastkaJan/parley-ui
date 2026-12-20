@@ -1,8 +1,8 @@
 @layer parley.components {
   .parley-meter {
     --_h: var(--parley-meter-height, var(--parley-space-2));
-    --_track: var(--parley-meter-track, var(--parley-color-border));
-    --_fill: var(--parley-meter-fill, var(--parley-color-primary));
+    --_track: var(--parley-meter-track-bg, var(--parley-color-border));
+    --_fill: var(--parley-meter-fill-bg, var(--parley-color-primary));
 
     display: grid;
     grid-template-columns: 1fr auto;
@@ -12,15 +12,15 @@
     line-height: var(--parley-line-height-tight);
 
     &[data-tone="success"] {
-      --_fill: var(--parley-meter-fill-success, var(--parley-color-success));
+      --_fill: var(--parley-meter-fill-bg-success, var(--parley-color-success));
     }
 
     &[data-tone="warning"] {
-      --_fill: var(--parley-meter-fill-warning, var(--parley-color-warning));
+      --_fill: var(--parley-meter-fill-bg-warning, var(--parley-color-warning));
     }
 
     &[data-tone="danger"] {
-      --_fill: var(--parley-meter-fill-danger, var(--parley-color-danger));
+      --_fill: var(--parley-meter-fill-bg-danger, var(--parley-color-danger));
     }
 
     & [data-part="value-text"] {

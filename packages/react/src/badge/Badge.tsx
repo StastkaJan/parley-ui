@@ -1,13 +1,14 @@
+import type { ToneOf } from "../utils"
 import { cx } from "@parley-ui/core/utils"
 import type { ComponentProps } from "react"
 
 export interface BadgeProps extends ComponentProps<"span"> {
   /** Visual weight. */
-  variant?: "solid" | "soft" | "outline"
+  variant?: "solid" | "soft" | "outline" | undefined
   /** Colour role. */
-  tone?: "neutral" | "primary" | "danger" | "success" | "warning"
+  tone?: ToneOf<"neutral" | "primary" | "danger" | "success" | "warning"> | undefined
   /** Text size. */
-  size?: "sm" | "md"
+  size?: "sm" | "md" | undefined
 }
 
 /** A short, non-interactive label: status, count or category. */

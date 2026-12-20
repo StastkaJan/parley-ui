@@ -15,7 +15,7 @@ Navigation between the pages of a long list or table. Built on the Zag `paginati
 | `pageSize` | `number` (default `10`) | Items per page; pages = `ceil(count / pageSize)` |
 | `page`, `defaultPage`, `onPageChange` | `number`, `number`, `(page: number) => void` | Pages start at 1. `page` undefined means uncontrolled |
 | `getHref` | `(page: number) => string` | Renders `<a href>` instead of `<button>`. Only http, https, mailto and relative URLs are kept. Control `page` from the URL |
-| `messages` | `Partial<Messages["pagination"]>` | |
+| `messages` | `MessageOverrides<"pagination">` | |
 
 One component, no parts. One page is shown on each side of the current one, plus the first and the last; the gaps become ellipses. `className`, rest props and `ref` go on the `<nav>`.
 
@@ -41,7 +41,7 @@ One component, no parts. One page is shown on each side of the current one, plus
 - On the current page: "Page 3, current page, button". Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-pagination-gap`, `--parley-pagination-item-size`, `--parley-pagination-radius`, `--parley-pagination-current-bg`, `--parley-pagination-current-text`
+`--parley-pagination-gap`, `--parley-pagination-item-size`, `--parley-pagination-radius`, `--parley-pagination-item-bg-current`, `--parley-pagination-item-color-current`
 
 ## Messages
 | Key | en | Use |

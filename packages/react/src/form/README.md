@@ -7,12 +7,12 @@ A native `<form>` that runs the browser's constraint validation on submit and sh
 - **Don't use** for a single search box or an inline edit (a plain `<form>` or `Field` is enough). Don't validate while the user types; this form checks on submit.
 
 ## API
-`<Form messages? …form props>` > `<ErrorSummary messages?>`, `<Field.Root>` > `<Field.Label>`, control, `<Field.Error>`
+`<Form messages? …form props>` > `<ErrorSummary messages? headingLevel?>`, `<Field.Root>` > `<Field.Label>`, control, `<Field.Error>`
 
 | Part | Props | Notes |
 |---|---|---|
-| `Form` | `messages?: Partial<Messages["formValidation"]>` + form props | `<form noValidate>`. `onSubmit` gets the native event and runs only when every control passes `checkValidity()`; call `preventDefault()` in it for client-side handling, or let it post |
-| `ErrorSummary` | `messages?: Partial<Messages["formValidation"]>` + div props | Renders nothing until a submit has failed and an error exists. Place it at the top of the form |
+| `Form` | `messages?: MessageOverrides<"formValidation">` + form props | `<form noValidate>`. `onSubmit` gets the native event and runs only when every control passes `checkValidity()`; call `preventDefault()` in it for client-side handling, or let it post |
+| `ErrorSummary` | `messages?: MessageOverrides<"formValidation">`, `headingLevel?: 2 \| 3 \| 4 \| 5 \| 6` (default `2`) + div props | Renders nothing until a submit has failed and an error exists. Place it at the top of the form |
 
 **How errors reach `Field`.** On submit, `Form` calls `checkValidity()` on every control (so native `invalid` events and `setCustomValidity` keep working) and keeps a message per invalid control id. `Field.Root` reads the message for its control id from `Form`, marks the control `aria-invalid` and shows `Field.Error`. `Field.Error` shows its children, or the message when it has none. Each rendered `Field.Error` reports its text to `Form`, and `ErrorSummary` lists those texts in DOM order, each linking to the control. An invalid control with an `id` but no `Field.Error` (a required `Checkbox`, a `Field` without `Field.Error`) is listed with its validation message.
 
@@ -44,7 +44,7 @@ Every part accepts `className`, rest props and `ref`; `ErrorSummary` outside `Fo
 - After a failed submit: "There is a problem, heading level 2, list, 2 items, Name is required, link …". Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-form-gap`, `--parley-error-summary-padding`, `--parley-error-summary-border`, `--parley-error-summary-radius`, `--parley-error-summary-bg`, `--parley-error-summary-link-color`
+`--parley-form-gap`, `--parley-form-error-summary-padding`, `--parley-form-error-summary-border`, `--parley-form-error-summary-radius`, `--parley-form-error-summary-bg`, `--parley-form-error-summary-link-color`
 
 ## Messages
 | Key | en | Use |

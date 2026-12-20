@@ -5,7 +5,7 @@ import { createContext, use, useEffect, useId, type ComponentProps, type ReactNo
 import { Button, type ButtonProps } from "../button"
 import type { Placement } from "../popover"
 import { useLocale, useTheme } from "../provider"
-import { useControllableState } from "../utils"
+import { useControllableState, type ToneOf } from "../utils"
 import { usePresence } from "../utils/usePresence"
 
 interface MenuContextValue {
@@ -25,20 +25,20 @@ function useMenuContext(part: string): MenuContextValue {
 
 export interface MenuRootProps {
   /** Controlled open state. */
-  open?: boolean
+  open?: boolean | undefined
   /** Starting open state when uncontrolled. */
-  defaultOpen?: boolean
+  defaultOpen?: boolean | undefined
   /** Called when the menu asks to open or close. */
-  onOpenChange?: (open: boolean) => void
+  onOpenChange?: ((open: boolean) => void) | undefined
   /** Placement next to the trigger. Default `"bottom-start"`. Submenus always open to the inline end. */
-  placement?: Placement
+  placement?: Placement | undefined
   /** Arrow keys wrap from the last item to the first and back. Default `false`. */
-  loopFocus?: boolean
+  loopFocus?: boolean | undefined
   /** Close the whole menu after a `Menu.Item` is chosen. Checkbox and radio items never close it. Default `true`. */
-  closeOnSelect?: boolean
+  closeOnSelect?: boolean | undefined
   /** Called with the `value` of the chosen item. */
-  onSelect?: (value: string) => void
-  children?: ReactNode
+  onSelect?: ((value: string) => void) | undefined
+  children?: ReactNode | undefined
 }
 
 /** State holder for a menu or a submenu (nested inside `Menu.Content`). Renders no element. */
@@ -141,11 +141,11 @@ export interface MenuItemProps extends Omit<ComponentProps<"div">, "onSelect"> {
   /** Unique value inside this menu; passed to `onSelect`. */
   value: string
   /** Skipped by the arrow keys and not selectable, but still announced. */
-  disabled?: boolean
+  disabled?: boolean | undefined
   /** Colour role; `danger` for destructive actions (pair it with clear text). */
-  tone?: "neutral" | "danger"
+  tone?: ToneOf<"neutral" | "danger"> | undefined
   /** Called when the item is chosen by click, Enter or Space. */
-  onSelect?: () => void
+  onSelect?: (() => void) | undefined
 }
 
 /** An action in the menu. */
@@ -167,7 +167,7 @@ export interface MenuRadioItemProps extends Omit<ComponentProps<"div">, "onSelec
   /** Unique value inside this menu. */
   value: string
   /** Skipped by the arrow keys and not selectable, but still announced. */
-  disabled?: boolean
+  disabled?: boolean | undefined
 }
 
 function Option({
@@ -211,11 +211,11 @@ function Option({
 
 export interface MenuCheckboxItemProps extends MenuRadioItemProps {
   /** Controlled checked state. */
-  checked?: boolean
+  checked?: boolean | undefined
   /** Starting checked state when uncontrolled. */
-  defaultChecked?: boolean
+  defaultChecked?: boolean | undefined
   /** Called with the new checked state. */
-  onCheckedChange?: (checked: boolean) => void
+  onCheckedChange?: ((checked: boolean) => void) | undefined
 }
 
 /** An item that toggles on and off (`menuitemcheckbox`). */
@@ -230,11 +230,11 @@ function CheckboxItem({ checked, defaultChecked = false, onCheckedChange, ...res
 
 export interface MenuRadioGroupProps extends Omit<ComponentProps<"div">, "defaultValue"> {
   /** Controlled value of the checked item. */
-  value?: string | null
+  value?: string | null | undefined
   /** Starting value when uncontrolled. */
-  defaultValue?: string | null
+  defaultValue?: string | null | undefined
   /** Called with the value of the newly checked item. */
-  onValueChange?: (value: string) => void
+  onValueChange?: ((value: string) => void) | undefined
 }
 
 /** Groups `Menu.RadioItem`s; exactly one can be checked. Label it with `Menu.GroupLabel`. */

@@ -1,5 +1,5 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import { NumberFormatter } from "@internationalized/number"
 import * as numberInput from "@zag-js/number-input"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
@@ -12,23 +12,25 @@ export interface NumberFieldProps extends Omit<
   "value" | "defaultValue" | "type" | "size" | "min" | "max" | "step" | "dir" | "children"
 > {
   /** Controlled value; `null` is empty. `undefined` means uncontrolled. */
-  value?: number | null
+  value?: number | null | undefined
   /** Starting value when uncontrolled. */
-  defaultValue?: number | null
+  defaultValue?: number | null | undefined
   /** Called with the parsed number (`null` when empty) as the user types, steps or blurs. */
-  onValueChange?: (value: number | null) => void
+  onValueChange?: ((value: number | null) => void) | undefined
   /** Lowest allowed value. Steps stop at it; a typed value below it stays, marks the input invalid and blocks form submit. */
-  min?: number
+  min?: number | undefined
   /** Highest allowed value. Steps stop at it; a typed value above it stays, marks the input invalid and blocks form submit. */
-  max?: number
+  max?: number | undefined
   /** Arrow keys and the buttons move by one step; Page Up/Down by ten. */
-  step?: number
+  step?: number | undefined
   /** `Intl.NumberFormat` options for the shown text, e.g. `{ style: "currency", currency: "CZK" }`. */
-  formatOptions?: Intl.NumberFormatOptions
+  formatOptions?: Intl.NumberFormatOptions | undefined
   /** Control height. */
-  size?: "sm" | "md" | "lg"
+  size?: "sm" | "md" | "lg" | undefined
+  /** Marks the input `aria-invalid`. Defaults to the surrounding `Field`, then to whether the value is out of range. */
+  invalid?: boolean | undefined
   /** Overrides the `numberField` messages (button names, range errors). */
-  messages?: Partial<Messages["numberField"]>
+  messages?: MessageOverrides<"numberField"> | undefined
 }
 
 const localeFormat: Intl.NumberFormatOptions = {}
@@ -46,6 +48,7 @@ export function NumberField({
   step = 1,
   formatOptions,
   size = "md",
+  invalid,
   messages,
   name,
   id,
@@ -53,10 +56,12 @@ export function NumberField({
   required,
   readOnly,
   className,
+  style,
   ref,
+  "aria-describedby": ownDescribedBy,
   ...rest
 }: NumberFieldProps) {
-  const { "aria-describedby": describedBy, ...field } = useField()
+  const { "aria-describedby": describedBy, ...field } = useField({ "aria-describedby": ownDescribedBy })
   const { locale, dir } = useLocale()
   const m = useMessages("numberField", messages)
   const format = new NumberFormatter(
@@ -82,7 +87,7 @@ export function NumberField({
     disabled: disabled ?? field.disabled,
     required: required ?? field.required,
     readOnly,
-    invalid: !!field["aria-invalid"],
+    invalid: invalid ?? !!field["aria-invalid"],
     translations: { incrementLabel: m.increment, decrementLabel: m.decrement },
   } as Parameters<typeof useMachine<numberInput.Machine>>[1])
   const api = numberInput.connect(service, normalizeProps)
@@ -97,8 +102,8 @@ export function NumberField({
   useLayoutEffect(() => {
     input.current?.setCustomValidity(rangeError)
   }, [rangeError])
-  const invalid = !!field["aria-invalid"] || rangeError !== ""
-  const marks = { "aria-invalid": invalid || undefined, "data-invalid": invalid ? "" : undefined }
+  const isInvalid = invalid ?? (!!field["aria-invalid"] || rangeError !== "")
+  const marks = { "aria-invalid": isInvalid || undefined, "data-invalid": isInvalid ? "" : undefined }
   const pageKeys = (event: KeyboardEvent) => {
     const type = { PageUp: "INPUT.ARROW_UP", PageDown: "INPUT.ARROW_DOWN" }[event.key]
     if (!type || readOnly) return
@@ -107,7 +112,7 @@ export function NumberField({
   }
   return (
     <div
-      {...mergeProps(api.getRootProps(), { className: cx("parley-number-field", className) })}
+      {...mergeProps(api.getRootProps(), { className: cx("parley-number-field", className), style })}
       data-invalid={marks["data-invalid"]}
       data-size={size}
     >
@@ -125,12 +130,8 @@ export function NumberField({
           </svg>
         </button>
         <input
-          {...mergeProps(
-            api.getInputProps(),
-            marks,
-            { "aria-describedby": describedBy, onKeyDown: pageKeys },
-            rest,
-          )}
+          {...mergeProps(api.getInputProps(), marks, { onKeyDown: pageKeys }, rest)}
+          aria-describedby={describedBy}
           ref={composeRefs(input, ref)}
         />
         <button {...api.getIncrementTriggerProps()}>

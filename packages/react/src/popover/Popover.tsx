@@ -1,5 +1,5 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import * as popover from "@zag-js/popover"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import {
@@ -45,26 +45,24 @@ export type Placement =
 
 export interface PopoverRootProps {
   /** Controlled open state. */
-  open?: boolean
+  open?: boolean | undefined
   /** Starting open state when uncontrolled. */
-  defaultOpen?: boolean
+  defaultOpen?: boolean | undefined
   /** Called when the popover asks to open or close. */
-  onOpenChange?: (open: boolean) => void
+  onOpenChange?: ((open: boolean) => void) | undefined
   /** Modal: traps focus and makes the outside inert. Default `false`. */
-  modal?: boolean
+  modal?: boolean | undefined
   /** Placement next to the trigger. Default `"bottom"`. */
-  placement?: Placement
+  placement?: Placement | undefined
   /** Gap between trigger and content, in px. Default `8`. */
-  gutter?: number
+  gutter?: number | undefined
   /** Move focus into the content on open. Default `true`. */
-  autoFocus?: boolean
+  autoFocus?: boolean | undefined
   /** Close on Escape. Default `true`. */
-  closeOnEscape?: boolean
+  closeOnEscape?: boolean | undefined
   /** Close on a click or focus outside. Default `true`. */
-  closeOnInteractOutside?: boolean
-  /** Overrides the `popover` messages. */
-  messages?: Partial<Messages["popover"]>
-  children?: ReactNode
+  closeOnInteractOutside?: boolean | undefined
+  children?: ReactNode | undefined
 }
 
 /** State holder for a popover. Renders no element. */
@@ -78,11 +76,9 @@ function Root({
   autoFocus = true,
   closeOnEscape = true,
   closeOnInteractOutside = true,
-  messages,
   children,
 }: PopoverRootProps) {
   const { dir } = useLocale()
-  const m = useMessages("popover", messages)
   const service = useMachine(popover.machine, {
     id: useId(),
     open,
@@ -93,7 +89,6 @@ function Root({
     closeOnEscape,
     closeOnInteractOutside,
     positioning: { placement, gutter },
-    translations: { closeTriggerLabel: m.close },
     dir,
   })
   const [titled, setTitled] = useState(false)
@@ -185,23 +180,22 @@ function Description({ className, ...rest }: ComponentProps<"p">) {
   )
 }
 
+export interface PopoverCloseButtonProps extends Omit<ComponentProps<"button">, "children"> {
+  /** Overrides the `popover` messages. */
+  messages?: MessageOverrides<"popover"> | undefined
+}
+
 /** The corner "×" button, named from `popover.close`. */
-function CloseButton({ className, ...rest }: Omit<ComponentProps<"button">, "children">) {
+function CloseButton({ messages, className, ...rest }: PopoverCloseButtonProps) {
   const api = usePopoverContext("CloseButton")
+  const m = useMessages("popover", messages)
   const props = mergeProps(
     api.getCloseTriggerProps(),
     { className: cx("parley-popover-close", className) },
     rest,
   )
   return (
-    <Button
-      {...(props as object)}
-      iconOnly
-      aria-label={String(props["aria-label"])}
-      variant="ghost"
-      tone="neutral"
-      size="sm"
-    >
+    <Button {...(props as object)} iconOnly aria-label={m.close} variant="ghost" tone="neutral" size="sm">
       <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.75">
         <path d="M4 4l8 8M12 4l-8 8" />
       </svg>

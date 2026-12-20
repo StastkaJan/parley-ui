@@ -12,7 +12,7 @@ const meta = {
         <Card.Title>Team plan</Card.Title>
         <Card.Description>For up to 10 people.</Card.Description>
       </Card.Header>
-      <Card.Content>Shared inboxes, saved replies and weekly reports.</Card.Content>
+      <Card.Body>Shared inboxes, saved replies and weekly reports.</Card.Body>
       <Card.Footer>
         <Button>Choose plan</Button>
         <Button variant="ghost" tone="neutral">
@@ -29,10 +29,10 @@ type Story = StoryObj<typeof meta>
 export const Outline: Story = {}
 export const Elevated: Story = { args: { variant: "elevated" } }
 export const Filled: Story = { args: { variant: "filled" } }
-export const ContentOnly: Story = {
+export const BodyOnly: Story = {
   render: (args) => (
     <Card.Root {...args} style={{ maxInlineSize: "22rem" }}>
-      <Card.Content>A card with only content.</Card.Content>
+      <Card.Body>A card with only a body.</Card.Body>
     </Card.Root>
   ),
 }

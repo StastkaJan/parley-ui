@@ -1,5 +1,5 @@
 import { cx, safeUrl } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import * as pagination from "@zag-js/pagination"
 import { useId, type ComponentProps } from "react"
@@ -9,17 +9,17 @@ export interface PaginationProps extends Omit<ComponentProps<"nav">, "children">
   /** Total number of items across all pages. */
   count: number
   /** Items per page. */
-  pageSize?: number
+  pageSize?: number | undefined
   /** Controlled current page, starting at 1. `undefined` means uncontrolled. */
-  page?: number
+  page?: number | undefined
   /** Starting page when uncontrolled. */
-  defaultPage?: number
+  defaultPage?: number | undefined
   /** Called with the new page. */
-  onPageChange?: (page: number) => void
+  onPageChange?: ((page: number) => void) | undefined
   /** Renders links instead of buttons: returns the URL of a page (http, https, mailto or relative). Control `page` from the URL. */
-  getHref?: (page: number) => string
+  getHref?: ((page: number) => string) | undefined
   /** Overrides the `pagination` messages. */
-  messages?: Partial<Messages["pagination"]>
+  messages?: MessageOverrides<"pagination"> | undefined
 }
 
 const chevron = (

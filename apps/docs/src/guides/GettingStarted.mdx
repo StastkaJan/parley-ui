@@ -1,0 +1,125 @@
+import { Meta } from "@storybook/addon-docs/blocks"
+
+<Meta title="Guides/Getting started" />
+
+# Getting started
+
+## Install
+
+```sh
+pnpm add parley-ui
+```
+
+React 19 is a peer dependency. TypeScript users need 5.9 or newer.
+
+## Load the CSS once
+
+```ts
+import "parley-ui/styles.css"
+```
+
+That file holds the tokens, the base layer and every component. To ship less CSS, import the pieces you use instead:
+
+```ts
+import "parley-ui/css/tokens.css"
+import "parley-ui/css/base.css"
+import "parley-ui/css/button.css"
+import "parley-ui/css/dialog.css"
+```
+
+All parley CSS sits in the cascade layers `parley.base` and `parley.components`. Your own unlayered CSS always wins over it, so overrides need no `!important` and no extra specificity.
+
+### With Tailwind CSS v4
+
+Tailwind puts its own CSS in layers too, so without an order its utilities lose to parley. Declare the order once, before the imports, so utilities win:
+
+```css
+@layer theme, base, parley, components, utilities;
+@import "tailwindcss";
+@import "parley-ui/styles.css";
+```
+
+### TypeScript without Vite
+
+The CSS import needs a type declaration. Vite and Next.js provide one. In a plain `tsc` setup, `import "parley-ui/styles.css"` fails with TS2882; add a declaration file such as `src/css.d.ts`:
+
+```ts
+declare module "*.css"
+```
+
+## Use a component
+
+```tsx
+import { Button, Dialog } from "parley-ui"
+
+export function DeleteButton() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger tone="danger">Delete</Dialog.Trigger>
+      <Dialog.Content size="sm">
+        <Dialog.Title>Delete this project?</Dialog.Title>
+        <Dialog.Description>All files are removed.</Dialog.Description>
+        <Dialog.Footer>
+          <Dialog.CloseTrigger variant="outline" tone="neutral">
+            Cancel
+          </Dialog.CloseTrigger>
+          <Button tone="danger">Delete</Button>
+        </Dialog.Footer>
+      </Dialog.Content>
+    </Dialog.Root>
+  )
+}
+```
+
+Components with several parts are objects (`Dialog.Root`, `Dialog.Trigger` …). Every part that renders an element accepts `className`, the native props of that element and `ref`. Roots that render nothing (`Dialog.Root`, `AlertDialog.Root`, `Drawer.Root`, `Popover.Root`, `Menu.Root`, `ContextMenu.Root`, `Tooltip.Root`, `HoverCard.Root`) take only their own props. Props types are exported for roots and for parts with their own props (`DialogRootProps`, `PopoverCloseButtonProps` …). For any other part, use `ComponentProps<typeof Dialog.Body>`.
+
+## Optional: the provider
+
+```tsx
+import { ParleyProvider, cs } from "parley-ui"
+
+;<ParleyProvider messages={cs} locale="cs-CZ">
+  <App />
+</ParleyProvider>
+```
+
+Without a provider, components use English and left-to-right. See **Guides/Internationalisation**.
+
+## Server rendering
+
+Components render on the server. Every file starts with `"use client"`, so React Server Components frameworks treat them as client components. Ids come from `useId`, so they match after hydration.
+
+A Server Component can render a single component (`<Button>`) directly, but not the parts of a compound one: in a Next.js server `page.tsx`, `<Dialog.Root>` throws "Cannot access Dialog.Root on the server". Compose the parts in a file of your own that starts with `"use client"`, and render that from the server page:
+
+```tsx
+// app/delete-dialog.tsx
+"use client"
+import { Button, Dialog } from "parley-ui"
+
+export function DeleteDialog() {
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger tone="danger">Delete</Dialog.Trigger>
+      <Dialog.Content size="sm">
+        <Dialog.Title>Delete this project?</Dialog.Title>
+        <Dialog.Footer>
+          <Button tone="danger">Delete</Button>
+        </Dialog.Footer>
+      </Dialog.Content>
+    </Dialog.Root>
+  )
+}
+```
+
+```tsx
+// app/page.tsx (a Server Component)
+import { DeleteDialog } from "./delete-dialog"
+
+export default function Page() {
+  return <DeleteDialog />
+}
+```
+
+## Bundle size
+
+Each component is its own module, and the package is marked side-effect free except for CSS. Importing `Button` does not pull in the overlay code. The budgets per kind of component are in `docs/plan.md` §5 and are checked in CI.

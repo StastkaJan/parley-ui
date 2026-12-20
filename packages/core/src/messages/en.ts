@@ -1,8 +1,4 @@
 export const en = {
-  common: {
-    close: "Close",
-    loading: "Loading",
-  },
   alert: {
     info: "Note",
     success: "Success",
@@ -42,7 +38,7 @@ export const en = {
     tooLow: (min: string) => `Enter ${min} or more`,
   },
   spinner: {
-    label: "Loading",
+    loading: "Loading",
   },
   combobox: {
     toggle: "Show suggestions",

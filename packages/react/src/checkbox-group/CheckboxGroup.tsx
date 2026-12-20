@@ -8,17 +8,19 @@ export interface CheckboxGroupProps extends Omit<ComponentProps<"fieldset">, "de
   /** Visible group name, rendered as the `<legend>`. */
   legend: ReactNode
   /** Controlled list of checked values. */
-  value?: string[]
+  value?: string[] | undefined
   /** Starting list when uncontrolled. */
-  defaultValue?: string[]
+  defaultValue?: string[] | undefined
   /** Called with the new list after any item or "select all" changes. */
-  onValueChange?: (value: string[]) => void
+  onValueChange?: ((value: string[]) => void) | undefined
   /** Form field name given to every item. */
-  name?: string
-  /** Disables the whole group, "select all" included. */
-  disabled?: boolean
+  name?: string | undefined
+  /** Disables the whole group, "select all" included. Defaults to the surrounding `Field`. */
+  disabled?: boolean | undefined
+  /** Marks every item `aria-invalid` and shows the invalid style. Defaults to the surrounding `Field`. */
+  invalid?: boolean | undefined
   /** Label of a parent checkbox rendered first: checked when all items are, mixed when some are; it selects or clears every enabled item. */
-  selectAll?: ReactNode
+  selectAll?: ReactNode | undefined
 }
 
 /** Several related on/off choices in a `<fieldset>`, optionally with a "select all" parent. */
@@ -28,7 +30,8 @@ export function CheckboxGroup({
   defaultValue = [],
   onValueChange,
   name,
-  disabled = false,
+  disabled,
+  invalid,
   selectAll,
   className,
   children,
@@ -36,7 +39,9 @@ export function CheckboxGroup({
   "aria-describedby": ownDescribedBy,
   ...rest
 }: CheckboxGroupProps) {
-  const describedBy = useField({ "aria-describedby": ownDescribedBy })["aria-describedby"]
+  const field = useField({ "aria-describedby": ownDescribedBy })
+  const isInvalid = invalid ?? !!field["aria-invalid"]
+  const isDisabled = disabled ?? !!field.disabled
   const [checked, setChecked] = useControllableState({ value, defaultValue, onChange: onValueChange })
   const root = useRef<HTMLFieldSetElement>(null)
   useFormReset(root, checked, setChecked)
@@ -54,11 +59,12 @@ export function CheckboxGroup({
     () => ({
       value: checked,
       name,
-      disabled,
+      disabled: isDisabled,
+      invalid: isInvalid,
       register,
       toggle: (item, on) => setChecked((prev) => (on ? [...prev, item] : prev.filter((v) => v !== item))),
     }),
-    [checked, name, disabled, register, setChecked],
+    [checked, name, isDisabled, isInvalid, register, setChecked],
   )
 
   const all = [...items.keys()]
@@ -77,10 +83,11 @@ export function CheckboxGroup({
     <fieldset
       data-scope="checkbox-group"
       data-part="root"
-      data-disabled={disabled || undefined}
+      data-disabled={isDisabled || undefined}
+      data-invalid={isInvalid || undefined}
       data-select-all={selectAll !== undefined || undefined}
-      disabled={disabled || undefined}
-      aria-describedby={describedBy}
+      disabled={isDisabled || undefined}
+      aria-describedby={field["aria-describedby"]}
       className={cx("parley-checkbox-group", className)}
       ref={composeRefs(ref, root)}
       {...rest}
@@ -94,7 +101,8 @@ export function CheckboxGroup({
             label={selectAll}
             checked={parentState}
             onCheckedChange={toggleAll}
-            disabled={disabled || enabled.length === 0}
+            disabled={isDisabled || enabled.length === 0}
+            invalid={isInvalid}
           />
         )}
         <div data-scope="checkbox-group" data-part="items">

@@ -1,8 +1,8 @@
 @layer parley.components {
   .parley-progress {
     --_h: var(--parley-progress-height, var(--parley-space-2));
-    --_track: var(--parley-progress-track, var(--parley-color-border));
-    --_fill: var(--parley-progress-fill, var(--parley-color-primary));
+    --_track: var(--parley-progress-track-bg, var(--parley-color-border));
+    --_fill: var(--parley-progress-fill-bg, var(--parley-color-primary));
 
     display: grid;
     grid-template-columns: 1fr auto;

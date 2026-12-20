@@ -29,7 +29,7 @@ The chat transcript: a scrollable log of user and assistant messages.
 - The time is `<time dateTime>` formatted with `Intl.DateTimeFormat` (locale from provider).
 
 ## CSS variables
-`--parley-message-list-gap`, `--parley-message-list-padding`, `--parley-message-user-bg`, `--parley-message-user-text`, `--parley-message-assistant-bg`, `--parley-message-assistant-text`, `--parley-message-radius`, `--parley-message-max-width`
+`--parley-message-list-gap`, `--parley-message-list-padding`, `--parley-message-user-bg`, `--parley-message-user-color`, `--parley-message-assistant-bg`, `--parley-message-assistant-color`, `--parley-message-radius`, `--parley-message-max-width`
 
 ## Messages
 - `messageList.label` = `"Conversation"`

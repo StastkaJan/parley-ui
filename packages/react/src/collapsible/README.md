@@ -39,7 +39,7 @@ Controlled: when the browser opens or closes the `<details>` and the parent does
 - "<label>, button, collapsed/expanded" (exact wording differs per browser and AT). Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
 
 ## CSS variables
-`--parley-collapsible-text`, `--parley-collapsible-padding-block`, `--parley-collapsible-indent`
+`--parley-collapsible-color`, `--parley-collapsible-padding-block`, `--parley-collapsible-indent`
 
 ## Messages
 None. The label and content come from the consumer.

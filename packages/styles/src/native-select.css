@@ -50,7 +50,7 @@
       padding-inline-end: calc(var(--parley-space-3) * 2 + var(--_chevron-size));
       border: 1px solid var(--parley-native-select-border, var(--parley-color-border-strong));
       border-radius: var(--parley-native-select-radius, var(--parley-radius-md));
-      color: var(--parley-native-select-text, var(--parley-color-text));
+      color: var(--parley-native-select-color, var(--parley-color-text));
       font: inherit;
       font-size: var(--parley-font-size-md);
       cursor: pointer;

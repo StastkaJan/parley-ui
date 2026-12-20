@@ -1,5 +1,5 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import type { Messages } from "@parley-ui/core/messages"
+import type { MessageOverrides } from "@parley-ui/core/messages"
 import * as drawer from "@zag-js/drawer"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, use, useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react"
@@ -28,20 +28,20 @@ const SWIPE: Record<DrawerSide, "down" | "up" | "start" | "end"> = {
 
 export interface DrawerRootProps {
   /** Controlled open state. */
-  open?: boolean
+  open?: boolean | undefined
   /** Starting open state when uncontrolled. */
-  defaultOpen?: boolean
+  defaultOpen?: boolean | undefined
   /** Called when the drawer asks to open or close. */
-  onOpenChange?: (open: boolean) => void
+  onOpenChange?: ((open: boolean) => void) | undefined
   /** Edge it slides in from; it can be swiped back towards it. Default `"end"`. */
-  side?: DrawerSide
+  side?: DrawerSide | undefined
   /** Modal: traps focus, makes the outside inert, locks scroll. Default `true`. */
-  modal?: boolean
+  modal?: boolean | undefined
   /** Close on Escape. Default `true`. */
-  closeOnEscape?: boolean
+  closeOnEscape?: boolean | undefined
   /** Close on a click outside. Default `true`. */
-  closeOnInteractOutside?: boolean
-  children?: ReactNode
+  closeOnInteractOutside?: boolean | undefined
+  children?: ReactNode | undefined
 }
 
 /** State holder for a drawer. Renders no element. */
@@ -181,18 +181,19 @@ function CloseTrigger(props: ButtonProps) {
 
 export interface DrawerCloseButtonProps extends Omit<ComponentProps<"button">, "children"> {
   /** Overrides the `drawer` messages. */
-  messages?: Partial<Messages["drawer"]>
+  messages?: MessageOverrides<"drawer"> | undefined
 }
 
 /** The corner "×" button, named from `drawer.close`. */
 function CloseButton({ messages, className, ...rest }: DrawerCloseButtonProps) {
   const { api } = useDrawerContext("CloseButton")
   const m = useMessages("drawer", messages)
+  const id = useId()
   return (
     <Button
       {...(mergeProps(
         api.getCloseTriggerProps(),
-        { className: cx("parley-drawer-close", className) },
+        { id, "data-part": "close-button", className: cx("parley-drawer-close", className) },
         rest,
       ) as object)}
       iconOnly

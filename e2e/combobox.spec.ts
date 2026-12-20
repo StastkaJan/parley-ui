@@ -25,6 +25,10 @@ test.describe("Combobox: editable input with a listbox popup in a real browser",
     await expect.poll(active).toBe(await page.getByRole("option", { name: "Deutsch" }).getAttribute("id"))
     await page.keyboard.press("ArrowDown")
     await expect.poll(active).toBe(await page.getByRole("option", { name: "Français" }).getAttribute("id"))
+    await page.keyboard.press("ArrowUp")
+    await expect.poll(active).toBe(await page.getByRole("option", { name: "Deutsch" }).getAttribute("id"))
+    await page.keyboard.press("ArrowDown")
+    await expect.poll(active).toBe(await page.getByRole("option", { name: "Français" }).getAttribute("id"))
     await expect(input).toBeFocused()
 
     await page.keyboard.press("Enter")

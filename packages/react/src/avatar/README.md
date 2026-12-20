@@ -30,7 +30,7 @@ Not interactive.
 - Loaded: "<alt>, image". Fallback: its text. Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-avatar-size`, `--parley-avatar-radius`, `--parley-avatar-bg`, `--parley-avatar-text`
+`--parley-avatar-size`, `--parley-avatar-radius`, `--parley-avatar-bg`, `--parley-avatar-color`
 
 ## Messages
 None.

@@ -35,7 +35,7 @@ const heading = useRef<HTMLHeadingElement>(null)
 ```
 
 ## Anatomy
-`[data-scope="dialog"]` with `data-part` = `trigger`, `backdrop` (`.parley-dialog-backdrop`), `positioner` (`.parley-dialog-positioner`), `content` (`.parley-dialog[data-state][data-size]`), `title`, `description`, `body`, `footer`, `close-trigger`. The backdrop and positioner are portaled to `document.body` and carry the nearest `ParleyProvider` theme as `data-parley-theme`, so a theme scope still applies.
+`[data-scope="dialog"]` with `data-part` = `trigger`, `backdrop` (`.parley-dialog-backdrop`), `positioner` (`.parley-dialog-positioner`), `content` (`.parley-dialog[data-state][data-size]`), `title`, `description`, `body`, `footer`, `close-trigger` (`CloseTrigger`), `close-button` (`CloseButton`, `.parley-dialog-close`, with its own id). The backdrop and positioner are portaled to `document.body` and carry the nearest `ParleyProvider` theme as `data-parley-theme`, so a theme scope still applies.
 
 ## Keyboard
 | Key | Action |
@@ -55,7 +55,7 @@ const heading = useRef<HTMLHeadingElement>(null)
 - On open: "<title>, dialog, <description>", then the focused element. Known AT issues: not tested with a screen reader yet.
 
 ## CSS variables
-`--parley-dialog-width`, `--parley-dialog-padding`, `--parley-dialog-radius`, `--parley-dialog-bg`, `--parley-dialog-backdrop`
+`--parley-dialog-width`, `--parley-dialog-padding`, `--parley-dialog-radius`, `--parley-dialog-bg`, `--parley-dialog-backdrop-bg`
 
 ## Messages
 | Key | en | Use |
