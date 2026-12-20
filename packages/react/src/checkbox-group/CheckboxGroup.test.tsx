@@ -182,14 +182,20 @@ describe("CheckboxGroup", () => {
     )
     const group = screen.getByRole("group", { name: "Toppings" })
     expect(group.dataset.disabled).toBe("true")
-    for (const name of names) expect(box(name)).toBeDisabled()
+    for (const name of names) {
+      expect(box(name)).toBeDisabled()
+      expect(box(name).closest("label")?.dataset.disabled).toBe("true")
+    }
     rerender(
       <Field.Root disabled>
         <Toppings selectAll="All" disabled={false} />
       </Field.Root>,
     )
     expect(group.hasAttribute("data-disabled")).toBe(false)
-    for (const name of names) expect(box(name)).toBeEnabled()
+    for (const name of names) {
+      expect(box(name)).toBeEnabled()
+      expect(box(name).closest("label")?.hasAttribute("data-disabled")).toBe(false)
+    }
   })
 
   test("inside Field.Root: the group carries the field's description and error; no item or select all takes the field id; invalid still reaches the items through the group", () => {

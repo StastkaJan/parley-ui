@@ -32,7 +32,7 @@ None. It is not focusable.
 - Native `role="meter"` with value, min and max, named by its label.
 - Colour is not the only cue: show the value (`showValue`) or describe the state in nearby text when the tone matters.
 - `forced-colors`: a `CanvasText` border with a `Highlight` fill.
-- In development, a console warning flags a meter with no accessible name (no `label`, `Field.Label`, outside `<label>`, `aria-label` or `aria-labelledby`).
+- In development, a console warning flags a meter with no accessible name (no `label`, `Field.Label`, outside `<label>`, `aria-label`, `aria-labelledby` or `title`).
 
 ## Screen readers
 - "<label>, meter, 30" (or the `formatValue` text). Support for `role="meter"` varies; older screen readers say "progress bar". Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).

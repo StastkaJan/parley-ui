@@ -37,16 +37,18 @@ export function Progress({
   const track = useRef<HTMLProgressElement>(null)
   const ariaLabel = rest["aria-label"]
   const ariaLabelledBy = rest["aria-labelledby"]
+  const title = rest.title?.trim()
   useEffect(() => {
     if (
       process.env.NODE_ENV !== "production" &&
       !ariaLabel &&
       !ariaLabelledBy &&
+      !title &&
       !track.current?.labels?.length
     ) {
       console.warn("parley-ui: Progress has no accessible name. Add a label, a Field.Label or an aria-label.")
     }
-  }, [label, ariaLabel, ariaLabelledBy, controlId])
+  }, [label, ariaLabel, ariaLabelledBy, title, controlId])
   const indeterminate = value == null
   const state = indeterminate ? "indeterminate" : max > 0 && value >= max ? "complete" : "loading"
   const text = indeterminate

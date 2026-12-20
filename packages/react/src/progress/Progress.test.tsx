@@ -81,13 +81,14 @@ describe("Progress", () => {
     )
   })
 
-  test("dev warning only without a name: no label, Field.Label, outside label, aria-label or aria-labelledby", () => {
+  test("dev warning only without a name: no label, Field.Label, outside label, aria-label, aria-labelledby or title", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
     try {
       render(
         <>
           <Progress label="Named" value={3} max={10} />
           <Progress aria-label="Named" value={3} max={10} />
+          <Progress title="Named" value={3} max={10} />
           <span id="outside-name">Named</span>
           <Progress aria-labelledby="outside-name" value={3} max={10} />
           <label htmlFor="outside">Named</label>
@@ -99,7 +100,7 @@ describe("Progress", () => {
         </>,
       )
       expect(warn).not.toHaveBeenCalled()
-      render(<Progress value={3} max={10} />)
+      render(<Progress title=" " value={3} max={10} />)
       expect(warn).toHaveBeenCalledTimes(1)
       expect(warn).toHaveBeenCalledWith(expect.stringContaining("Progress has no accessible name"))
     } finally {

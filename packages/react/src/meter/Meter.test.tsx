@@ -46,13 +46,14 @@ describe("Meter", () => {
     expect(meter).toHaveAccessibleDescription("Updated hourly. Of 512 GB.")
   })
 
-  test("dev warning only without a name: no label, Field.Label, outside label, aria-label or aria-labelledby", () => {
+  test("dev warning only without a name: no label, Field.Label, outside label, aria-label, aria-labelledby or title", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
     try {
       render(
         <>
           <Meter label="Named" value={3} max={10} />
           <Meter aria-label="Named" value={3} max={10} />
+          <Meter title="Named" value={3} max={10} />
           <span id="outside-name">Named</span>
           <Meter aria-labelledby="outside-name" value={3} max={10} />
           <label htmlFor="outside">Named</label>
@@ -64,7 +65,7 @@ describe("Meter", () => {
         </>,
       )
       expect(warn).not.toHaveBeenCalled()
-      render(<Meter value={3} max={10} />)
+      render(<Meter title=" " value={3} max={10} />)
       expect(warn).toHaveBeenCalledTimes(1)
       expect(warn).toHaveBeenCalledWith(expect.stringContaining("Meter has no accessible name"))
     } finally {

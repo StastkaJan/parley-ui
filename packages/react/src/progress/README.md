@@ -31,7 +31,7 @@ None. It is not focusable.
 - The indeterminate bar slides only under `prefers-reduced-motion: no-preference`; otherwise it is a still, lighter fill.
 - `forced-colors`: a `CanvasText` border with a `Highlight` fill.
 - It is not a live region. Announce the end of a task separately (Toast, or text in a `role="status"` region).
-- In development, a console warning flags a progress with no accessible name (no `label`, `Field.Label`, outside `<label>`, `aria-label` or `aria-labelledby`).
+- In development, a console warning flags a progress with no accessible name (no `label`, `Field.Label`, outside `<label>`, `aria-label`, `aria-labelledby` or `title`).
 
 ## Screen readers
 - "<label>, progress bar, 30%" (or the `formatValue` text). Known AT issues: not tested with a screen reader yet (phase AT gate, web-guidance.md §3).
