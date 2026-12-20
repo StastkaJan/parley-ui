@@ -1,7 +1,7 @@
 {
   "name": "@parley-ui/core",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "Framework-free core: vendored Zag.js machines, messages, utils. Bundled into each framework package, never published on its own.",
   "exports": {
