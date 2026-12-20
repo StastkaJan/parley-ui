@@ -95,7 +95,7 @@ jobs:
         with:
           name: tarball
           path: out
-      - run: npm publish out/*.tgz --provenance --access public
+      - run: npm publish ./out/*.tgz --provenance --access public
 
   # Runs after a publish, and also when the version is already on npm but its tag is missing (a failed tag push).
   tag:
