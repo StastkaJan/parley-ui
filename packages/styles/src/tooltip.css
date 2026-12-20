@@ -1,0 +1,51 @@
+@layer parley.components {
+  .parley-tooltip-positioner {
+    z-index: var(--parley-z-tooltip);
+  }
+
+  .parley-tooltip {
+    --arrow-size: var(--parley-space-2);
+    --arrow-background: var(--parley-tooltip-bg, var(--parley-color-text));
+
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: min(var(--parley-tooltip-max-width, 20rem), calc(100vi - var(--parley-space-6)));
+    padding: var(--parley-tooltip-padding, var(--parley-space-1) var(--parley-space-2));
+    border: 1px solid transparent;
+    border-radius: var(--parley-tooltip-radius, var(--parley-radius-sm));
+    color: var(--parley-tooltip-text, var(--parley-color-bg));
+    background: var(--parley-tooltip-bg, var(--parley-color-text));
+    font-size: var(--parley-font-size-sm);
+    line-height: var(--parley-line-height-tight);
+    overflow-wrap: break-word;
+    transform-origin: var(--transform-origin);
+
+    @media (forced-colors: active) {
+      border-color: CanvasText;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .parley-tooltip[data-state="open"]:not([data-instant]) {
+      animation: parley-tooltip-in var(--parley-duration-fast) var(--parley-ease-out);
+    }
+
+    .parley-tooltip[data-state="closed"] {
+      animation: parley-tooltip-out var(--parley-duration-fast) var(--parley-ease-in) forwards;
+    }
+  }
+
+  @keyframes parley-tooltip-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+
+  @keyframes parley-tooltip-out {
+    to {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+}

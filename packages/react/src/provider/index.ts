@@ -1,1 +1,1 @@
-export { ParleyProvider, useLocale, useMessages, type ParleyProviderProps } from "./ParleyProvider"
+export { ParleyProvider, useLocale, useMessages, useTheme, type ParleyProviderProps } from "./ParleyProvider"

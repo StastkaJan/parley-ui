@@ -15,6 +15,19 @@ export const en = {
   field: {
     requiredMark: "*",
   },
+  dialog: {
+    close: "Close",
+  },
+  popover: {
+    close: "Close",
+  },
+  drawer: {
+    close: "Close",
+  },
+  toast: {
+    close: "Close",
+    region: "Notifications",
+  },
   passwordInput: {
     show: "Show password",
   },

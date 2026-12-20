@@ -1,0 +1,58 @@
+@layer parley.components {
+  .parley-hover-card-positioner {
+    z-index: var(--parley-z-popover);
+  }
+
+  .parley-hover-card {
+    --arrow-size: var(--parley-space-3);
+    --arrow-background: var(--parley-hover-card-bg, var(--parley-color-surface-raised));
+
+    position: relative;
+    display: grid;
+    gap: var(--parley-space-2);
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: min(var(--parley-hover-card-width, 20rem), calc(100vi - var(--parley-space-6)));
+    padding: var(--parley-hover-card-padding, var(--parley-space-4));
+    border: 1px solid var(--parley-color-border);
+    border-radius: var(--parley-hover-card-radius, var(--parley-radius-md));
+    color: var(--parley-color-text);
+    background: var(--parley-hover-card-bg, var(--parley-color-surface-raised));
+    box-shadow: var(--parley-shadow-overlay);
+    outline: none;
+    transform-origin: var(--transform-origin);
+
+    @media (forced-colors: active) {
+      border-color: CanvasText;
+    }
+  }
+
+  .parley-hover-card-arrow [data-part="arrow-tip"] {
+    border-block-start: 1px solid var(--parley-color-border);
+    border-inline-start: 1px solid var(--parley-color-border);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .parley-hover-card[data-state="open"] {
+      animation: parley-hover-card-in var(--parley-duration-normal) var(--parley-ease-out);
+    }
+
+    .parley-hover-card[data-state="closed"] {
+      animation: parley-hover-card-out var(--parley-duration-fast) var(--parley-ease-in) forwards;
+    }
+  }
+
+  @keyframes parley-hover-card-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+
+  @keyframes parley-hover-card-out {
+    to {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+}

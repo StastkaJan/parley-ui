@@ -1,0 +1,86 @@
+@layer parley.components {
+  .parley-popover-positioner {
+    z-index: var(--parley-z-popover);
+  }
+
+  .parley-popover {
+    --arrow-size: var(--parley-space-3);
+    --arrow-background: var(--parley-popover-bg, var(--parley-color-surface-raised));
+
+    position: relative;
+    display: grid;
+    gap: var(--parley-space-2);
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: min(var(--parley-popover-width, 22rem), calc(100vi - var(--parley-space-6)));
+    padding: var(--parley-popover-padding, var(--parley-space-4));
+    border: 1px solid var(--parley-color-border);
+    border-radius: var(--parley-popover-radius, var(--parley-radius-md));
+    color: var(--parley-color-text);
+    background: var(--parley-popover-bg, var(--parley-color-surface-raised));
+    box-shadow: var(--parley-shadow-overlay);
+    outline: none;
+    transform-origin: var(--transform-origin);
+
+    &:focus-visible {
+      outline: var(--parley-ring-width) solid var(--parley-color-ring);
+      outline-offset: var(--parley-ring-offset);
+    }
+
+    &:has(.parley-popover-close) {
+      padding-inline-end: var(--parley-space-8);
+    }
+
+    @media (forced-colors: active) {
+      border-color: CanvasText;
+    }
+  }
+
+  .parley-popover-arrow [data-part="arrow-tip"] {
+    border-block-start: 1px solid var(--parley-color-border);
+    border-inline-start: 1px solid var(--parley-color-border);
+  }
+
+  .parley-popover-title {
+    margin: 0;
+    font-size: var(--parley-font-size-md);
+    font-weight: var(--parley-font-weight-bold);
+    line-height: var(--parley-line-height-tight);
+  }
+
+  .parley-popover-description {
+    margin: 0;
+    color: var(--parley-color-text-muted);
+    font-size: var(--parley-font-size-sm);
+  }
+
+  .parley-popover-close {
+    position: absolute;
+    inset-block-start: var(--parley-space-2);
+    inset-inline-end: var(--parley-space-2);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .parley-popover[data-state="open"] {
+      animation: parley-pop-in var(--parley-duration-normal) var(--parley-ease-out);
+    }
+
+    .parley-popover[data-state="closed"] {
+      animation: parley-pop-out var(--parley-duration-fast) var(--parley-ease-in) forwards;
+    }
+  }
+
+  @keyframes parley-pop-in {
+    from {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+
+  @keyframes parley-pop-out {
+    to {
+      opacity: 0;
+      scale: 0.96;
+    }
+  }
+}

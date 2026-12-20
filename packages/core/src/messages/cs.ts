@@ -17,6 +17,19 @@ export const cs: Messages = {
   field: {
     requiredMark: "*",
   },
+  dialog: {
+    close: "Zavřít",
+  },
+  popover: {
+    close: "Zavřít",
+  },
+  drawer: {
+    close: "Zavřít",
+  },
+  toast: {
+    close: "Zavřít",
+    region: "Oznámení",
+  },
   passwordInput: {
     show: "Zobrazit heslo",
   },
