@@ -3,6 +3,7 @@ import { userEvent } from "@testing-library/user-event"
 import { createRef, useState } from "react"
 import { describe, expect, test, vi } from "vitest"
 import { Checkbox } from "../checkbox"
+import { Field } from "../field"
 import { expectNoAxeViolations } from "../test/axe"
 import { CheckboxGroup, type CheckboxGroupProps } from "."
 
@@ -145,6 +146,27 @@ describe("CheckboxGroup", () => {
       expect(box(name).hasAttribute("disabled")).toBe(true)
       expect(box(name).closest("label")?.dataset.disabled).toBe("true")
     }
+  })
+
+  test("inside Field.Root: the group carries the field's description and error; no item or select all takes the field id", () => {
+    const { container } = render(
+      <Field.Root invalid>
+        <Toppings selectAll="All toppings" />
+        <Field.Description>Pick at least one.</Field.Description>
+        <Field.Error>Choose a topping.</Field.Error>
+      </Field.Root>,
+    )
+    const group = screen.getByRole("group", { name: "Toppings" })
+    expect(group).toHaveAccessibleDescription("Pick at least one. Choose a topping.")
+    const ids = [...container.querySelectorAll("[id]")].map((el) => el.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    for (const name of ["All toppings", "Cheese", "Ham", "Olives"]) {
+      const item = box(name) as HTMLInputElement
+      expect(item.getAttribute("aria-describedby")).toBeNull()
+      expect(item.hasAttribute("aria-invalid")).toBe(false)
+      expect(item.required).toBe(false)
+    }
+    expect(screen.getByText("Pick at least one.").id).not.toBe("")
   })
 
   test("pass-through: className, rest props and ref on the fieldset", () => {

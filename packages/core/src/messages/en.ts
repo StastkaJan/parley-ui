@@ -31,8 +31,44 @@ export const en = {
   passwordInput: {
     show: "Show password",
   },
+  slider: {
+    start: "Minimum",
+    end: "Maximum",
+  },
+  numberField: {
+    increment: "Increase",
+    decrement: "Decrease",
+    tooHigh: (max: string) => `Enter ${max} or less`,
+    tooLow: (min: string) => `Enter ${min} or more`,
+  },
   spinner: {
     label: "Loading",
+  },
+  combobox: {
+    toggle: "Show suggestions",
+    clear: "Clear value",
+    empty: "No results",
+    results: (count: number) => (count === 1 ? "1 result" : `${count} results`),
+    highlighted: (label: string, selected: boolean) => (selected ? `${label}, selected` : label),
+    required: "Choose an option from the list",
+  },
+  select: {
+    placeholder: "Select an option",
+  },
+  breadcrumb: {
+    label: "Breadcrumb",
+  },
+  pagination: {
+    label: "Pagination",
+    previous: "Previous page",
+    next: "Next page",
+    page: (page: number) => `Page ${page}`,
+  },
+  formValidation: {
+    summaryTitle: "There is a problem",
+    valueMissing: (label: string) => `${label} is required`,
+    invalid: (label: string) => `${label} is not valid`,
+    custom: (label: string, message: string) => `${label}: ${message}`,
   },
 }
 

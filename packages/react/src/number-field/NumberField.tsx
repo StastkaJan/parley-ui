@@ -1,0 +1,159 @@
+import { composeRefs, cx } from "@parley-ui/core/utils"
+import type { Messages } from "@parley-ui/core/messages"
+import { NumberFormatter } from "@internationalized/number"
+import * as numberInput from "@zag-js/number-input"
+import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
+import { useId, useLayoutEffect, useRef, type ComponentProps, type KeyboardEvent } from "react"
+import { useField } from "../field"
+import { useLocale, useMessages } from "../provider"
+
+export interface NumberFieldProps extends Omit<
+  ComponentProps<"input">,
+  "value" | "defaultValue" | "type" | "size" | "min" | "max" | "step" | "dir" | "children"
+> {
+  /** Controlled value; `null` is empty. `undefined` means uncontrolled. */
+  value?: number | null
+  /** Starting value when uncontrolled. */
+  defaultValue?: number | null
+  /** Called with the parsed number (`null` when empty) as the user types, steps or blurs. */
+  onValueChange?: (value: number | null) => void
+  /** Lowest allowed value. Steps stop at it; a typed value below it stays, marks the input invalid and blocks form submit. */
+  min?: number
+  /** Highest allowed value. Steps stop at it; a typed value above it stays, marks the input invalid and blocks form submit. */
+  max?: number
+  /** Arrow keys and the buttons move by one step; Page Up/Down by ten. */
+  step?: number
+  /** `Intl.NumberFormat` options for the shown text, e.g. `{ style: "currency", currency: "CZK" }`. */
+  formatOptions?: Intl.NumberFormatOptions
+  /** Control height. */
+  size?: "sm" | "md" | "lg"
+  /** Overrides the `numberField` messages (button names, range errors). */
+  messages?: Partial<Messages["numberField"]>
+}
+
+const localeFormat: Intl.NumberFormatOptions = {}
+
+const toText = (value: number | null | undefined, format: NumberFormatter) =>
+  value === undefined ? undefined : value === null || Number.isNaN(value) ? "" : format.format(value)
+
+/** Enter an exact number, formatted for the provider locale, with − and + buttons. Built on the Zag `number-input` machine. */
+export function NumberField({
+  value,
+  defaultValue,
+  onValueChange,
+  min,
+  max,
+  step = 1,
+  formatOptions,
+  size = "md",
+  messages,
+  name,
+  id,
+  disabled,
+  required,
+  readOnly,
+  className,
+  ref,
+  ...rest
+}: NumberFieldProps) {
+  const { "aria-describedby": describedBy, ...field } = useField()
+  const { locale, dir } = useLocale()
+  const m = useMessages("numberField", messages)
+  const format = new NumberFormatter(
+    locale,
+    (formatOptions ?? localeFormat) as ConstructorParameters<typeof NumberFormatter>[1],
+  )
+  const service = useMachine(numberInput.machine, {
+    id: useId(),
+    ids: { input: id ?? field.id },
+    dir,
+    locale,
+    formatOptions: formatOptions ?? localeFormat,
+    min,
+    max,
+    step,
+    clampValueOnBlur: false,
+    value: toText(value, format),
+    defaultValue: toText(defaultValue, format),
+    onValueChange: onValueChange
+      ? (details: numberInput.ValueChangeDetails) =>
+          onValueChange(Number.isNaN(details.valueAsNumber) ? null : details.valueAsNumber)
+      : undefined,
+    disabled: disabled ?? field.disabled,
+    required: required ?? field.required,
+    readOnly,
+    invalid: !!field["aria-invalid"],
+    translations: { incrementLabel: m.increment, decrementLabel: m.decrement },
+  } as Parameters<typeof useMachine<numberInput.Machine>>[1])
+  const api = numberInput.connect(service, normalizeProps)
+  const input = useRef<HTMLInputElement>(null)
+  const n = api.valueAsNumber
+  const rangeError =
+    max !== undefined && n > max
+      ? m.tooHigh(format.format(max))
+      : min !== undefined && n < min
+        ? m.tooLow(format.format(min))
+        : ""
+  useLayoutEffect(() => {
+    input.current?.setCustomValidity(rangeError)
+  }, [rangeError])
+  const invalid = !!field["aria-invalid"] || rangeError !== ""
+  const marks = { "aria-invalid": invalid || undefined, "data-invalid": invalid ? "" : undefined }
+  const pageKeys = (event: KeyboardEvent) => {
+    const type = { PageUp: "INPUT.ARROW_UP", PageDown: "INPUT.ARROW_DOWN" }[event.key]
+    if (!type || readOnly) return
+    event.preventDefault()
+    service.send({ type, step: step * 10 })
+  }
+  return (
+    <div
+      {...mergeProps(api.getRootProps(), { className: cx("parley-number-field", className) })}
+      data-invalid={marks["data-invalid"]}
+      data-size={size}
+    >
+      <div {...api.getControlProps()} {...marks}>
+        <button {...api.getDecrementTriggerProps()}>
+          <svg
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            focusable="false"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          >
+            <path d="M3 8h10" />
+          </svg>
+        </button>
+        <input
+          {...mergeProps(
+            api.getInputProps(),
+            marks,
+            { "aria-describedby": describedBy, onKeyDown: pageKeys },
+            rest,
+          )}
+          ref={composeRefs(input, ref)}
+        />
+        <button {...api.getIncrementTriggerProps()}>
+          <svg
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            focusable="false"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          >
+            <path d="M3 8h10M8 3v10" />
+          </svg>
+        </button>
+      </div>
+      {name !== undefined && (
+        <input
+          type="hidden"
+          name={name}
+          form={rest.form}
+          value={Number.isNaN(api.valueAsNumber) ? "" : String(api.valueAsNumber)}
+        />
+      )}
+    </div>
+  )
+}

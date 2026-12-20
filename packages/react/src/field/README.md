@@ -14,7 +14,9 @@ Wraps one form control with its label, description and error, and wires their id
 | `Field.Root` | `invalid`, `required`, `disabled` (all `boolean`, default `false`), `controlId?: string` | `div`. Shares ids and state with the parts and the control |
 | `Field.Label` | `messages?: Partial<Messages["field"]>` | A real `<label for>`. Adds the required mark when `required` |
 | `Field.Description` | | `p`, linked with `aria-describedby` |
-| `Field.Error` | | `p`, rendered only while `invalid`, linked with `aria-describedby` |
+| `Field.Error` | | `p`, rendered only while `invalid`, linked with `aria-describedby`. Inside `Form`, no children means the native validation message, and the text is listed in `ErrorSummary` |
+
+Inside `Form`, a control that fails native validation on submit makes its `Field.Root` invalid, and an empty `Field.Error` shows the validation message; see the Form README.
 
 `useField({ id?, "aria-describedby"?, "aria-label"? })` returns the props a control spreads to join the Field: `id`, `aria-labelledby` (the `Field.Label` id, while one is rendered and the control has no own `aria-label`), `aria-describedby`, `aria-invalid`, `required`, `disabled`. Pass the control's own `id` and `aria-describedby` in instead of spreading them after: its `id` becomes the control id (`Field.Label` points at it, ahead of `controlId`), and its `aria-describedby` ids come first, then the description and error (only parts that exist), without duplicates. Other explicit props on the control win. Outside a Field it returns only what was passed in. Every part accepts `className`, rest props and `ref`; a part outside `Field.Root` throws "Field.<Part> must be used inside Field.Root".
 
@@ -27,7 +29,7 @@ None of its own. Clicking the label focuses the control (native).
 ## Accessibility
 - The label is the control's accessible name, through both `<label for>` and `aria-labelledby`. `aria-labelledby` makes the name right in server HTML before hydration, when a control with its own `id` is not yet the label's `for` target; the name is read once. Description and error are its description.
 - The required mark is `aria-hidden`; the control has `required`, so screen readers say "required" once.
-- The error is not a live region: it is read when the control is focused. Form-level announcement is ErrorSummary's job (Tier C).
+- The error is not a live region: it is read when the control is focused. Form-level announcement is ErrorSummary's job.
 
 ## Screen readers
 - Focusing the control: "<label>, edit text, required, invalid entry, <description> <error>".

@@ -9,6 +9,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react"
+import { useField } from "../field"
 import { useControllableState, useFormReset } from "../utils"
 
 export interface CheckboxGroupContextValue {
@@ -57,6 +58,8 @@ export function Checkbox({
   className,
   ref,
   onChange,
+  id: ownId,
+  "aria-describedby": ownDescribedBy,
   ...rest
 }: CheckboxProps) {
   const group = use(CheckboxGroupContext)
@@ -90,8 +93,15 @@ export function Checkbox({
   const id = useId()
   const labelId = `${id}-label`
   const descriptionId = description ? `${id}-description` : undefined
+  const fromField = useField({
+    id: group ? undefined : ownId,
+    "aria-describedby": [ownDescribedBy, descriptionId].filter(Boolean).join(" ") || undefined,
+    "aria-label": rest["aria-label"],
+  })
+  const field = group ? {} : fromField
+  const isInvalid = invalid || !!field["aria-invalid"]
   const dataState = state === "indeterminate" ? "indeterminate" : state ? "checked" : "unchecked"
-  const isDisabled = ownDisabled || (inGroup && group.disabled)
+  const isDisabled = ownDisabled || (inGroup && group.disabled) || !!field.disabled
 
   return (
     <label
@@ -99,21 +109,27 @@ export function Checkbox({
       data-part="root"
       data-state={dataState}
       data-disabled={isDisabled || undefined}
-      data-invalid={invalid || undefined}
+      data-invalid={isInvalid || undefined}
       className={cx("parley-checkbox", className)}
     >
       <input
         data-scope="checkbox"
         data-part="control"
         data-state={dataState}
+        id={ownId ?? field.id ?? id}
         type="checkbox"
         checked={state === true}
         value={value}
         name={inGroup ? (name ?? group.name) : name}
         disabled={isDisabled || undefined}
-        aria-labelledby={labelId}
-        aria-describedby={descriptionId}
-        aria-invalid={invalid || undefined}
+        required={field.required}
+        aria-labelledby={rest["aria-label"] === undefined ? labelId : undefined}
+        aria-describedby={
+          group
+            ? [ownDescribedBy, descriptionId].filter(Boolean).join(" ") || undefined
+            : field["aria-describedby"]
+        }
+        aria-invalid={isInvalid || undefined}
         onChange={handleChange}
         ref={composeRefs(ref, input)}
         {...rest}

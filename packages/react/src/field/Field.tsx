@@ -1,4 +1,4 @@
-import { cx } from "@parley-ui/core/utils"
+import { composeRefs, cx } from "@parley-ui/core/utils"
 import type { Messages } from "@parley-ui/core/messages"
 import {
   createContext,
@@ -11,6 +11,7 @@ import {
   useState,
   type ComponentProps,
 } from "react"
+import { FormContext } from "../form/context"
 import { useMessages } from "../provider"
 
 interface FieldContextValue {
@@ -20,6 +21,7 @@ interface FieldContextValue {
   descriptionId: string | undefined
   errorId: string | undefined
   invalid: boolean
+  formError: string | undefined
   required: boolean
   disabled: boolean
   register: (part: Part, present: boolean) => void
@@ -79,8 +81,13 @@ export function useField({
   }
 }
 
+/** The id of the surrounding `Field.Label`, for controls that name a popup or a non-labelable element with it. */
+export function useFieldLabelId(): string | undefined {
+  return use(FieldContext)?.labelId
+}
+
 export interface FieldRootProps extends ComponentProps<"div"> {
-  /** Shows `Field.Error` and marks the control `aria-invalid`. */
+  /** Shows `Field.Error` and marks the control `aria-invalid`. Inside `Form`, a failed native check after submit does the same. */
   invalid?: boolean
   /** Marks the control `required` and shows the required mark after the label. */
   required?: boolean
@@ -102,6 +109,9 @@ function Root({
   const base = useId()
   const [parts, setParts] = useState({ label: true, description: false, error: false })
   const [ownControlId, setOwnControlId] = useState<string | undefined>(undefined)
+  const id = ownControlId ?? controlId ?? `${base}-control`
+  const formError = use(FormContext)?.errors[id]
+  const isInvalid = invalid || formError !== undefined
   const labelSeen = useRef(false)
   const register = useCallback((part: Part, present: boolean) => {
     if (part === "label" && present) labelSeen.current = true
@@ -112,25 +122,26 @@ function Root({
   }, [register])
   const value = useMemo<FieldContextValue>(
     () => ({
-      controlId: ownControlId ?? controlId ?? `${base}-control`,
+      controlId: id,
       labelId: `${base}-label`,
       labelledBy: parts.label ? `${base}-label` : undefined,
       descriptionId: parts.description ? `${base}-description` : undefined,
       errorId: parts.error ? `${base}-error` : undefined,
-      invalid,
+      invalid: isInvalid,
+      formError,
       required,
       disabled,
       register,
       setOwnControlId,
     }),
-    [base, ownControlId, controlId, parts, invalid, required, disabled, register],
+    [base, id, parts, isInvalid, formError, required, disabled, register],
   )
   return (
     <FieldContext value={value}>
       <div
         data-scope="field"
         data-part="root"
-        data-invalid={invalid || undefined}
+        data-invalid={isInvalid || undefined}
         data-required={required || undefined}
         data-disabled={disabled || undefined}
         className={cx("parley-field", className)}
@@ -193,9 +204,18 @@ function Description({ className, ...rest }: ComponentProps<"p">) {
   )
 }
 
-/** Error text. Rendered only while `Field.Root` is `invalid`; linked with `aria-describedby`. Not a live region. */
-function ErrorText({ className, ...rest }: ComponentProps<"p">) {
+/** Error text. Rendered only while `Field.Root` is `invalid`; linked with `aria-describedby`. Not a live region. Inside `Form`, empty children show the native validation message, and the text is listed in `ErrorSummary`. */
+function ErrorText({ className, children, ref, ...rest }: ComponentProps<"p">) {
   const ctx = usePart("error", use(FieldContext)?.invalid ?? false)
+  const form = use(FormContext)
+  const node = useRef<HTMLParagraphElement>(null)
+  const { controlId } = ctx
+  useLayoutEffect(() => {
+    const el = node.current
+    form?.register(controlId, el ? { message: el.textContent, node: el } : undefined)
+  })
+  const unregister = form?.register
+  useLayoutEffect(() => () => unregister?.(controlId, undefined), [unregister, controlId])
   if (!ctx.invalid) return null
   return (
     <p
@@ -203,8 +223,11 @@ function ErrorText({ className, ...rest }: ComponentProps<"p">) {
       data-part="error"
       id={ctx.errorId}
       className={cx("parley-field-error", className)}
+      ref={composeRefs(node, ref)}
       {...rest}
-    />
+    >
+      {children ?? ctx.formError}
+    </p>
   )
 }
 

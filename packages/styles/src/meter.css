@@ -1,0 +1,72 @@
+@layer parley.components {
+  .parley-meter {
+    --_h: var(--parley-meter-height, var(--parley-space-2));
+    --_track: var(--parley-meter-track, var(--parley-color-border));
+    --_fill: var(--parley-meter-fill, var(--parley-color-primary));
+
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--parley-space-1) var(--parley-space-2);
+    color: var(--parley-color-text);
+    font-size: var(--parley-font-size-sm);
+    line-height: var(--parley-line-height-tight);
+
+    &[data-tone="success"] {
+      --_fill: var(--parley-meter-fill-success, var(--parley-color-success));
+    }
+
+    &[data-tone="warning"] {
+      --_fill: var(--parley-meter-fill-warning, var(--parley-color-warning));
+    }
+
+    &[data-tone="danger"] {
+      --_fill: var(--parley-meter-fill-danger, var(--parley-color-danger));
+    }
+
+    & [data-part="value-text"] {
+      grid-column: 2;
+      color: var(--parley-color-text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    & [data-part="track"] {
+      grid-column: 1 / -1;
+      box-sizing: border-box;
+      inline-size: 100%;
+      block-size: var(--_h);
+      overflow: hidden;
+      border: 1px solid transparent;
+      border-radius: var(--parley-meter-radius, var(--parley-radius-full));
+      background: var(--_track);
+      appearance: none;
+
+      &::-webkit-meter-bar {
+        block-size: var(--_h);
+        border: 0;
+        border-radius: inherit;
+        background: transparent;
+      }
+
+      &::-webkit-meter-optimum-value,
+      &::-webkit-meter-suboptimum-value,
+      &::-webkit-meter-even-less-good-value {
+        border-radius: inherit;
+        background: var(--_fill);
+      }
+
+      &::-moz-meter-bar {
+        border-radius: inherit;
+        background: var(--_fill);
+      }
+    }
+
+    @media (forced-colors: active) {
+      & [data-part="track"] {
+        --_track: Canvas;
+        --_fill: Highlight;
+
+        border-color: CanvasText;
+      }
+    }
+  }
+}

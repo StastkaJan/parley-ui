@@ -1,1 +1,8 @@
-export { Field, useField, type FieldLabelProps, type FieldRootProps, type UseFieldProps } from "./Field"
+export {
+  Field,
+  useField,
+  useFieldLabelId,
+  type FieldLabelProps,
+  type FieldRootProps,
+  type UseFieldProps,
+} from "./Field"

@@ -2,6 +2,9 @@ import { render, screen } from "@testing-library/react"
 import { userEvent } from "@testing-library/user-event"
 import { createRef, useState } from "react"
 import { describe, expect, test, vi } from "vitest"
+import { Button } from "../button"
+import { Field } from "../field"
+import { Form } from "../form"
 import { expectNoAxeViolations } from "../test/axe"
 import { Checkbox, type CheckedState } from "."
 
@@ -137,6 +140,50 @@ describe("Checkbox", () => {
     expect(onCheckedChange).not.toHaveBeenCalled()
     expect(box).toBeDisabled()
     expect(box).toBeInvalid()
+  })
+
+  test("an own aria-label replaces aria-labelledby", () => {
+    render(<Checkbox label="Accept" aria-label="Accept the terms" />)
+    const box = screen.getByRole("checkbox", { name: "Accept the terms" })
+    expect(box.hasAttribute("aria-labelledby")).toBe(false)
+  })
+
+  test("inside Field.Root: described by its description, Field.Description and Field.Error; invalid and required from the Field", () => {
+    render(
+      <Field.Root invalid required>
+        <Checkbox label="I accept the terms" description="Read them first." />
+        <Field.Description>Needed to sign up.</Field.Description>
+        <Field.Error>Accept the terms to continue.</Field.Error>
+      </Field.Root>,
+    )
+    const box = screen.getByRole("checkbox", { name: "I accept the terms" }) as HTMLInputElement
+    const ids = box.getAttribute("aria-describedby")!.split(" ")
+    expect(ids).toEqual([
+      screen.getByText("Read them first.").id,
+      screen.getByText("Needed to sign up.").id,
+      screen.getByText("Accept the terms to continue.").id,
+    ])
+    expect(box).toHaveAccessibleDescription(
+      "Read them first. Needed to sign up. Accept the terms to continue.",
+    )
+    expect(box.getAttribute("aria-invalid")).toBe("true")
+    expect(box.required).toBe(true)
+  })
+
+  test("inside a Form: a failed submit announces the checkbox's error through aria-describedby", async () => {
+    render(
+      <Form>
+        <Field.Root required>
+          <Checkbox label="I accept the terms" />
+          <Field.Error />
+        </Field.Root>
+        <Button type="submit">Send</Button>
+      </Form>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    const box = screen.getByRole("checkbox", { name: "I accept the terms" })
+    expect(box.getAttribute("aria-invalid")).toBe("true")
+    expect(box).toHaveAccessibleDescription("I accept the terms is required")
   })
 
   test("pass-through: className on the label, rest props and ref on the input", () => {
