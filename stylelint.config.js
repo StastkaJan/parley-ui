@@ -8,6 +8,7 @@ const config = {
   ],
   rules: {
     "color-no-hex": true,
+    "import-notation": "string",
     "color-named": "never",
     "function-disallowed-list": ["/^(oklch|oklab|rgba?|hsla?|lab|lch|hwb|color)$/"],
     "unit-disallowed-list": [
@@ -36,6 +37,7 @@ const config = {
           "initial",
           "unset",
           "auto",
+          "none",
           "Canvas",
           "CanvasText",
           "ButtonText",

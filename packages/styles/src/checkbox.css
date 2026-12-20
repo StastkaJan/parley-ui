@@ -1,0 +1,131 @@
+@layer parley.components {
+  .parley-checkbox {
+    --_size: var(--parley-checkbox-size, var(--parley-size-icon-sm));
+    --_bg-checked: var(--parley-checkbox-bg-checked, var(--parley-color-primary));
+    --_mark: var(--parley-checkbox-mark-color, var(--parley-color-primary-text));
+    --_border: var(--parley-checkbox-border, var(--parley-color-border-strong));
+    --_bg: var(--parley-color-surface);
+    --_target: max(var(--_size), var(--parley-size-target-min));
+
+    display: grid;
+    grid-template-columns: var(--_target) 1fr;
+    column-gap: var(--parley-checkbox-gap, var(--parley-space-1));
+    align-content: center;
+    align-items: center;
+    min-block-size: var(--parley-size-target-min);
+    color: var(--parley-color-text);
+    font-size: var(--parley-font-size-md);
+    line-height: var(--parley-line-height-tight);
+    cursor: pointer;
+
+    & [data-part="control"] {
+      display: grid;
+      place-items: center;
+      inline-size: var(--_target);
+      block-size: var(--_target);
+      margin: 0;
+      font: inherit;
+      cursor: inherit;
+      appearance: none;
+
+      &::before,
+      &::after {
+        content: "";
+        grid-area: 1 / 1;
+      }
+
+      &::before {
+        box-sizing: border-box;
+        inline-size: var(--_size);
+        block-size: var(--_size);
+        border: 1px solid var(--_border);
+        border-radius: var(--parley-checkbox-radius, var(--parley-radius-sm));
+        background: var(--_bg);
+      }
+
+      &::after {
+        inline-size: calc(var(--_size) * 0.7);
+        block-size: calc(var(--_size) * 0.7);
+        background: var(--_mark);
+        clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        scale: 0;
+      }
+
+      &:checked,
+      &:indeterminate {
+        --_border: var(--_bg-checked);
+        --_bg: var(--_bg-checked);
+
+        &::after {
+          scale: 1;
+        }
+      }
+
+      &:indeterminate::after {
+        clip-path: inset(40% 10%);
+      }
+
+      &:focus-visible {
+        outline: none;
+
+        &::before {
+          outline: var(--parley-ring-width) solid var(--parley-color-ring);
+          outline-offset: var(--parley-ring-offset);
+        }
+      }
+
+      &[aria-invalid="true"],
+      &:user-invalid {
+        --_border: var(--parley-color-danger);
+      }
+    }
+
+    &:hover [data-part="control"]:not(:disabled, :checked, :indeterminate, [aria-invalid="true"]) {
+      --_border: var(--parley-color-text-muted);
+    }
+
+    & [data-part="description"] {
+      grid-column: 2;
+      color: var(--parley-color-text-muted);
+      font-size: var(--parley-font-size-sm);
+      line-height: var(--parley-line-height);
+    }
+
+    &:is([data-disabled], :has([data-part="control"]:disabled)) {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      & [data-part="control"] {
+        &::before {
+          transition:
+            background-color var(--parley-duration-fast) var(--parley-ease),
+            border-color var(--parley-duration-fast) var(--parley-ease);
+        }
+
+        &::after {
+          transition: scale var(--parley-duration-fast) var(--parley-ease-out);
+        }
+      }
+    }
+
+    @media (forced-colors: active) {
+      & [data-part="control"] {
+        --_border: CanvasText;
+        --_bg: Canvas;
+        --_mark: HighlightText;
+
+        &:checked,
+        &:indeterminate {
+          --_border: Highlight;
+          --_bg: Highlight;
+        }
+
+        &:focus-visible::before {
+          outline-color: Highlight;
+        }
+      }
+    }
+  }
+}

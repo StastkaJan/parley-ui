@@ -18,7 +18,7 @@ packages/
     index.css                   imports all → parley-ui/styles.css
   react/src/
     provider/                   ParleyProvider (messages, locale, dir, theme scope), useMessages
-    utils/                      useControllableState (exported), usePresence (exit animations, internal)
+    utils/                      useControllableState (exported), usePresence (exit animations, internal), useFormReset (native form reset in both modes, internal)
     test/                       test helpers (expectNoAxeViolations)
     <name>/                     <Name>.tsx, <Name>.test.tsx, <Name>.stories.tsx, README.md, index.ts
     index.ts                    public exports (snapshot-tested)
@@ -82,14 +82,14 @@ Split these into parts or slots.
      - space: `--parley-space-1..8`
      - type: `--parley-font-family`, `--parley-font-size-sm|md|lg`, `--parley-line-height`
      - motion: `--parley-duration-fast|normal|slow`, `--parley-ease`, `--parley-ease-out`
-     - layer: `--parley-z-overlay|toast`, `--parley-shadow-overlay`
+     - layer: `--parley-z-overlay|popover|toast|tooltip`, `--parley-shadow-overlay`
      - focus: `--parley-ring-width|offset`
      - size: `--parley-size-control-sm|md|lg` (control heights), `--parley-size-icon-sm|md|lg`, `--parley-size-target-min` (24px), `--parley-size-target-touch` (44px)
   2. **Component variables:** `--parley-<component>-<property>`, with the global token as fallback.
   3. **Plain CSS:** our CSS sits in `@layer parley` (sub-layers `parley.base`, `parley.components`), so unlayered consumer CSS always wins. These layer names are public API.
 - **No raw values outside `tokens.css`:** no colour, px or z-index. Exceptions: 1px borders, 0, and px inside `@media` / `@container` conditions (custom properties don't work there). Hover and active shades use `color-mix(in oklch, …)` from the variable.
 - **Logical properties only:** `margin-inline-start`, not `margin-left`.
-- **Tap targets** are at least 24×24 CSS px. The focus ring is `--parley-ring-width` (≥ 2px) at ≥ 3:1 contrast.
+- **Tap targets** are at least 24×24 CSS px. The focus ring is `--parley-ring-width` (≥ 2px) at ≥ 3:1 contrast. A native checkbox or radio inside a label row is itself 24×24 (draw the visible box with `::before`/`::after`): axe `target-size` checks the input, not the label.
 
 ## 5. Motion
 
@@ -110,7 +110,7 @@ Split these into parts or slots.
 
 ## 7. Tests
 
-**Unit tests** (Vitest browser mode + Testing Library + `user-event`, in `<Name>.test.tsx`). Each component, at minimum:
+**Unit tests** (Vitest browser mode + Testing Library + `user-event`, in `<Name>.test.tsx`). After a native form reset, wait (`vi.waitFor` or a tick) before asserting: form controls handle `reset` in a timer, so a bare `act(() => form.reset())` also warns about an update outside `act`. Each component, at minimum:
 1. **Renders** with its accessible name and role (`getByRole(role, { name })`).
 2. **Keyboard:** runs the README keyboard table with `user-event`, asserting `document.activeElement` and `aria-*` after each key. The start state is asserted first.
 3. **Controlled + uncontrolled:** both work (stateful components).

@@ -1,12 +1,13 @@
 import react from "@vitejs/plugin-react"
 import { playwright } from "@vitest/browser-playwright"
 import { defineConfig } from "vitest/config"
-import { aliases } from "./vite.shared"
+import { aliases } from "./vite.shared.ts"
 
 const vendor = "packages/core/src/vendor/zag"
 
 export default defineConfig({
   resolve: { alias: aliases },
+  optimizeDeps: { include: ["react-dom/client", "react-dom/server"] },
   test: {
     projects: [
       {

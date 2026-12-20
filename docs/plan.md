@@ -2,7 +2,7 @@
 
 Status: **approved direction**.
 
-**Current phase: 1 (Tier A).** Phase 0 is done (2026-12-18). This line is the single place that tracks the current phase; update it when a phase is done.
+**Current phase: 2 (Tier B).** Phases 0 and 1 are done (2026-12-18). This line is the single place that tracks the current phase; update it when a phase is done.
 
 **Owner decisions (2026-12-18):**
 - A maintained library, not a portfolio piece.

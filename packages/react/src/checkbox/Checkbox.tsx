@@ -1,0 +1,131 @@
+import { composeRefs, cx } from "@parley-ui/core/utils"
+import {
+  createContext,
+  use,
+  useId,
+  useLayoutEffect,
+  useRef,
+  type ChangeEvent,
+  type ComponentProps,
+  type ReactNode,
+} from "react"
+import { useControllableState, useFormReset } from "../utils"
+
+export interface CheckboxGroupContextValue {
+  value: string[]
+  name: string | undefined
+  disabled: boolean
+  toggle: (value: string, checked: boolean) => void
+  register: (value: string, disabled: boolean) => () => void
+}
+
+export const CheckboxGroupContext = createContext<CheckboxGroupContextValue | null>(null)
+
+export type CheckedState = boolean | "indeterminate"
+
+export interface CheckboxProps extends Omit<
+  ComponentProps<"input">,
+  "type" | "checked" | "defaultChecked" | "value" | "children"
+> {
+  /** Controlled state. `"indeterminate"` shows the mixed mark; clicking it reports `true`. */
+  checked?: CheckedState
+  /** Starting state when uncontrolled. */
+  defaultChecked?: CheckedState
+  /** Called with the new state after a click or Space. */
+  onCheckedChange?: (checked: boolean) => void
+  /** Visible label; names the checkbox. */
+  label: ReactNode
+  /** Hint under the label, linked with `aria-describedby`. */
+  description?: ReactNode
+  /** Value submitted with the form, and the item's key inside `CheckboxGroup`. */
+  value?: string
+  /** Marks the checkbox `aria-invalid` and shows the invalid style. */
+  invalid?: boolean
+}
+
+/** One on/off choice that takes effect on submit: a native checkbox inside its label. */
+export function Checkbox({
+  checked,
+  defaultChecked = false,
+  onCheckedChange,
+  label,
+  description,
+  value,
+  invalid = false,
+  disabled,
+  name,
+  className,
+  ref,
+  onChange,
+  ...rest
+}: CheckboxProps) {
+  const group = use(CheckboxGroupContext)
+  const inGroup = group !== null && value !== undefined
+  const register = group?.register
+  const ownDisabled = disabled ?? false
+  useLayoutEffect(() => {
+    if (register && value !== undefined) return register(value, ownDisabled)
+  }, [register, value, ownDisabled])
+
+  const [state, setState] = useControllableState<CheckedState>({
+    value: inGroup ? group.value.includes(value) : checked,
+    defaultValue: defaultChecked,
+    onChange: (next) => onCheckedChange?.(next === true),
+  })
+  const input = useRef<HTMLInputElement>(null)
+  useFormReset(input, state, inGroup ? undefined : setState)
+  useLayoutEffect(() => {
+    if (input.current) input.current.indeterminate = state === "indeterminate"
+  }, [state])
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    onChange?.(event)
+    const next = event.target.checked
+    setState(next)
+    if (inGroup) group.toggle(value, next)
+    // The browser clears `indeterminate` on click; restore it in case a controlled parent keeps the state.
+    event.target.indeterminate = state === "indeterminate"
+  }
+
+  const id = useId()
+  const labelId = `${id}-label`
+  const descriptionId = description ? `${id}-description` : undefined
+  const dataState = state === "indeterminate" ? "indeterminate" : state ? "checked" : "unchecked"
+  const isDisabled = ownDisabled || (inGroup && group.disabled)
+
+  return (
+    <label
+      data-scope="checkbox"
+      data-part="root"
+      data-state={dataState}
+      data-disabled={isDisabled || undefined}
+      data-invalid={invalid || undefined}
+      className={cx("parley-checkbox", className)}
+    >
+      <input
+        data-scope="checkbox"
+        data-part="control"
+        data-state={dataState}
+        type="checkbox"
+        checked={state === true}
+        value={value}
+        name={inGroup ? (name ?? group.name) : name}
+        disabled={isDisabled || undefined}
+        aria-labelledby={labelId}
+        aria-describedby={descriptionId}
+        aria-invalid={invalid || undefined}
+        onChange={handleChange}
+        ref={composeRefs(ref, input)}
+        {...rest}
+      />
+      <span data-scope="checkbox" data-part="label" id={labelId}>
+        {label}
+      </span>
+      {description && (
+        <span data-scope="checkbox" data-part="description" id={descriptionId}>
+          {description}
+        </span>
+      )}
+    </label>
+  )
+}

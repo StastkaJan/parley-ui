@@ -1,0 +1,75 @@
+@layer parley.components {
+  .parley-badge {
+    --_bg: var(--parley-badge-bg, var(--_tone));
+    --_text: var(--parley-badge-text, var(--_tone-text));
+    --_border: var(--parley-badge-border, transparent);
+
+    display: inline-flex;
+    gap: var(--parley-space-1);
+    align-items: center;
+    box-sizing: border-box;
+    padding-block: 0;
+    padding-inline: var(--parley-badge-padding-inline, var(--parley-space-2));
+    border: 1px solid var(--_border);
+    border-radius: var(--parley-badge-radius, var(--parley-radius-full));
+    color: var(--_text);
+    font-size: var(--parley-font-size-sm);
+    font-weight: var(--parley-font-weight-medium);
+    line-height: var(--parley-line-height);
+    white-space: nowrap;
+    background: var(--_bg);
+    vertical-align: middle;
+
+    &[data-tone="neutral"] {
+      --_tone: var(--parley-color-text);
+      --_tone-text: var(--parley-color-bg);
+    }
+
+    &[data-tone="primary"] {
+      --_tone: var(--parley-color-primary);
+      --_tone-text: var(--parley-color-primary-text);
+    }
+
+    &[data-tone="danger"] {
+      --_tone: var(--parley-color-danger);
+      --_tone-text: var(--parley-color-danger-text);
+    }
+
+    &[data-tone="success"] {
+      --_tone: var(--parley-color-success);
+      --_tone-text: var(--parley-color-success-text);
+    }
+
+    &[data-tone="warning"] {
+      --_tone: var(--parley-color-warning);
+      --_tone-text: var(--parley-color-warning-text);
+      --_ink: color-mix(in oklch, var(--parley-color-warning), var(--parley-color-text) 25%);
+    }
+
+    &[data-variant="soft"] {
+      --_bg: var(--parley-badge-bg, color-mix(in oklch, var(--_tone) 14%, transparent));
+      --_text: var(--parley-badge-text, var(--_ink, var(--_tone)));
+    }
+
+    &[data-variant="outline"] {
+      --_bg: var(--parley-badge-bg, transparent);
+      --_text: var(--parley-badge-text, var(--_ink, var(--_tone)));
+      --_border: var(--parley-badge-border, color-mix(in oklch, var(--_tone) 60%, transparent));
+    }
+
+    &[data-size="sm"] {
+      padding-inline: var(--parley-badge-padding-inline, var(--parley-space-1));
+      font-size: var(--parley-font-size-xs);
+    }
+
+    & svg {
+      inline-size: 1em;
+      block-size: 1em;
+      flex-shrink: 0;
+    }
+
+    @media (forced-colors: active) {
+      border-color: CanvasText;
+    }
+  }
+}

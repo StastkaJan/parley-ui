@@ -1,0 +1,40 @@
+@layer parley.components {
+  .parley-spinner {
+    --_size: var(--parley-spinner-size, var(--parley-size-icon-md));
+    --_color: var(--parley-spinner-color, currentcolor);
+
+    display: inline-block;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    border: var(--parley-spinner-thickness, calc(var(--_size) / 8)) solid
+      var(--parley-spinner-track, color-mix(in oklch, var(--_color) 20%, transparent));
+    border-block-start-color: var(--_color);
+    border-radius: var(--parley-radius-full);
+    vertical-align: middle;
+
+    &[data-size="sm"] {
+      --_size: var(--parley-spinner-size, var(--parley-size-icon-sm));
+    }
+
+    &[data-size="lg"] {
+      --_size: var(--parley-spinner-size, var(--parley-size-icon-lg));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: parley-spinner-spin var(--parley-spinner-duration, 0.8s) linear infinite;
+    }
+
+    @media (forced-colors: active) {
+      border-color: GrayText;
+      border-block-start-color: CanvasText;
+    }
+  }
+
+  @keyframes parley-spinner-spin {
+    to {
+      rotate: 1turn;
+    }
+  }
+}

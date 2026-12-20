@@ -1,0 +1,43 @@
+@layer parley.components {
+  .parley-field {
+    display: grid;
+    gap: var(--parley-field-gap, var(--parley-space-1));
+    justify-items: start;
+
+    & > :not(label, p) {
+      justify-self: stretch;
+    }
+  }
+
+  .parley-field-label {
+    color: var(--parley-field-label-color, var(--parley-color-text));
+    font-size: var(--parley-font-size-sm);
+    font-weight: var(--parley-field-label-weight, var(--parley-font-weight-medium));
+    line-height: var(--parley-line-height-tight);
+
+    & [data-part="required-mark"] {
+      margin-inline-start: var(--parley-space-1);
+      color: var(--parley-field-error-color, var(--parley-color-danger));
+    }
+
+    &[data-disabled] {
+      opacity: 0.55;
+    }
+  }
+
+  .parley-field-description,
+  .parley-field-error {
+    margin: 0;
+    font-size: var(--parley-font-size-sm);
+    line-height: var(--parley-line-height);
+  }
+
+  .parley-field-description {
+    color: var(--parley-field-description-color, var(--parley-color-text-muted));
+  }
+
+  .parley-field-error {
+    color: var(--parley-field-error-color, var(--parley-color-danger));
+    font-weight: var(--parley-font-weight-medium);
+  }
+}

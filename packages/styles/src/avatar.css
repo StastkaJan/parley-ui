@@ -1,0 +1,48 @@
+@layer parley.components {
+  .parley-avatar {
+    --_size: var(--parley-avatar-size, var(--parley-size-control-md));
+
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    overflow: hidden;
+    border-radius: var(--parley-avatar-radius, var(--parley-radius-full));
+    color: var(--parley-avatar-text, var(--parley-color-text));
+    font-size: calc(var(--_size) * 0.4);
+    font-weight: var(--parley-font-weight-medium);
+    line-height: 1;
+    background: var(--parley-avatar-bg, var(--parley-color-surface-sunken));
+    vertical-align: middle;
+
+    &[data-size="sm"] {
+      --_size: var(--parley-avatar-size, var(--parley-size-control-sm));
+    }
+
+    &[data-size="lg"] {
+      --_size: var(--parley-avatar-size, var(--parley-size-control-lg));
+    }
+
+    &[data-shape="square"] {
+      border-radius: var(--parley-avatar-radius, var(--parley-radius-md));
+    }
+
+    & [data-part="image"] {
+      grid-area: 1 / 1;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+
+    & [data-part="fallback"] {
+      grid-area: 1 / 1;
+      text-transform: uppercase;
+    }
+
+    & [hidden] {
+      display: none;
+    }
+  }
+}
