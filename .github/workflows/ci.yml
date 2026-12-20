@@ -32,7 +32,7 @@ jobs:
       - run: pnpm pack:check
       - run: pnpm types:floor
       - name: Changeset present
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'changeset-release/')
         run: pnpm changeset status --since=origin/${{ github.base_ref }}
 
   e2e:
