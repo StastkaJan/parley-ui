@@ -1,7 +1,7 @@
 {
   "name": "@parley-ui/styles",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "description": "Framework-free CSS: tokens and one file per component, in @layer parley. Shipped inside each framework package.",
   "exports": {

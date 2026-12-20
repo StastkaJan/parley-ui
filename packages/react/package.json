@@ -1,6 +1,6 @@
 {
   "name": "parley-ui",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "description": "Accessible, styled React components you theme with plain CSS variables. Translatable, keyboard-complete, built on Zag.js state machines.",
   "license": "MIT",
   "type": "module",
