@@ -58,9 +58,9 @@ Every PR that changes published behaviour carries a changeset (`pnpm changeset`)
   - Actions are pinned to full commit SHAs.
 - **Bootstrap, once before the first release:**
   1. Make the repository public (provenance needs a public repo).
-  2. The owner publishes the first version by hand (`npm publish` of the packed tarball).
+  2. The owner publishes the first version by hand, from the "Version Packages" branch before merging it, with Node from `.nvmrc`: `pnpm install --frozen-lockfile --ignore-scripts && pnpm build && pnpm pack:check && pnpm --filter parley-ui pack --pack-destination out`, then `npm publish out/parley-ui-<version>.tgz --access public --provenance=false`. The tarball's `publishConfig` asks for provenance, which only works in CI, so the flag turns it off. Wait until `npm view parley-ui@<version> version` prints the version, then merge the PR: the workflow sees it on npm, skips the publish and only tags.
   3. On npmjs.com, add this repo's `release.yml` and the `npm` environment as the package's trusted publisher.
-- **Majors** get a prerelease first (`changeset pre enter next`), along with a migration guide in `apps/docs`.
+- **Majors after 1.0** come with a migration guide in `apps/docs`. The release workflow does not publish prereleases yet: `npm publish` in `release.yml` passes no `--tag`, and npm refuses a prerelease without one. Add `--tag next` for prerelease versions before using `changeset pre enter next`.
 - **Consumers pin versions.** There is no auto-updating CDN build.
 
 ## 5. Vendored code (Zag.js)

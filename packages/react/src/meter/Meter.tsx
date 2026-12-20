@@ -1,6 +1,6 @@
 import type { ToneOf } from "../utils"
-import { cx } from "@parley-ui/core/utils"
-import { useId, type ComponentProps, type ReactNode } from "react"
+import { composeRefs, cx } from "@parley-ui/core/utils"
+import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react"
 import { useField } from "../field"
 import { useLocale } from "../provider"
 
@@ -63,6 +63,7 @@ export function Meter({
   className,
   style,
   id,
+  ref,
   "aria-describedby": ownDescribedBy,
   ...rest
 }: MeterProps) {
@@ -70,6 +71,19 @@ export function Meter({
   const { locale } = useLocale()
   const ownId = useId()
   const controlId = field.id ?? ownId
+  const track = useRef<HTMLMeterElement>(null)
+  const ariaLabel = rest["aria-label"]
+  const ariaLabelledBy = rest["aria-labelledby"]
+  useEffect(() => {
+    if (
+      process.env.NODE_ENV !== "production" &&
+      !ariaLabel &&
+      !ariaLabelledBy &&
+      !track.current?.labels?.length
+    ) {
+      console.warn("parley-ui: Meter has no accessible name. Add a label, a Field.Label or an aria-label.")
+    }
+  }, [label, ariaLabel, ariaLabelledBy, controlId])
   const tone = meterTone(value, min, max, low, high, optimum)
   const text =
     formatValue?.(value, min, max) ??
@@ -105,6 +119,7 @@ export function Meter({
         optimum={optimum}
         aria-valuetext={formatValue ? text : undefined}
         aria-describedby={field["aria-describedby"]}
+        ref={composeRefs(ref, track)}
         {...rest}
       />
     </div>

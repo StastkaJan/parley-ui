@@ -173,6 +173,25 @@ describe("CheckboxGroup", () => {
     for (const name of names) expect(box(name).hasAttribute("aria-invalid")).toBe(false)
   })
 
+  test("inside Field.Root: disabled falls back to the field, select all included; an explicit prop wins", () => {
+    const names = ["All", "Cheese", "Ham", "Olives"]
+    const { rerender } = render(
+      <Field.Root disabled>
+        <Toppings selectAll="All" />
+      </Field.Root>,
+    )
+    const group = screen.getByRole("group", { name: "Toppings" })
+    expect(group.dataset.disabled).toBe("true")
+    for (const name of names) expect(box(name)).toBeDisabled()
+    rerender(
+      <Field.Root disabled>
+        <Toppings selectAll="All" disabled={false} />
+      </Field.Root>,
+    )
+    expect(group.hasAttribute("data-disabled")).toBe(false)
+    for (const name of names) expect(box(name)).toBeEnabled()
+  })
+
   test("inside Field.Root: the group carries the field's description and error; no item or select all takes the field id; invalid still reaches the items through the group", () => {
     const { container } = render(
       <Field.Root invalid>

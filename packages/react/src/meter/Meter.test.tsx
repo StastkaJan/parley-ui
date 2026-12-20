@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react"
 import { createRef } from "react"
-import { describe, expect, test } from "vitest"
+import { describe, expect, test, vi } from "vitest"
 import { Field } from "../field"
 import { ParleyProvider } from "../provider"
 import { expectNoAxeViolations } from "../test/axe"
@@ -44,6 +44,32 @@ describe("Meter", () => {
     const meter = screen.getByRole("meter", { name: "Disk" })
     expect(meter.id).toBe("disk")
     expect(meter).toHaveAccessibleDescription("Updated hourly. Of 512 GB.")
+  })
+
+  test("dev warning only without a name: no label, Field.Label, outside label, aria-label or aria-labelledby", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    try {
+      render(
+        <>
+          <Meter label="Named" value={3} max={10} />
+          <Meter aria-label="Named" value={3} max={10} />
+          <span id="outside-name">Named</span>
+          <Meter aria-labelledby="outside-name" value={3} max={10} />
+          <label htmlFor="outside">Named</label>
+          <Meter id="outside" value={3} max={10} />
+          <Field.Root>
+            <Field.Label>Named</Field.Label>
+            <Meter value={3} max={10} />
+          </Field.Root>
+        </>,
+      )
+      expect(warn).not.toHaveBeenCalled()
+      render(<Meter value={3} max={10} />)
+      expect(warn).toHaveBeenCalledTimes(1)
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("Meter has no accessible name"))
+    } finally {
+      warn.mockRestore()
+    }
   })
 
   test("tone follows low, high and optimum", () => {

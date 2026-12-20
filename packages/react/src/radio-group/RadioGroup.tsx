@@ -33,9 +33,9 @@ export interface RadioGroupRootProps extends Omit<ComponentProps<"fieldset">, "d
   name?: string | undefined
   /** Layout direction. Arrow keys work in both directions either way. */
   orientation?: "vertical" | "horizontal" | undefined
-  /** Disables every option. */
+  /** Disables every option. Defaults to the surrounding `Field`. */
   disabled?: boolean | undefined
-  /** One option must be chosen before the form submits (native validation). */
+  /** One option must be chosen before the form submits (native validation). Defaults to the surrounding `Field`. */
   required?: boolean | undefined
   /** Shows the invalid style. Defaults to the surrounding `Field`. Outside a `Field`, link the error text with `aria-describedby` on the Root so it is announced. */
   invalid?: boolean | undefined
@@ -49,8 +49,8 @@ function Root({
   onValueChange,
   name,
   orientation = "vertical",
-  disabled = false,
-  required = false,
+  disabled,
+  required,
   invalid,
   className,
   children,
@@ -60,6 +60,8 @@ function Root({
 }: RadioGroupRootProps) {
   const field = useField({ "aria-describedby": ownDescribedBy })
   const isInvalid = invalid ?? !!field["aria-invalid"]
+  const isDisabled = disabled ?? !!field.disabled
+  const isRequired = required ?? !!field.required
   const generatedName = useId()
   const [current, setValue] = useControllableState<string | null>({
     value,
@@ -69,17 +71,24 @@ function Root({
   const root = useRef<HTMLFieldSetElement>(null)
   useFormReset(root, current, setValue)
   const context = useMemo<RadioGroupContextValue>(
-    () => ({ name: name ?? generatedName, value: current, setValue, disabled, required, invalid: isInvalid }),
-    [name, generatedName, current, setValue, disabled, required, isInvalid],
+    () => ({
+      name: name ?? generatedName,
+      value: current,
+      setValue,
+      disabled: isDisabled,
+      required: isRequired,
+      invalid: isInvalid,
+    }),
+    [name, generatedName, current, setValue, isDisabled, isRequired, isInvalid],
   )
   return (
     <fieldset
       data-scope="radio-group"
       data-part="root"
       data-orientation={orientation}
-      data-disabled={disabled || undefined}
+      data-disabled={isDisabled || undefined}
       data-invalid={isInvalid || undefined}
-      disabled={disabled || undefined}
+      disabled={isDisabled || undefined}
       aria-describedby={field["aria-describedby"]}
       className={cx("parley-radio-group", className)}
       ref={composeRefs(ref, root)}

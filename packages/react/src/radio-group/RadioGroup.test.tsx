@@ -155,6 +155,30 @@ describe("RadioGroup", () => {
     expect(group.getAttribute("aria-describedby")).toBe(`${descriptionId} extra ${errorId}`)
   })
 
+  test("inside Field.Root: disabled and required fall back to the field; explicit props win", () => {
+    const { rerender } = render(
+      <Field.Root disabled required>
+        <Options />
+      </Field.Root>,
+    )
+    const group = screen.getByRole("group", { name: "Response style" })
+    expect(group.dataset.disabled).toBe("true")
+    for (const r of screen.getAllByRole("radio")) {
+      expect(r).toBeDisabled()
+      expect(r).toBeRequired()
+    }
+    rerender(
+      <Field.Root disabled required>
+        <Options disabled={false} required={false} />
+      </Field.Root>,
+    )
+    expect(group.hasAttribute("data-disabled")).toBe(false)
+    for (const r of screen.getAllByRole("radio")) {
+      expect(r).toBeEnabled()
+      expect(r).not.toBeRequired()
+    }
+  })
+
   test("submits the selected value under name", async () => {
     render(
       <form aria-label="Prefs">
