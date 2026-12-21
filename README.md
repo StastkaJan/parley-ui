@@ -7,6 +7,7 @@ An accessible, styled React component library that you theme with plain CSS vari
 - **Planned:** other frameworks, and an AI chat and voice module.
 
 ## Docs
+- [Live Storybook](https://stastkajan.github.io/parley-ui/): every component, its stories and docs pages
 - [Scope](docs/spec.md) and [Plan](docs/plan.md): decisions, components, roadmap
 - [Conventions](docs/conventions.md): how components are built, tested and documented
 - [Web guidance](docs/web-guidance.md): browser target, accessibility, performance
