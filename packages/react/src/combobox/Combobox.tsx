@@ -1,10 +1,9 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
 import type { MessageOverrides, Messages } from "@parley-ui/core/messages"
 import * as combobox from "@zag-js/combobox"
-import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
+import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import {
   createContext,
-  Fragment,
   use,
   useId,
   useLayoutEffect,
@@ -15,9 +14,9 @@ import {
   type ReactNode,
 } from "react"
 import { useField, useFieldLabelId } from "../field"
-import { useLocale, useMessages, useTheme, Styles } from "../provider"
+import { useLocale, useMessages, Styles } from "../provider"
 import { useFormReset } from "../utils"
-import { usePresence } from "../utils/usePresence"
+import { ListContent, ListItem } from "../utils/List"
 import comboboxCss from "../styles/generated/combobox"
 
 /** The item shape read when no `itemToString` / `itemToValue` / `isItemDisabled` is given. */
@@ -304,46 +303,22 @@ export interface ComboboxContentProps<T = ComboboxItem> extends Omit<ComponentPr
 }
 
 /** The listbox popup, in a portal under the input. Renders the filtered items, their groups, and the empty state. */
-function Content<T = ComboboxItem>({ className, children, ref, ...rest }: ComboboxContentProps<T>) {
+function Content<T = ComboboxItem>({ children, ...rest }: ComboboxContentProps<T>) {
   const { api, messages } = useComboboxContext("Content")
-  const presence = usePresence({ present: api.open })
-  const theme = useTheme()
-  if (!presence.mounted) return null
-  const renderItem = (item: T) => (
-    <Fragment key={api.collection.getItemValue(item)}>
-      {children ? children(item) : <Item item={item} />}
-    </Fragment>
-  )
   return (
-    <Portal>
-      <div {...api.getPositionerProps()} className="parley-combobox-positioner" data-parley-theme={theme}>
-        <div
-          {...mergeProps(
-            api.getContentProps(),
-            presence.props,
-            { className: cx("parley-combobox-content", className) },
-            rest,
-          )}
-          ref={composeRefs(presence.props.ref, ref)}
-        >
-          {api.collection.group().map(([group, items], index) =>
-            group ? (
-              <div key={group} {...api.getItemGroupProps({ id: String(index) })}>
-                <div {...api.getItemGroupLabelProps({ htmlFor: String(index) })}>{group}</div>
-                {items.map(renderItem)}
-              </div>
-            ) : (
-              items.map(renderItem)
-            ),
-          )}
-        </div>
-        {api.collection.size === 0 && (
+    <ListContent
+      {...rest}
+      api={api}
+      scope="combobox"
+      renderItem={(item: T) => (children ? children(item) : <Item item={item} />)}
+      empty={
+        api.collection.size === 0 && (
           <div data-scope="combobox" data-part="empty" className="parley-combobox-empty">
             {messages.empty}
           </div>
-        )}
-      </div>
-    </Portal>
+        )
+      }
+    />
   )
 }
 
@@ -355,27 +330,8 @@ export interface ComboboxItemProps<T = ComboboxItem> extends ComponentProps<"div
 }
 
 /** One option (`role="option"`), with a check mark while selected. */
-function Item<T = ComboboxItem>({ item, className, children, ...rest }: ComboboxItemProps<T>) {
-  const { api } = useComboboxContext("Item")
-  return (
-    <div
-      {...mergeProps(api.getItemProps({ item }), { className: cx("parley-combobox-item", className) }, rest)}
-    >
-      <span {...api.getItemTextProps({ item })}>{children ?? api.collection.stringifyItem(item)}</span>
-      <span {...api.getItemIndicatorProps({ item })}>
-        <svg
-          viewBox="0 0 16 16"
-          aria-hidden="true"
-          focusable="false"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <path d="M3 8.5l3.5 3.5L13 5" />
-        </svg>
-      </span>
-    </div>
-  )
+function Item<T = ComboboxItem>(props: ComboboxItemProps<T>) {
+  return <ListItem {...props} api={useComboboxContext("Item").api} scope="combobox" />
 }
 
 /** An editable input with a filtered list of options: `Root`, `Control`, `Input`, `Trigger`, `ClearTrigger`, `Content`, `Item`. */
