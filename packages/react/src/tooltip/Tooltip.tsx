@@ -1,11 +1,10 @@
-import { composeRefs, cx } from "@parley-ui/core/utils"
-import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
+import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import * as tooltip from "@zag-js/tooltip"
 import { createContext, use, useEffect, useId, type ComponentProps, type ReactNode } from "react"
 import { Button, type ButtonProps } from "../button"
 import type { Placement } from "../popover"
-import { useLocale, useTheme, Styles } from "../provider"
-import { usePresence } from "../utils/usePresence"
+import { useLocale, Styles } from "../provider"
+import { FloatingArrow, FloatingContent } from "../utils/Floating"
 import buttonCss from "../styles/generated/button"
 import tooltipCss from "../styles/generated/tooltip"
 
@@ -88,36 +87,13 @@ function Trigger(props: ButtonProps) {
 }
 
 /** The text bubble, rendered in a portal, positioned and animated. Text only, no interactive content. */
-function Content({ className, ref, ...rest }: ComponentProps<"div">) {
-  const api = useTooltipContext("Content")
-  const theme = useTheme()
-  const presence = usePresence({ present: api.open })
-  if (!presence.mounted) return null
-  return (
-    <Portal>
-      <div {...api.getPositionerProps()} className="parley-tooltip-positioner" data-parley-theme={theme}>
-        <div
-          {...mergeProps(
-            api.getContentProps(),
-            presence.props,
-            { className: cx("parley-tooltip", className) },
-            rest,
-          )}
-          ref={composeRefs(presence.props.ref, ref)}
-        />
-      </div>
-    </Portal>
-  )
+function Content(props: ComponentProps<"div">) {
+  return <FloatingContent {...props} api={useTooltipContext("Content")} name="tooltip" />
 }
 
 /** A small arrow pointing at the trigger. Place it first inside `Tooltip.Content`. */
-function Arrow({ className, ...rest }: ComponentProps<"div">) {
-  const api = useTooltipContext("Arrow")
-  return (
-    <div {...mergeProps(api.getArrowProps(), { className: cx("parley-tooltip-arrow", className) }, rest)}>
-      <div {...api.getArrowTipProps()} />
-    </div>
-  )
+function Arrow(props: ComponentProps<"div">) {
+  return <FloatingArrow {...props} api={useTooltipContext("Arrow")} name="tooltip" />
 }
 
 /** A short text label for a control, shown on hover and keyboard focus: `Root`, `Trigger`, `Content`, `Arrow`. */

@@ -1,10 +1,10 @@
-import { composeRefs, cx, safeUrl } from "@parley-ui/core/utils"
+import { safeUrl } from "@parley-ui/core/utils"
 import * as hoverCard from "@zag-js/hover-card"
-import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
+import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import { createContext, use, useId, type ComponentProps, type ReactNode } from "react"
 import type { Placement } from "../popover"
-import { useLocale, useTheme, Styles } from "../provider"
-import { usePresence } from "../utils/usePresence"
+import { useLocale, Styles } from "../provider"
+import { FloatingArrow, FloatingContent } from "../utils/Floating"
 import hoverCardCss from "../styles/generated/hover-card"
 
 type HoverCardApi = ReturnType<typeof hoverCard.connect>
@@ -72,36 +72,13 @@ function Trigger({ href, children, ...rest }: ComponentProps<"a">) {
 }
 
 /** The preview panel, rendered in a portal, positioned and animated. */
-function Content({ className, ref, ...rest }: ComponentProps<"div">) {
-  const api = useHoverCardContext("Content")
-  const theme = useTheme()
-  const presence = usePresence({ present: api.open })
-  if (!presence.mounted) return null
-  return (
-    <Portal>
-      <div {...api.getPositionerProps()} className="parley-hover-card-positioner" data-parley-theme={theme}>
-        <div
-          {...mergeProps(
-            api.getContentProps(),
-            presence.props,
-            { className: cx("parley-hover-card", className) },
-            rest,
-          )}
-          ref={composeRefs(presence.props.ref, ref)}
-        />
-      </div>
-    </Portal>
-  )
+function Content(props: ComponentProps<"div">) {
+  return <FloatingContent {...props} api={useHoverCardContext("Content")} name="hover-card" />
 }
 
 /** A small arrow pointing at the trigger. Place it first inside `HoverCard.Content`. */
-function Arrow({ className, ...rest }: ComponentProps<"div">) {
-  const api = useHoverCardContext("Arrow")
-  return (
-    <div {...mergeProps(api.getArrowProps(), { className: cx("parley-hover-card-arrow", className) }, rest)}>
-      <div {...api.getArrowTipProps()} />
-    </div>
-  )
+function Arrow(props: ComponentProps<"div">) {
+  return <FloatingArrow {...props} api={useHoverCardContext("Arrow")} name="hover-card" />
 }
 
 /** A preview card for a link, shown on hover and focus: `Root`, `Trigger`, `Content`, `Arrow`. */
