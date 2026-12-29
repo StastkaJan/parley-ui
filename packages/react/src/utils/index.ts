@@ -2,3 +2,4 @@ export { useControllableState, type UseControllableStateProps } from "./useContr
 export { useFormReset } from "./useFormReset"
 export type { Tone, ToneOf } from "./tone"
 export { ChoiceLabel, useChoiceIds } from "./ChoiceLabel"
+export { RangeLayout, useRangeField } from "./RangeField"

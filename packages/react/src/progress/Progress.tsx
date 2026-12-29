@@ -1,7 +1,7 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react"
-import { useField } from "../field"
-import { useLocale, Styles } from "../provider"
+import { type ComponentProps, type ReactNode } from "react"
+import { Styles } from "../provider"
+import { RangeLayout, useRangeField } from "../utils"
 import progressCss from "../styles/generated/progress"
 
 export interface ProgressProps extends Omit<ComponentProps<"progress">, "value" | "max" | "children"> {
@@ -31,53 +31,28 @@ export function Progress({
   "aria-describedby": ownDescribedBy,
   ...rest
 }: ProgressProps) {
-  const field = useField({ id, "aria-describedby": ownDescribedBy })
-  const { locale } = useLocale()
-  const ownId = useId()
-  const controlId = field.id ?? ownId
-  const track = useRef<HTMLProgressElement>(null)
-  const ariaLabel = rest["aria-label"]
-  const ariaLabelledBy = rest["aria-labelledby"]
-  const title = rest.title?.trim()
-  useEffect(() => {
-    if (
-      process.env.NODE_ENV !== "production" &&
-      !ariaLabel &&
-      !ariaLabelledBy &&
-      !title &&
-      !track.current?.labels?.length
-    ) {
-      console.warn("parley-ui: Progress has no accessible name. Add a label, a Field.Label or an aria-label.")
-    }
-  }, [label, ariaLabel, ariaLabelledBy, title, controlId])
+  const { controlId, describedBy, track, percent } = useRangeField<HTMLProgressElement>(
+    "Progress",
+    label,
+    id,
+    ownDescribedBy,
+    rest,
+  )
   const indeterminate = value == null
   const state = indeterminate ? "indeterminate" : max > 0 && value >= max ? "complete" : "loading"
-  const text = indeterminate
-    ? undefined
-    : (formatValue?.(value, max) ??
-      new Intl.NumberFormat(locale, { style: "percent" }).format(
-        max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0,
-      ))
+  const text = indeterminate ? undefined : (formatValue?.(value, max) ?? percent(max > 0 ? value / max : 0))
   return (
     <>
       <Styles name="progress" css={progressCss} />
-      <div
-        data-scope="progress"
-        data-part="root"
-        data-state={state}
+      <RangeLayout
+        scope="progress"
+        state={state}
         className={cx("parley-progress", className)}
         style={style}
+        label={label}
+        controlId={controlId}
+        valueText={showValue ? text : undefined}
       >
-        {label != null && (
-          <label data-scope="progress" data-part="label" htmlFor={controlId}>
-            {label}
-          </label>
-        )}
-        {showValue && text !== undefined && (
-          <span data-scope="progress" data-part="value-text">
-            {text}
-          </span>
-        )}
         <progress
           data-scope="progress"
           data-part="track"
@@ -86,11 +61,11 @@ export function Progress({
           max={max}
           value={indeterminate ? undefined : max > 0 ? value : 0}
           aria-valuetext={formatValue ? text : undefined}
-          aria-describedby={field["aria-describedby"]}
+          aria-describedby={describedBy}
           ref={composeRefs(ref, track)}
           {...rest}
         />
-      </div>
+      </RangeLayout>
     </>
   )
 }
