@@ -4,7 +4,8 @@ import { Input } from "../input"
 import { Popover } from "."
 
 const meta = {
-  title: "Components/Popover",
+  title: "Overlays/Popover",
+  id: "components-popover",
   component: Popover.Root,
   args: { placement: "bottom" },
   render: (args) => (

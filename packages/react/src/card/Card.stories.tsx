@@ -3,7 +3,8 @@ import { Button } from "../button"
 import { Card } from "."
 
 const meta = {
-  title: "Components/Card",
+  title: "Layout/Card",
+  id: "components-card",
   component: Card.Root,
   args: { variant: "outline" },
   render: (args) => (

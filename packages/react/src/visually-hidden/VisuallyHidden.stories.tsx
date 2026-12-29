@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { VisuallyHidden } from "."
 
 const meta = {
-  title: "Components/VisuallyHidden",
+  title: "Utilities/VisuallyHidden",
+  id: "components-visuallyhidden",
   component: VisuallyHidden,
   args: { children: "Close" },
   render: (args) => (

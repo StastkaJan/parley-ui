@@ -11,7 +11,8 @@ const rows = [
 ]
 
 const meta = {
-  title: "Components/Table",
+  title: "Data display/Table",
+  id: "components-table",
   component: Table.Root,
   args: { density: "comfortable", striped: false, stickyHeader: false },
   render: (args) => (

@@ -5,7 +5,8 @@ import { Input } from "../input"
 import { RadioGroup } from "."
 
 const meta = {
-  title: "Components/RadioGroup",
+  title: "Forms/RadioGroup",
+  id: "components-radiogroup",
   component: RadioGroup.Root,
   args: { legend: "Response style", name: "style" },
   render: (args) => (

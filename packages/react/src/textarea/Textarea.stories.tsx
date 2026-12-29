@@ -3,7 +3,8 @@ import { Field } from "../field"
 import { Textarea } from "."
 
 const meta = {
-  title: "Components/Textarea",
+  title: "Forms/Textarea",
+  id: "components-textarea",
   component: Textarea,
   args: { rows: 3 },
   render: (args) => (

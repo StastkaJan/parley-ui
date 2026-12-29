@@ -4,7 +4,8 @@ import { Button } from "../button"
 import { Alert } from "."
 
 const meta = {
-  title: "Components/Alert",
+  title: "Feedback/Alert",
+  id: "components-alert",
   component: Alert.Root,
   args: { tone: "info" },
   render: (args) => (

@@ -18,7 +18,8 @@ const options = (
 )
 
 const meta = {
-  title: "Components/NativeSelect",
+  title: "Forms/NativeSelect",
+  id: "components-nativeselect",
   component: NativeSelect,
   args: { defaultValue: "", autoComplete: "country", children: options },
   render: (args) => (

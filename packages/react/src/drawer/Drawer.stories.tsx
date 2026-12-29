@@ -5,7 +5,8 @@ import { Input } from "../input"
 import { Drawer } from "."
 
 const meta = {
-  title: "Components/Drawer",
+  title: "Overlays/Drawer",
+  id: "components-drawer",
   component: Drawer.Root,
   render: (args) => (
     <Drawer.Root {...args}>

@@ -5,7 +5,8 @@ import { Input } from "../input"
 import { Fieldset } from "."
 
 const meta = {
-  title: "Components/Fieldset",
+  title: "Forms/Fieldset",
+  id: "components-fieldset",
   component: Fieldset.Root,
   args: { invalid: false, disabled: false },
   render: (args) => (

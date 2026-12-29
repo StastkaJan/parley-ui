@@ -8,7 +8,8 @@ const photo =
   )
 
 const meta = {
-  title: "Components/Avatar",
+  title: "Data display/Avatar",
+  id: "components-avatar",
   component: Avatar.Root,
   args: { size: "md", shape: "circle" },
   render: (args) => (

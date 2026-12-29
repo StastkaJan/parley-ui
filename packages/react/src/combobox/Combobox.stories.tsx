@@ -38,7 +38,8 @@ function Example({ invalid, ...args }: ComboboxRootProps<Language> & { invalid?:
 }
 
 const meta = {
-  title: "Components/Combobox",
+  title: "Forms/Combobox",
+  id: "components-combobox",
   component: Combobox.Root,
   args: { items: languages },
   render: (args) => <Example {...(args as ComboboxRootProps<Language>)} />,

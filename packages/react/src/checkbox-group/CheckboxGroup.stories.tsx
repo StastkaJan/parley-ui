@@ -3,7 +3,8 @@ import { Checkbox } from "../checkbox"
 import { CheckboxGroup } from "."
 
 const meta = {
-  title: "Components/CheckboxGroup",
+  title: "Forms/CheckboxGroup",
+  id: "components-checkboxgroup",
   component: CheckboxGroup,
   args: { legend: "Notify me about", name: "notify", defaultValue: ["mentions"] },
   render: (args) => (

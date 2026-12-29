@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Tooltip } from "."
 
 const meta = {
-  title: "Components/Tooltip",
+  title: "Overlays/Tooltip",
+  id: "components-tooltip",
   component: Tooltip.Root,
   args: { placement: "top" },
   render: (args) => (

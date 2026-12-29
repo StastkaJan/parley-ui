@@ -18,7 +18,8 @@ const openAtCenter: Story["play"] = async ({ canvasElement }) => {
 }
 
 const meta = {
-  title: "Components/ContextMenu",
+  title: "Overlays/ContextMenu",
+  id: "components-contextmenu",
   component: ContextMenu.Root,
   render: (args) => (
     <ContextMenu.Root {...args}>

@@ -5,7 +5,8 @@ import { Field } from "../field"
 import { Slider } from "."
 
 const meta = {
-  title: "Components/Slider",
+  title: "Forms/Slider",
+  id: "components-slider",
   component: Slider,
   args: { label: "Volume", defaultValue: [50] },
   render: (args) => (

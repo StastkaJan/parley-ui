@@ -3,7 +3,8 @@ import { Field } from "../field"
 import { PasswordInput } from "."
 
 const meta = {
-  title: "Components/PasswordInput",
+  title: "Forms/PasswordInput",
+  id: "components-passwordinput",
   component: PasswordInput,
   args: { autoComplete: "current-password", defaultValue: "correct horse" },
   render: (args) => (

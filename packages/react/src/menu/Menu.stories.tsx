@@ -3,7 +3,8 @@ import { Dialog } from "../dialog"
 import { Menu } from "."
 
 const meta = {
-  title: "Components/Menu",
+  title: "Overlays/Menu",
+  id: "components-menu",
   component: Menu.Root,
   args: { placement: "bottom-start" },
   render: (args) => (

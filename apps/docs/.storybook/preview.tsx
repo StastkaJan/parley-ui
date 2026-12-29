@@ -37,6 +37,23 @@ const preview: Preview = {
   parameters: {
     a11y: { test: "error" },
     controls: { expanded: true },
+    options: {
+      storySort: {
+        order: [
+          "Introduction",
+          "Guides",
+          "Actions",
+          "Forms",
+          "Overlays",
+          "Feedback",
+          "Navigation",
+          "Layout",
+          "Data display",
+          "Utilities",
+          "Foundation",
+        ],
+      },
+    },
   },
 }
 

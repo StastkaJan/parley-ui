@@ -6,7 +6,8 @@ const lines = (n: number) =>
   Array.from({ length: n }, (_, i) => <p key={i} style={{ margin: "0 0 0.5rem" }}>{`Step ${i + 1}: done`}</p>)
 
 const meta = {
-  title: "Components/ScrollArea",
+  title: "Layout/ScrollArea",
+  id: "components-scrollarea",
   component: ScrollArea,
   args: { "aria-label": "Build log", style: { blockSize: "12rem", inlineSize: "20rem" } },
   render: (args) => (

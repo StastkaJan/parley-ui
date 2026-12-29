@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Breadcrumb } from "."
 
 const meta = {
-  title: "Components/Breadcrumb",
+  title: "Navigation/Breadcrumb",
+  id: "components-breadcrumb",
   component: Breadcrumb.Root,
   render: (args) => (
     <Breadcrumb.Root {...args}>
