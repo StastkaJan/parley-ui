@@ -1,11 +1,11 @@
-import { composeRefs, cx } from "@parley-ui/core/utils"
+import { cx } from "@parley-ui/core/utils"
 import type { MessageOverrides, Messages } from "@parley-ui/core/messages"
 import * as select from "@zag-js/select"
-import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
-import { createContext, Fragment, use, useId, useMemo, type ComponentProps, type ReactNode } from "react"
+import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
+import { createContext, use, useId, useMemo, type ComponentProps, type ReactNode } from "react"
 import { useField, useFieldLabelId } from "../field"
-import { useLocale, useMessages, useTheme, Styles } from "../provider"
-import { usePresence } from "../utils/usePresence"
+import { useLocale, useMessages, Styles } from "../provider"
+import { ListContent, ListItem } from "../utils/List"
 import selectCss from "../styles/generated/select"
 
 /** The item shape read when no `itemToString` / `itemToValue` / `isItemDisabled` is given. */
@@ -205,41 +205,15 @@ export interface SelectContentProps<T = SelectItem> extends Omit<ComponentProps<
 }
 
 /** The listbox popup, in a portal under the trigger. Takes focus while open and renders the items and their groups. */
-function Content<T = SelectItem>({ className, children, ref, ...rest }: SelectContentProps<T>) {
+function Content<T = SelectItem>({ children, ...rest }: SelectContentProps<T>) {
   const { api } = useSelectContext("Content")
-  const presence = usePresence({ present: api.open })
-  const theme = useTheme()
-  if (!presence.mounted) return null
-  const renderItem = (item: T) => (
-    <Fragment key={api.collection.getItemValue(item)}>
-      {children ? children(item) : <Item item={item} />}
-    </Fragment>
-  )
   return (
-    <Portal>
-      <div {...api.getPositionerProps()} className="parley-select-positioner" data-parley-theme={theme}>
-        <div
-          {...mergeProps(
-            api.getContentProps(),
-            presence.props,
-            { className: cx("parley-select-content", className) },
-            rest,
-          )}
-          ref={composeRefs(presence.props.ref, ref)}
-        >
-          {api.collection.group().map(([group, items], index) =>
-            group ? (
-              <div key={group} {...api.getItemGroupProps({ id: String(index) })}>
-                <div {...api.getItemGroupLabelProps({ htmlFor: String(index) })}>{group}</div>
-                {items.map(renderItem)}
-              </div>
-            ) : (
-              items.map(renderItem)
-            ),
-          )}
-        </div>
-      </div>
-    </Portal>
+    <ListContent
+      {...rest}
+      api={api}
+      scope="select"
+      renderItem={(item: T) => (children ? children(item) : <Item item={item} />)}
+    />
   )
 }
 
@@ -251,27 +225,8 @@ export interface SelectItemProps<T = SelectItem> extends ComponentProps<"div"> {
 }
 
 /** One option (`role="option"`), with a check mark while selected. */
-function Item<T = SelectItem>({ item, className, children, ...rest }: SelectItemProps<T>) {
-  const { api } = useSelectContext("Item")
-  return (
-    <div
-      {...mergeProps(api.getItemProps({ item }), { className: cx("parley-select-item", className) }, rest)}
-    >
-      <span {...api.getItemTextProps({ item })}>{children ?? api.collection.stringifyItem(item)}</span>
-      <span {...api.getItemIndicatorProps({ item })}>
-        <svg
-          viewBox="0 0 16 16"
-          aria-hidden="true"
-          focusable="false"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <path d="M3 8.5l3.5 3.5L13 5" />
-        </svg>
-      </span>
-    </div>
-  )
+function Item<T = SelectItem>(props: SelectItemProps<T>) {
+  return <ListItem {...props} api={useSelectContext("Item").api} scope="select" />
 }
 
 /** A button that opens a custom listbox, backed by a hidden native `<select>` for forms: `Root`, `Trigger`, `Content`, `Item`. */
