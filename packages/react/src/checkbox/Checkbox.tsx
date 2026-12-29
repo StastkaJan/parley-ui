@@ -2,7 +2,6 @@ import { composeRefs, cx } from "@parley-ui/core/utils"
 import {
   createContext,
   use,
-  useId,
   useLayoutEffect,
   useRef,
   type ChangeEvent,
@@ -10,7 +9,7 @@ import {
   type ReactNode,
 } from "react"
 import { useField } from "../field"
-import { useControllableState, useFormReset } from "../utils"
+import { ChoiceLabel, useChoiceIds, useControllableState, useFormReset } from "../utils"
 import { Styles } from "../provider"
 import checkboxCss from "../styles/generated/checkbox"
 
@@ -96,9 +95,8 @@ export function Checkbox({
     event.target.indeterminate = state === "indeterminate"
   }
 
-  const id = useId()
-  const labelId = `${id}-label`
-  const descriptionId = description ? `${id}-description` : undefined
+  const ids = useChoiceIds(description, rest["aria-label"])
+  const { id, descriptionId } = ids
   const fromField = useField({
     id: group ? undefined : ownId,
     "aria-describedby": [ownDescribedBy, descriptionId].filter(Boolean).join(" ") || undefined,
@@ -112,14 +110,16 @@ export function Checkbox({
   return (
     <>
       <Styles name="checkbox" css={checkboxCss} />
-      <label
-        data-scope="checkbox"
-        data-part="root"
-        data-state={dataState}
-        data-disabled={isDisabled || undefined}
-        data-invalid={isInvalid || undefined}
+      <ChoiceLabel
+        scope="checkbox"
+        state={dataState}
+        disabled={isDisabled}
+        invalid={isInvalid}
         className={cx("parley-checkbox", className)}
         style={style}
+        ids={ids}
+        label={label}
+        description={description}
       >
         <input
           data-scope="checkbox"
@@ -132,7 +132,7 @@ export function Checkbox({
           name={inGroup ? (name ?? group.name) : name}
           disabled={isDisabled || undefined}
           required={(inGroup && group.required) || field.required}
-          aria-labelledby={rest["aria-label"] === undefined ? labelId : undefined}
+          aria-labelledby={ids.labelledBy}
           aria-describedby={
             group
               ? [ownDescribedBy, descriptionId, group.errorId].filter(Boolean).join(" ") || undefined
@@ -143,15 +143,7 @@ export function Checkbox({
           ref={composeRefs(ref, input)}
           {...rest}
         />
-        <span data-scope="checkbox" data-part="label" id={labelId}>
-          {label}
-        </span>
-        {description && (
-          <span data-scope="checkbox" data-part="description" id={descriptionId}>
-            {description}
-          </span>
-        )}
-      </label>
+      </ChoiceLabel>
     </>
   )
 }

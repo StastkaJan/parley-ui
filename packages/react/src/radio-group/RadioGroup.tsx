@@ -1,7 +1,7 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
 import { createContext, use, useId, useMemo, useRef, type ComponentProps, type ReactNode } from "react"
 import { useFormGroup } from "../form/group"
-import { useControllableState, useFormReset } from "../utils"
+import { ChoiceLabel, useChoiceIds, useControllableState, useFormReset } from "../utils"
 import { Styles } from "../provider"
 import radioGroupCss from "../styles/generated/radio-group"
 
@@ -164,37 +164,38 @@ function Item({
   ...rest
 }: RadioGroupItemProps) {
   const ctx = useRadioGroupContext("Item")
-  const id = useId()
-  const labelId = `${id}-label`
-  const descriptionId = description ? `${id}-description` : undefined
+  const ids = useChoiceIds(description, rest["aria-label"])
   const checked = ctx.value === value
   const state = checked ? "checked" : "unchecked"
   const isDisabled = disabled || ctx.disabled
   const input = useRef<HTMLInputElement>(null)
   useFormReset(input, checked)
   return (
-    <label
-      data-scope="radio-group"
-      data-part="item"
-      data-state={state}
-      data-disabled={isDisabled || undefined}
-      data-invalid={ctx.invalid || undefined}
+    <ChoiceLabel
+      scope="radio-group"
+      part="item"
+      state={state}
+      disabled={isDisabled}
+      invalid={ctx.invalid}
       className={cx("parley-radio", className)}
       style={style}
+      ids={ids}
+      label={label}
+      description={description}
     >
       <input
         data-scope="radio-group"
         data-part="control"
         data-state={state}
-        id={`${id}-control`}
+        id={`${ids.id}-control`}
         type="radio"
         name={ctx.name}
         value={value}
         checked={checked}
         disabled={isDisabled || undefined}
         required={ctx.required || undefined}
-        aria-labelledby={rest["aria-label"] === undefined ? labelId : undefined}
-        aria-describedby={descriptionId}
+        aria-labelledby={ids.labelledBy}
+        aria-describedby={ids.descriptionId}
         onChange={(event) => {
           onChange?.(event)
           if (event.target.checked) ctx.setValue(value)
@@ -202,15 +203,7 @@ function Item({
         ref={composeRefs(ref, input)}
         {...rest}
       />
-      <span data-scope="radio-group" data-part="label" id={labelId}>
-        {label}
-      </span>
-      {description && (
-        <span data-scope="radio-group" data-part="description" id={descriptionId}>
-          {description}
-        </span>
-      )}
-    </label>
+    </ChoiceLabel>
   )
 }
 

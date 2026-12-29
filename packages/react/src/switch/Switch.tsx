@@ -1,7 +1,7 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import { useId, useRef, type ChangeEvent, type ComponentProps, type ReactNode } from "react"
+import { useRef, type ChangeEvent, type ComponentProps, type ReactNode } from "react"
 import { useField } from "../field"
-import { useControllableState, useFormReset } from "../utils"
+import { ChoiceLabel, useChoiceIds, useControllableState, useFormReset } from "../utils"
 import { Styles } from "../provider"
 import switchCss from "../styles/generated/switch"
 
@@ -54,9 +54,8 @@ export function Switch({
     onChange?.(event)
     setOn(event.target.checked)
   }
-  const id = useId()
-  const labelId = `${id}-label`
-  const descriptionId = description ? `${id}-description` : undefined
+  const ids = useChoiceIds(description, rest["aria-label"])
+  const { id, descriptionId } = ids
   const field = useField({
     id: ownId,
     "aria-describedby": [ownDescribedBy, descriptionId].filter(Boolean).join(" ") || undefined,
@@ -68,15 +67,17 @@ export function Switch({
   return (
     <>
       <Styles name="switch" css={switchCss} />
-      <label
-        data-scope="switch"
-        data-part="root"
-        data-state={state}
-        data-size={size}
-        data-disabled={isDisabled || undefined}
-        data-invalid={isInvalid || undefined}
+      <ChoiceLabel
+        scope="switch"
+        state={state}
+        size={size}
+        disabled={isDisabled}
+        invalid={isInvalid}
         className={cx("parley-switch", className)}
         style={style}
+        ids={ids}
+        label={label}
+        description={description}
       >
         <input
           data-scope="switch"
@@ -88,22 +89,14 @@ export function Switch({
           checked={on}
           disabled={isDisabled}
           required={field.required}
-          aria-labelledby={rest["aria-label"] === undefined ? labelId : undefined}
+          aria-labelledby={ids.labelledBy}
           aria-describedby={field["aria-describedby"]}
           aria-invalid={isInvalid || undefined}
           onChange={handleChange}
           ref={composeRefs(ref, input)}
           {...rest}
         />
-        <span data-scope="switch" data-part="label" id={labelId}>
-          {label}
-        </span>
-        {description && (
-          <span data-scope="switch" data-part="description" id={descriptionId}>
-            {description}
-          </span>
-        )}
-      </label>
+      </ChoiceLabel>
     </>
   )
 }
