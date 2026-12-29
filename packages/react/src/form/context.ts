@@ -16,6 +16,8 @@ export interface FormContextValue {
   groupErrors: Record<string, string>
   /** A group registers its `name` and fieldset, so its controls report one error for the group. Returns the cleanup. */
   registerGroup: (name: string, root: RefObject<HTMLFieldSetElement | null>) => () => void
+  /** After a group's value changed and the DOM is updated: clears its error once it is valid, or updates the message. */
+  recheckGroup: (name: string) => void
   /** `Field.Error` reports its text here (`undefined` when it has none), so `ErrorSummary` can list it. */
   register: (id: string, error: Omit<FormError, "id"> | undefined) => void
   shown: FormError[]

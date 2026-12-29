@@ -67,7 +67,12 @@ function Root({
   const id = useId()
   const errorNode = useRef<HTMLParagraphElement>(null)
   const root = useRef<HTMLFieldSetElement>(null)
-  const formError = useFormGroup(name ?? id, root, errorNode)
+  const [current, setValue] = useControllableState<string | null>({
+    value,
+    defaultValue,
+    onChange: onValueChange,
+  })
+  const formError = useFormGroup(name ?? id, root, errorNode, current)
   const isInvalid = invalid ?? formError !== undefined
   const errorText = isInvalid ? (error ?? formError) : undefined
   const describedBy = [
@@ -79,11 +84,6 @@ function Root({
       ].filter(Boolean),
     ),
   ].join(" ")
-  const [current, setValue] = useControllableState<string | null>({
-    value,
-    defaultValue,
-    onChange: onValueChange,
-  })
   useFormReset(root, current, setValue)
   const context = useMemo<RadioGroupContextValue>(
     () => ({

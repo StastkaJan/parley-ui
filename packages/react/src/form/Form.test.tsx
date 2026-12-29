@@ -705,6 +705,46 @@ describe("Form + ErrorSummary", () => {
     expect(screen.getByRole("radiogroup", { name: "Size" })).toHaveAccessibleDescription("Size is required")
   })
 
+  test("groups: select all fixes a required CheckboxGroup; its summary link skips select all for the first item", async () => {
+    render(<Order checkbox={{ selectAll: "All" }} radio={{ required: false }} />)
+    await userEvent.click(screen.getByRole("button", { name: "Order" }))
+    expect(links()).toEqual(["Toppings is required"])
+    await userEvent.click(screen.getByRole("link", { name: "Toppings is required" }))
+    expect(document.activeElement).toBe(screen.getByRole("checkbox", { name: "Cheese" }))
+    await userEvent.click(screen.getByRole("checkbox", { name: "All" }))
+    expect(summary()).toBeNull()
+    expect(screen.getByRole("group", { name: "Toppings" }).hasAttribute("data-invalid")).toBe(false)
+    expect(screen.queryByText("Toppings is required")).toBeNull()
+  })
+
+  test("groups: a group that unmounts drops its error, so it comes back clean", async () => {
+    function Toggled() {
+      const [shown, setShown] = useState(true)
+      return (
+        <Form>
+          <ErrorSummary />
+          {shown && (
+            <RadioGroup.Root legend="R" name="r" required>
+              <RadioGroup.Item value="a" label="A" />
+            </RadioGroup.Root>
+          )}
+          <Button type="button" onClick={() => setShown((s) => !s)}>
+            Toggle
+          </Button>
+          <Button type="submit">Send</Button>
+        </Form>
+      )
+    }
+    render(<Toggled />)
+    await userEvent.click(screen.getByRole("button", { name: "Send" }))
+    expect(links()).toEqual(["R is required"])
+    await userEvent.click(screen.getByRole("button", { name: "Toggle" }))
+    await userEvent.click(screen.getByRole("button", { name: "Toggle" }))
+    expect(screen.queryByText("R is required")).toBeNull()
+    expect(summary()).toBeNull()
+    expect(screen.getByRole("radiogroup", { name: "R" }).hasAttribute("aria-invalid")).toBe(false)
+  })
+
   test("groups: axe with group errors shown", async () => {
     render(<Order />)
     await userEvent.click(screen.getByRole("button", { name: "Order" }))

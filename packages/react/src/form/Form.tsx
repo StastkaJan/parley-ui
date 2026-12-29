@@ -101,12 +101,46 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
     [],
   )
 
-  const registerGroup = useCallback<FormContextValue["registerGroup"]>((name, root) => {
-    groups.current.set(name, root)
-    return () => {
-      if (groups.current.get(name) === root) groups.current.delete(name)
-    }
-  }, [])
+  const dropGroup = useCallback(
+    (name: string) =>
+      setGroupFailures((prev) => {
+        if (!(name in prev)) return prev
+        const { [name]: _, ...others } = prev
+        return others
+      }),
+    [],
+  )
+
+  const registerGroup = useCallback<FormContextValue["registerGroup"]>(
+    (name, root) => {
+      groups.current.set(name, root)
+      return () => {
+        if (groups.current.get(name) !== root) return
+        groups.current.delete(name)
+        dropGroup(name)
+      }
+    },
+    [dropGroup],
+  )
+
+  const recheckGroup = useCallback<FormContextValue["recheckGroup"]>(
+    (name) => {
+      const form = groups.current.get(name)?.current?.form
+      if (!form) return
+      if (groupValid(form, name)) return dropGroup(name)
+      const control = [...form.elements].find(
+        (el): el is HTMLInputElement => (el as Control).name === name && !(el as Control).validity.valid,
+      )
+      if (!control) return
+      setGroupFailures((prev) => {
+        const failure = prev[name]
+        if (!failure) return prev
+        const message = validationMessage(control, m, failure.label)
+        return message === failure.message ? prev : { ...prev, [name]: { message, label: failure.label } }
+      })
+    },
+    [m, dropGroup],
+  )
 
   const handleSubmit: FormHandler<"onSubmit"> = (event) => {
     submitter.current = { form: event.currentTarget, button: (event.nativeEvent as SubmitEvent).submitter }
@@ -134,18 +168,6 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
   const handleChange: FormHandler<"onChange"> = (event) => {
     onChange?.(event)
     const control = event.nativeEvent.target as Control
-    const failure = groupFailures[control.name]
-    if (failure) {
-      const { name } = control
-      const form = event.currentTarget
-      const { label } = failure
-      setGroupFailures(({ [name]: _, ...others }) =>
-        groupValid(form, name)
-          ? others
-          : { ...others, [name]: { message: validationMessage(control, m, label), label } },
-      )
-      return
-    }
     if (!(control.id in errors)) return
     setErrors(({ [control.id]: _, ...others }) =>
       control.validity.valid ? others : { ...others, [control.id]: validationMessage(control, m) },
@@ -176,12 +198,23 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
     const shown = submitted ? [...registered, ...unlisted].sort(byPosition).map(named) : []
     const messages = { custom, valueMissing, invalid }
     const groupErrors = Object.fromEntries(Object.entries(groupFailures).map(([n, f]) => [n, f.message]))
-    return { errors, groupErrors, register, registerGroup, shown, attempt, returnFocus, messages }
+    return {
+      errors,
+      groupErrors,
+      register,
+      registerGroup,
+      recheckGroup,
+      shown,
+      attempt,
+      returnFocus,
+      messages,
+    }
   }, [
     errors,
     groupFailures,
     register,
     registerGroup,
+    recheckGroup,
     submitted,
     registered,
     attempt,

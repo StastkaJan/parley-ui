@@ -51,7 +51,8 @@ export function CheckboxGroup({
   const id = useId()
   const root = useRef<HTMLFieldSetElement>(null)
   const errorNode = useRef<HTMLParagraphElement>(null)
-  const formError = useFormGroup(name, root, errorNode)
+  const [checked, setChecked] = useControllableState({ value, defaultValue, onChange: onValueChange })
+  const formError = useFormGroup(name, root, errorNode, checked)
   const isInvalid = invalid ?? formError !== undefined
   const errorText = isInvalid ? (error ?? formError) : undefined
   const errorId = errorText ? `${id}-error` : undefined
@@ -64,7 +65,6 @@ export function CheckboxGroup({
       ].filter(Boolean),
     ),
   ].join(" ")
-  const [checked, setChecked] = useControllableState({ value, defaultValue, onChange: onValueChange })
   useFormReset(root, checked, setChecked)
   const [items, setItems] = useState<ReadonlyMap<string, boolean>>(new Map())
   const register = useCallback((item: string, itemDisabled: boolean) => {
