@@ -1,5 +1,55 @@
 # parley-ui
 
+## 2.0.0
+
+### Major Changes
+
+- [#14](https://github.com/StastkaJan/parley-ui/pull/14) [`0f71717`](https://github.com/StastkaJan/parley-ui/commit/0f71717efa1ef94c6dbf756d69c404b735abe62c) Thanks [@StastkaJan](https://github.com/StastkaJan)! - **What:** `RadioGroup.Root` and `CheckboxGroup` take `description` and `error` props next to `legend`. The fieldset's `aria-describedby` lists your own ids, then the description, then the error; the error renders only while the group is invalid. Groups no longer read a surrounding `Field.Root`: `invalid`, `disabled` and `required` are group props only. `RadioGroup.Root` is now `role="radiogroup"` (named by its legend) with `aria-invalid` while invalid. `CheckboxGroup` puts `aria-invalid` and the error id on every checkbox, select all included, and has a new `required` prop: every item is `required` while none is checked. Radios get a generated `id` unless you pass one.
+  
+  **Why:** a Field is made for one control. Wrapping a group in one gave two ways to describe a group and only worked by special cases in both groups. Props keep CheckboxGroup flat (conventions.md §3). ARIA 1.3 allows `aria-invalid` on `radiogroup` but not on `group`, hence the radiogroup role and the per-checkbox marks.
+  
+  **How to migrate:** move `<Field.Description>` around a group into its `description` prop and `<Field.Error>` into `error`, then remove the `Field.Root` and put its `invalid`, `disabled` and `required` on the group. Replace `required` on one checkbox of a group with `required` on the `CheckboxGroup`. Tests that query a RadioGroup with `getByRole("group")` use `"radiogroup"`.
+
+- [#14](https://github.com/StastkaJan/parley-ui/pull/14) [`0f71717`](https://github.com/StastkaJan/parley-ui/commit/0f71717efa1ef94c6dbf756d69c404b735abe62c) Thanks [@StastkaJan](https://github.com/StastkaJan)! - **What:** `ContextMenu` is removed. Its trigger is now a `Menu` part, `Menu.ContextTrigger`; every other part was already `Menu`'s. The trigger class is `parley-menu-context-trigger` (was `parley-context-menu-trigger`) and its CSS moved into `menu.css`, so `parley-ui/css/context-menu.css` is gone. `ContextMenuRootProps` is gone; use `MenuRootProps`. Error messages of parts used outside a root now say "must be used inside Menu.Root".
+  
+  **Why:** `ContextMenu` was `Menu` with another trigger. One component with two trigger kinds gives one documented way to build a menu, and one size budget.
+  
+  **How to migrate:** replace `ContextMenu.Root` with `Menu.Root`, `ContextMenu.Trigger` with `Menu.ContextTrigger`, and every other `ContextMenu.X` with `Menu.X`. Rename `parley-context-menu-trigger` in your CSS to `parley-menu-context-trigger`, and drop any `parley-ui/css/context-menu.css` import (`menu.css` has the rule).
+
+- [#15](https://github.com/StastkaJan/parley-ui/pull/15) [`ff7a5d3`](https://github.com/StastkaJan/parley-ui/commit/ff7a5d3f7a26571ecbef9c1f762b73a3e73b6b87) Thanks [@StastkaJan](https://github.com/StastkaJan)! - **What:** components are styled out of the box. Each component renders its CSS, plus the shared tokens and base styles, as a React 19 `<style href precedence>` that React moves into `<head>` once per page, also during server rendering. `ParleyProvider` gets three props: `layerOrder` (the cascade layer order, default `"parley.base, parley.components"`), `injectStyles` (default `true`) and `nonce` (for a nonce-based Content Security Policy). `parley-ui/styles.css` and `parley-ui/css/*.css` still ship. Each component's size now includes its CSS (Button 1.0 → 3.0 kB gzip, of which 1.1 kB is the shared base).
+  
+  **Why:** components rendered as bare HTML until the app found and imported the stylesheet.
+  
+  **How to migrate:**
+  - Nothing to do if you import `parley-ui/styles.css` and do not use Tailwind: the injected CSS is the same, so the import can go.
+  - To keep loading the CSS file yourself (for example under a strict CSP in Next.js), wrap the app in `<ParleyProvider injectStyles={false}>`.
+  - With Tailwind CSS v4, pass `layerOrder="theme, base, parley, components, utilities"` to `ParleyProvider` and keep `@layer theme, base, parley, components, utilities;` as the first line of your CSS. Without the prop, React puts parley's layer order first and Tailwind's reset removes button backgrounds and borders.
+  - With a nonce-based `style-src`, pass the nonce to `ParleyProvider`, and on the server to React's streaming render as `nonce: { style }`. See the Getting started guide.
+
+- [#14](https://github.com/StastkaJan/parley-ui/pull/14) [`0f71717`](https://github.com/StastkaJan/parley-ui/commit/0f71717efa1ef94c6dbf756d69c404b735abe62c) Thanks [@StastkaJan](https://github.com/StastkaJan)! - **What:** `ToggleGroup.Root` is `role="toolbar"` with `aria-orientation` in both modes, and every item is a `<button>` with `aria-pressed`. Single mode no longer renders `role="radiogroup"`, `role="radio"` or `aria-checked`. The wrapper overrides Zag's roles; the vendored code is unchanged.
+  
+  **Why:** single mode allows nothing to be on, and arrow keys move focus without selecting. The radio pattern forbids both, so radio roles told screen-reader users something the widget does not do. A toolbar of toggle buttons (APG Toolbar) matches the behaviour.
+  
+  **How to migrate:** tests that query items by `radio` / `radiogroup` or read `aria-checked` use `button` / `toolbar` and `aria-pressed`. CSS on `[aria-checked]` moves to `[aria-pressed]` or `[data-state="on"]`. Use RadioGroup where real radio semantics are needed.
+
+### Minor Changes
+
+- [#14](https://github.com/StastkaJan/parley-ui/pull/14) [`0f71717`](https://github.com/StastkaJan/parley-ui/commit/0f71717efa1ef94c6dbf756d69c404b735abe62c) Thanks [@StastkaJan](https://github.com/StastkaJan)! - **What:** `Form` shows validation errors on RadioGroup and CheckboxGroup. Groups register with `Form` by `name` (a CheckboxGroup needs one). When a `required` group fails native validation on submit, `Form` marks it invalid and shows the message, named by the group's legend ("Size is required"), as the group's `error`, unless the app passes its own. `ErrorSummary` lists one entry per group, linked to its first enabled control, formatted with the same `formValidation` messages as other entries. Choosing an option or checking an item clears it; reset clears everything.
+  
+  **Why:** with groups no longer reading `Field`, this is the way a required radio or checkbox group shows its error inside a `Form`. It was planned for 1.x.
+  
+  **How to migrate:** nothing is required. Drop `invalid` and error text you set by hand for an empty required group inside `Form`.
+
+### Patch Changes
+
+- [#19](https://github.com/StastkaJan/parley-ui/pull/19) [`3dfc8b5`](https://github.com/StastkaJan/parley-ui/commit/3dfc8b5a1dee79f8d14e38afeb35f8a8b9f3f135) Thanks [@StastkaJan](https://github.com/StastkaJan)! - Internal refactor, no behaviour change: Popover, HoverCard and Tooltip share one floating content and arrow helper.
+
+- [#20](https://github.com/StastkaJan/parley-ui/pull/20) [`0a71e74`](https://github.com/StastkaJan/parley-ui/commit/0a71e747afb349b6699fd9d00d9c7d1710254dab) Thanks [@StastkaJan](https://github.com/StastkaJan)! - Internal refactor, no behaviour change: Select and Combobox share one listbox content, group and item helper.
+
+- [#17](https://github.com/StastkaJan/parley-ui/pull/17) [`aa2d172`](https://github.com/StastkaJan/parley-ui/commit/aa2d172f7addee72b4a5c3fdb377e15f56e59467) Thanks [@StastkaJan](https://github.com/StastkaJan)! - Internal refactor, no behaviour change: Checkbox, Switch and RadioGroup.Item share one label, description and id wiring helper.
+
+- [#18](https://github.com/StastkaJan/parley-ui/pull/18) [`694553a`](https://github.com/StastkaJan/parley-ui/commit/694553a9839e5d13f2697c7e34826b52dc7f95cd) Thanks [@StastkaJan](https://github.com/StastkaJan)! - Internal refactor, no behaviour change: Progress and Meter share one field wiring, accessible-name warning, percent format and label/value layout helper.
+
 ## 1.0.0
 
 ### Major Changes
