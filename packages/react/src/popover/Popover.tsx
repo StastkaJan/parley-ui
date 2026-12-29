@@ -1,7 +1,7 @@
-import { composeRefs, cx } from "@parley-ui/core/utils"
+import { cx } from "@parley-ui/core/utils"
 import type { MessageOverrides } from "@parley-ui/core/messages"
 import * as popover from "@zag-js/popover"
-import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
+import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import {
   createContext,
   use,
@@ -12,8 +12,8 @@ import {
   type ReactNode,
 } from "react"
 import { Button, type ButtonProps } from "../button"
-import { useLocale, useMessages, useTheme, Styles } from "../provider"
-import { usePresence } from "../utils/usePresence"
+import { useLocale, useMessages, Styles } from "../provider"
+import { FloatingArrow, FloatingContent } from "../utils/Floating"
 import buttonCss from "../styles/generated/button"
 import popoverCss from "../styles/generated/popover"
 
@@ -118,43 +118,20 @@ function Anchor({ className, ...rest }: ComponentProps<"div">) {
 }
 
 /** The floating panel, rendered in a portal, positioned and animated. */
-function Content({ className, ref, ...rest }: ComponentProps<"div">) {
+function Content(props: ComponentProps<"div">) {
   const api = usePopoverContext("Content")
   const { titled } = use(TitleContext)
-  const theme = useTheme()
-  const presence = usePresence({ present: api.open })
-  if (!presence.mounted) return null
-  const content = api.getContentProps()
   const labelledBy = titled
     ? api.getTitleProps().id
-    : rest["aria-label"]
+    : props["aria-label"]
       ? undefined
       : api.getTriggerProps().id
-  return (
-    <Portal>
-      <div {...api.getPositionerProps()} className="parley-popover-positioner" data-parley-theme={theme}>
-        <div
-          {...mergeProps(
-            content,
-            presence.props,
-            { className: cx("parley-popover", className), "aria-labelledby": labelledBy },
-            rest,
-          )}
-          ref={composeRefs(presence.props.ref, ref)}
-        />
-      </div>
-    </Portal>
-  )
+  return <FloatingContent aria-labelledby={labelledBy} {...props} api={api} name="popover" />
 }
 
 /** A small arrow pointing at the trigger. Place it first inside `Popover.Content`. */
-function Arrow({ className, ...rest }: ComponentProps<"div">) {
-  const api = usePopoverContext("Arrow")
-  return (
-    <div {...mergeProps(api.getArrowProps(), { className: cx("parley-popover-arrow", className) }, rest)}>
-      <div {...api.getArrowTipProps()} />
-    </div>
-  )
+function Arrow(props: ComponentProps<"div">) {
+  return <FloatingArrow {...props} api={usePopoverContext("Arrow")} name="popover" />
 }
 
 /** The popover's heading; becomes its accessible name. */
