@@ -3,7 +3,8 @@ import { Spinner } from "../spinner"
 import { Skeleton } from "."
 
 const meta = {
-  title: "Components/Skeleton",
+  title: "Feedback/Skeleton",
+  id: "components-skeleton",
   component: Skeleton,
   render: (args) => <Skeleton {...args} style={{ maxInlineSize: "20rem" }} />,
 } satisfies Meta<typeof Skeleton>

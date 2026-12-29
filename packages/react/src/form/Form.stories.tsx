@@ -47,7 +47,8 @@ function Demo() {
 }
 
 const meta = {
-  title: "Components/Form",
+  title: "Forms/Form",
+  id: "components-form",
   component: Form,
   render: () => <Demo />,
 } satisfies Meta<typeof Form>

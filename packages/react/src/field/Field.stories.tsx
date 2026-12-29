@@ -3,7 +3,8 @@ import { Input } from "../input"
 import { Field } from "."
 
 const meta = {
-  title: "Components/Field",
+  title: "Forms/Field",
+  id: "components-field",
   component: Field.Root,
   args: { invalid: false, required: false, disabled: false },
   render: (args) => (

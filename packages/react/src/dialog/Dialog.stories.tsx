@@ -6,7 +6,8 @@ import { Popover } from "../popover"
 import { Dialog } from "."
 
 const meta = {
-  title: "Components/Dialog",
+  title: "Overlays/Dialog",
+  id: "components-dialog",
   component: Dialog.Root,
   render: (args) => (
     <Dialog.Root {...args}>

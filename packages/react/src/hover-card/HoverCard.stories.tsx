@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { HoverCard } from "."
 
 const meta = {
-  title: "Components/HoverCard",
+  title: "Overlays/HoverCard",
+  id: "components-hovercard",
   component: HoverCard.Root,
   args: { placement: "bottom" },
   render: (args) => (

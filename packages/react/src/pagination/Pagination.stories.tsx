@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Pagination } from "."
 
 const meta = {
-  title: "Components/Pagination",
+  title: "Navigation/Pagination",
+  id: "components-pagination",
   component: Pagination,
   args: { count: 200, pageSize: 10 },
 } satisfies Meta<typeof Pagination>

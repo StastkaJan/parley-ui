@@ -6,7 +6,8 @@ import { Form } from "../form"
 import { NumberField } from "."
 
 const meta = {
-  title: "Components/NumberField",
+  title: "Forms/NumberField",
+  id: "components-numberfield",
   component: NumberField,
   args: { defaultValue: 30 },
   render: (args) => (

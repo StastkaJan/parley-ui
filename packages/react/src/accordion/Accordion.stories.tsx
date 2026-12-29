@@ -3,7 +3,8 @@ import { Button } from "../button"
 import { Accordion } from "."
 
 const meta = {
-  title: "Components/Accordion",
+  title: "Layout/Accordion",
+  id: "components-accordion",
   component: Accordion.Root,
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem", maxInlineSize: "32rem" }}>

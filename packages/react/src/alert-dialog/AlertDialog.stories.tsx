@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { AlertDialog } from "."
 
 const meta = {
-  title: "Components/AlertDialog",
+  title: "Overlays/AlertDialog",
+  id: "components-alertdialog",
   component: AlertDialog.Root,
   render: (args) => (
     <AlertDialog.Root {...args}>

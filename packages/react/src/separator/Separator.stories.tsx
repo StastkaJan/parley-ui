@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Separator } from "."
 
 const meta = {
-  title: "Components/Separator",
+  title: "Layout/Separator",
+  id: "components-separator",
   component: Separator,
   render: (args) => (
     <div style={{ display: "grid", gap: "0.75rem", maxInlineSize: "20rem" }}>

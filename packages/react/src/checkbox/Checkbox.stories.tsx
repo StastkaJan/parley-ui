@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Checkbox } from "."
 
 const meta = {
-  title: "Components/Checkbox",
+  title: "Forms/Checkbox",
+  id: "components-checkbox",
   component: Checkbox,
   args: { label: "Send me product updates" },
 } satisfies Meta<typeof Checkbox>

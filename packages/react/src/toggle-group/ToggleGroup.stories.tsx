@@ -3,7 +3,8 @@ import { Button } from "../button"
 import { ToggleGroup } from "."
 
 const meta = {
-  title: "Components/ToggleGroup",
+  title: "Actions/ToggleGroup",
+  id: "components-togglegroup",
   component: ToggleGroup.Root,
   args: { "aria-label": "Text alignment" },
   render: (args) => (

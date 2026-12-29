@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Button } from "."
 
 const meta = {
-  title: "Components/Button",
+  title: "Actions/Button",
+  id: "components-button",
   component: Button,
   args: { children: "Save changes" },
 } satisfies Meta<typeof Button>

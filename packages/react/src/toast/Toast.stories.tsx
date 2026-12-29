@@ -30,7 +30,8 @@ function Demo() {
 }
 
 const meta = {
-  title: "Components/Toast",
+  title: "Feedback/Toast",
+  id: "components-toast",
   component: Toaster,
   args: { toaster },
   render: () => <Demo />,

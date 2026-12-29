@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Meter } from "."
 
 const meta = {
-  title: "Components/Meter",
+  title: "Data display/Meter",
+  id: "components-meter",
   component: Meter,
   args: { label: "Storage used", value: 40, showValue: true },
   render: (args) => (

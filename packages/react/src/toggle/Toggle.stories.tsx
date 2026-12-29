@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Toggle } from "."
 
 const meta = {
-  title: "Components/Toggle",
+  title: "Actions/Toggle",
+  id: "components-toggle",
   component: Toggle,
   args: { children: "Bold" },
 } satisfies Meta<typeof Toggle>

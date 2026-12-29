@@ -3,7 +3,8 @@ import { Button } from "../button"
 import { Collapsible } from "."
 
 const meta = {
-  title: "Components/Collapsible",
+  title: "Layout/Collapsible",
+  id: "components-collapsible",
   component: Collapsible.Root,
   render: (args) => (
     <div style={{ display: "grid", gap: "1rem", justifyItems: "start", maxInlineSize: "32rem" }}>

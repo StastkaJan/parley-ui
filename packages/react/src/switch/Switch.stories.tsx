@@ -2,7 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite"
 import { Switch } from "."
 
 const meta = {
-  title: "Components/Switch",
+  title: "Forms/Switch",
+  id: "components-switch",
   component: Switch,
   args: { label: "Voice input" },
 } satisfies Meta<typeof Switch>

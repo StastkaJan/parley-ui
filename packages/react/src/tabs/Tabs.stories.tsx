@@ -4,7 +4,8 @@ import { Input } from "../input"
 import { Tabs } from "."
 
 const meta = {
-  title: "Components/Tabs",
+  title: "Navigation/Tabs",
+  id: "components-tabs",
   component: Tabs.Root,
   args: { defaultValue: "general" },
   render: (args) => (

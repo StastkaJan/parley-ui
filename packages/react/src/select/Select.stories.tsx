@@ -43,7 +43,8 @@ function MultipleExample(args: SelectRootProps<Country>) {
 }
 
 const meta = {
-  title: "Components/Select",
+  title: "Forms/Select",
+  id: "components-select",
   component: Select.Root,
   args: { items: countries },
   render: (args) => <Example {...(args as SelectRootProps<Country>)} />,

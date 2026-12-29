@@ -3,7 +3,8 @@ import { Field } from "../field"
 import { Progress } from "."
 
 const meta = {
-  title: "Components/Progress",
+  title: "Feedback/Progress",
+  id: "components-progress",
   component: Progress,
   args: { label: "Uploading report.pdf", value: 40, showValue: true },
   render: (args) => (
