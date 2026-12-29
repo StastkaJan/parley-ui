@@ -4,11 +4,13 @@ import { createRef, StrictMode, useState } from "react"
 import { describe, expect, test, vi } from "vitest"
 import { Button } from "../button"
 import { Checkbox } from "../checkbox"
+import { CheckboxGroup, type CheckboxGroupProps } from "../checkbox-group"
 import { Combobox } from "../combobox"
 import { Field } from "../field"
 import { Input } from "../input"
 import { NumberField } from "../number-field"
 import { ParleyProvider } from "../provider"
+import { RadioGroup, type RadioGroupRootProps } from "../radio-group"
 import { expectNoAxeViolations } from "../test/axe"
 import { ErrorSummary, Form, type FormProps } from "."
 
@@ -83,6 +85,32 @@ function Later({ pattern }: { pattern?: "disable" | "remount" | "fieldset" }) {
         </Button>
       </fieldset>
       {(pattern === "disable" || pattern === "fieldset") && <Button type="submit">Save draft</Button>}
+    </Form>
+  )
+}
+
+function Order({
+  radio,
+  checkbox,
+  summaryMessages,
+}: {
+  radio?: Partial<RadioGroupRootProps>
+  checkbox?: Partial<CheckboxGroupProps>
+  summaryMessages?: FormProps["messages"]
+}) {
+  return (
+    <Form onSubmit={(e) => e.preventDefault()}>
+      <ErrorSummary messages={summaryMessages} />
+      <RadioGroup.Root legend="Size" name="size" required {...radio}>
+        <RadioGroup.Item value="s" label="Small" disabled />
+        <RadioGroup.Item value="m" label="Medium" />
+        <RadioGroup.Item value="l" label="Large" />
+      </RadioGroup.Root>
+      <CheckboxGroup legend="Toppings" name="toppings" required {...checkbox}>
+        <Checkbox label="Cheese" value="cheese" />
+        <Checkbox label="Ham" value="ham" />
+      </CheckboxGroup>
+      <Button type="submit">Order</Button>
     </Form>
   )
 }
@@ -590,6 +618,98 @@ describe("Form + ErrorSummary", () => {
     await userEvent.click(screen.getByRole("button", { name: "Send" }))
     expect(summaryRef.current).toBe(screen.getByTestId("summary"))
     expect(summaryRef.current?.className).toBe("parley-error-summary s")
+  })
+
+  test("groups: a required RadioGroup and CheckboxGroup submitted empty show the error on the group, invalid, listed in the summary", async () => {
+    const onSubmit = vi.fn()
+    render(
+      <Form onSubmit={onSubmit}>
+        <ErrorSummary />
+        <RadioGroup.Root legend="Size" name="size" required>
+          <RadioGroup.Item value="m" label="Medium" />
+        </RadioGroup.Root>
+        <Button type="submit">Order</Button>
+      </Form>,
+    )
+    const size = screen.getByRole("radiogroup", { name: "Size" })
+    expect(size.hasAttribute("aria-invalid")).toBe(false)
+    await userEvent.click(screen.getByRole("button", { name: "Order" }))
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(size.getAttribute("aria-invalid")).toBe("true")
+    expect(size).toHaveAccessibleDescription("Size is required")
+    expect(links()).toEqual(["Size is required"])
+  })
+
+  test("groups: summary links go to each group's first enabled control; inline errors on the group and on every checkbox", async () => {
+    render(<Order />)
+    await userEvent.click(screen.getByRole("button", { name: "Order" }))
+    expect(links()).toEqual(["Size is required", "Toppings is required"])
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    const toppings = screen.getByRole("group", { name: "Toppings" })
+    expect(toppings).toHaveAccessibleDescription("Toppings is required")
+    for (const box of screen.getAllByRole("checkbox")) {
+      expect(box.getAttribute("aria-invalid")).toBe("true")
+      expect(box).toHaveAccessibleDescription("Toppings is required")
+    }
+    await userEvent.click(screen.getByRole("link", { name: "Size is required" }))
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Medium" }))
+    await userEvent.click(screen.getByRole("link", { name: "Toppings is required" }))
+    expect(document.activeElement).toBe(screen.getByRole("checkbox", { name: "Cheese" }))
+  })
+
+  test("groups: without a summary the first enabled control of the first invalid group gets focus", async () => {
+    render(
+      <Form>
+        <RadioGroup.Root legend="Size" name="size" required>
+          <RadioGroup.Item value="m" label="Medium" />
+          <RadioGroup.Item value="l" label="Large" />
+        </RadioGroup.Root>
+        <Button type="submit">Order</Button>
+      </Form>,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Order" }))
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "Medium" }))
+  })
+
+  test("groups: fixing a group removes its error and its link; reset clears the rest", async () => {
+    render(<Order />)
+    await userEvent.click(screen.getByRole("button", { name: "Order" }))
+    await userEvent.click(screen.getByRole("radio", { name: "Large" }))
+    expect(links()).toEqual(["Toppings is required"])
+    expect(screen.getByRole("radiogroup", { name: "Size" }).hasAttribute("aria-invalid")).toBe(false)
+    await userEvent.click(screen.getByRole("checkbox", { name: "Ham" }))
+    expect(summary()).toBeNull()
+    expect(screen.getByRole("checkbox", { name: "Cheese" }).hasAttribute("aria-invalid")).toBe(false)
+    await userEvent.click(screen.getByRole("checkbox", { name: "Ham" }))
+    await userEvent.click(screen.getByRole("button", { name: "Order" }))
+    expect(links()).toEqual(["Toppings is required"])
+    screen.getByRole("button", { name: "Order" }).closest("form")!.reset()
+    await vi.waitFor(() => expect(summary()).toBeNull())
+    expect(screen.queryByText("Toppings is required")).toBeNull()
+  })
+
+  test("groups: the app's error prop wins over the validation message; invalid={false} suppresses it; summary messages name the group by its legend", async () => {
+    const { unmount } = render(
+      <Order radio={{ error: "Pick a size for your pizza" }} checkbox={{ invalid: false }} />,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Order" }))
+    expect(links()).toEqual(["Pick a size for your pizza"])
+    expect(screen.getByRole("radiogroup", { name: "Size" })).toHaveAccessibleDescription(
+      "Pick a size for your pizza",
+    )
+    expect(screen.getByRole("group", { name: "Toppings" }).hasAttribute("data-invalid")).toBe(false)
+    unmount()
+    render(<Order summaryMessages={{ valueMissing: (l) => `${l} missing` }} />)
+    await userEvent.click(screen.getByRole("button", { name: "Order" }))
+    expect(links()).toEqual(["Size missing", "Toppings missing"])
+    expect(screen.getByRole("radiogroup", { name: "Size" })).toHaveAccessibleDescription("Size is required")
+  })
+
+  test("groups: axe with group errors shown", async () => {
+    render(<Order />)
+    await userEvent.click(screen.getByRole("button", { name: "Order" }))
+    await vi.waitFor(() => expect(document.activeElement).toBe(summary()))
+    await expectNoAxeViolations()
   })
 
   test("ErrorSummary outside Form throws", () => {

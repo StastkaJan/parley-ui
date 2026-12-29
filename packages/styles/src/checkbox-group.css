@@ -16,6 +16,23 @@
       line-height: var(--parley-line-height-tight);
     }
 
+    & [data-part="group-description"],
+    & [data-part="group-error"] {
+      margin-block: 0 var(--parley-space-2);
+      margin-inline: 0;
+      font-size: var(--parley-font-size-sm);
+      line-height: var(--parley-line-height);
+    }
+
+    & [data-part="group-description"] {
+      color: var(--parley-color-text-muted);
+    }
+
+    & [data-part="group-error"] {
+      color: var(--parley-color-danger);
+      font-weight: var(--parley-font-weight-medium);
+    }
+
     & [data-part="items"] {
       display: grid;
       gap: inherit;

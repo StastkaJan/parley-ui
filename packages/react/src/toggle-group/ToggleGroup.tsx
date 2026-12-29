@@ -19,7 +19,7 @@ function useToggleGroupContext(part: string): ToggleGroupContextValue {
 }
 
 interface ToggleGroupRootBaseProps extends Omit<ComponentProps<"div">, "defaultValue" | "dir"> {
-  /** Lets more than one item be on; otherwise the group behaves as a radio group. */
+  /** Lets more than one item be on; otherwise turning one on turns the others off, and none at all may be on. */
   multiple?: boolean | undefined
   /** Controlled values of the items that are on. `undefined` means uncontrolled. */
   value?: string[] | undefined
@@ -46,7 +46,7 @@ export type ToggleGroupRootProps = ToggleGroupRootBaseProps &
     | { "aria-labelledby": string; "aria-label"?: string | undefined }
   )
 
-/** A set of toggles with one Tab stop and arrow-key focus. */
+/** A set of toggles with one Tab stop and arrow-key focus: a `toolbar` of `aria-pressed` buttons. */
 function Root({
   multiple = false,
   value,
@@ -81,6 +81,7 @@ function Root({
       <div
         {...mergeProps(
           api.getRootProps(),
+          { role: "toolbar", "aria-orientation": orientation },
           disabled ? { tabIndex: -1 } : undefined,
           { className: cx("parley-toggle-group", className) },
           rest,
@@ -106,11 +107,13 @@ function Item({ value, disabled, className, ...rest }: ToggleGroupItemProps) {
     if (rest.id) itemIds.set(value, rest.id)
     return () => void itemIds.delete(value)
   }, [itemIds, value, rest.id])
+  const { role: _role, "aria-checked": _checked, ...itemProps } = api.getItemProps({ value, disabled })
+  const { pressed } = api.getItemState({ value, disabled })
   return (
     <button
       data-variant={variant}
       data-size={size}
-      {...mergeProps(api.getItemProps({ value, disabled }), { className }, rest)}
+      {...mergeProps(itemProps, { "aria-pressed": pressed, className }, rest)}
     />
   )
 }

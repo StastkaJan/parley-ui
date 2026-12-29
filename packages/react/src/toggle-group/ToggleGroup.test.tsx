@@ -24,15 +24,19 @@ const item = (name: string) => screen.getAllByText(name)[0]!.closest("button")!
 const expectFocus = (name: string) => vi.waitFor(() => expect(document.activeElement).toBe(item(name)))
 
 describe("ToggleGroup", () => {
-  test("single: a named radiogroup of radios, none checked by default", () => {
+  test("single: a named toolbar of aria-pressed buttons, no radio roles, none pressed by default", () => {
     render(<Align />)
-    const group = screen.getByRole("radiogroup", { name: "Alignment" })
+    const group = screen.getByRole("toolbar", { name: "Alignment" })
     expect(group.className).toBe("parley-toggle-group")
     expect(group.dataset.scope).toBe("toggle-group")
-    const radios = screen.getAllByRole("radio")
-    expect(radios.map((r) => r.getAttribute("aria-checked"))).toEqual(["false", "false", "false"])
-    expect(radios[0]!.dataset.variant).toBe("outline")
-    expect(radios[0]!.dataset.size).toBe("md")
+    expect(group.getAttribute("aria-orientation")).toBe("horizontal")
+    expect(screen.queryByRole("radiogroup")).toBeNull()
+    expect(screen.queryByRole("radio")).toBeNull()
+    const items = ["Left", "Center", "Right"].map(item)
+    expect(items.map((r) => r.getAttribute("aria-pressed"))).toEqual(["false", "false", "false"])
+    for (const r of items) expect(r.hasAttribute("aria-checked")).toBe(false)
+    expect(items[0]!.dataset.variant).toBe("outline")
+    expect(items[0]!.dataset.size).toBe("md")
   })
 
   test("keyboard: one Tab stop, arrows move with wrap, Home/End, Space/Enter toggle, Tab leaves, re-entry returns to the last item", async () => {
@@ -57,13 +61,13 @@ describe("ToggleGroup", () => {
     await expectFocus("Right")
 
     await userEvent.keyboard(" ")
-    expect(item("Right").getAttribute("aria-checked")).toBe("true")
+    expect(item("Right").getAttribute("aria-pressed")).toBe("true")
     await userEvent.keyboard("{ArrowLeft}")
     await expectFocus("Center")
-    expect(item("Right").getAttribute("aria-checked")).toBe("true")
+    expect(item("Right").getAttribute("aria-pressed")).toBe("true")
     await userEvent.keyboard("{Enter}")
-    expect(item("Center").getAttribute("aria-checked")).toBe("true")
-    expect(item("Right").getAttribute("aria-checked")).toBe("false")
+    expect(item("Center").getAttribute("aria-pressed")).toBe("true")
+    expect(item("Right").getAttribute("aria-pressed")).toBe("false")
     expect(onValueChange.mock.calls).toEqual([[["right"]], [["center"]]])
 
     await userEvent.tab()
@@ -80,7 +84,7 @@ describe("ToggleGroup", () => {
         <Align />
       </ParleyProvider>,
     )
-    expect(screen.getByRole("radiogroup").getAttribute("dir")).toBe("rtl")
+    expect(screen.getByRole("toolbar").getAttribute("dir")).toBe("rtl")
     await userEvent.tab()
     await userEvent.tab()
     await expectFocus("Left")
@@ -92,7 +96,8 @@ describe("ToggleGroup", () => {
 
   test("vertical uses Up/Down; loopFocus=false stops at the ends", async () => {
     render(<Align orientation="vertical" loopFocus={false} />)
-    expect(screen.getByRole("radiogroup").dataset.orientation).toBe("vertical")
+    expect(screen.getByRole("toolbar").dataset.orientation).toBe("vertical")
+    expect(screen.getByRole("toolbar").getAttribute("aria-orientation")).toBe("vertical")
     await userEvent.tab()
     await userEvent.tab()
     await expectFocus("Left")
@@ -146,7 +151,7 @@ describe("ToggleGroup", () => {
         </ToggleGroup.Root>
       </Wrapper>,
     )
-    expect(screen.getByRole("radiogroup").id).toBe("align")
+    expect(screen.getByRole("toolbar").id).toBe("align")
     expect(item("Left").id).toBe("align-left")
     screen.getByRole("button", { name: "Before" }).focus()
     await userEvent.tab()
@@ -159,7 +164,7 @@ describe("ToggleGroup", () => {
     await expectFocus("Center")
   })
 
-  test("multiple: a group of toggle buttons with aria-pressed (uncontrolled)", async () => {
+  test("multiple: a toolbar of toggle buttons with aria-pressed (uncontrolled)", async () => {
     const onValueChange = vi.fn()
     render(
       <ToggleGroup.Root aria-label="Style" multiple defaultValue={["bold"]} onValueChange={onValueChange}>
@@ -167,7 +172,7 @@ describe("ToggleGroup", () => {
         <ToggleGroup.Item value="italic">Italic</ToggleGroup.Item>
       </ToggleGroup.Root>,
     )
-    expect(screen.getByRole("group", { name: "Style" })).toBeTruthy()
+    expect(screen.getByRole("toolbar", { name: "Style" })).toBeTruthy()
     expect(screen.getByRole("button", { name: "Bold", pressed: true })).toBeTruthy()
     await userEvent.click(screen.getByRole("button", { name: "Italic" }))
     expect(screen.getByRole("button", { name: "Italic", pressed: true })).toBeTruthy()
@@ -182,10 +187,10 @@ describe("ToggleGroup", () => {
     const { rerender } = render(<Align value={["left"]} onValueChange={onValueChange} />)
     await userEvent.click(item("Right"))
     expect(onValueChange).toHaveBeenCalledWith(["right"])
-    expect(item("Left").getAttribute("aria-checked")).toBe("true")
+    expect(item("Left").getAttribute("aria-pressed")).toBe("true")
     rerender(<Align value={["right"]} onValueChange={onValueChange} />)
-    expect(item("Right").getAttribute("aria-checked")).toBe("true")
-    expect(item("Left").getAttribute("aria-checked")).toBe("false")
+    expect(item("Right").getAttribute("aria-pressed")).toBe("true")
+    expect(item("Left").getAttribute("aria-pressed")).toBe("false")
   })
 
   test("controlled through state", async () => {
@@ -201,7 +206,7 @@ describe("ToggleGroup", () => {
     render(<Controlled />)
     await userEvent.click(item("Left"))
     expect(screen.getByRole("status").textContent).toBe("left")
-    expect(item("Left").getAttribute("aria-checked")).toBe("true")
+    expect(item("Left").getAttribute("aria-pressed")).toBe("true")
   })
 
   test("pass-through: className, rest props and ref on root and item", () => {
@@ -225,7 +230,7 @@ describe("ToggleGroup", () => {
     const root = screen.getByTestId("root")
     expect(rootRef.current).toBe(root)
     expect(root.className).toBe("parley-toggle-group mine")
-    expect(screen.getByRole("radiogroup", { name: "Alignment" })).toBe(root)
+    expect(screen.getByRole("toolbar", { name: "Alignment" })).toBe(root)
     const it = screen.getByTestId("item")
     expect(itemRef.current).toBe(it)
     expect(it.className).toBe("it")

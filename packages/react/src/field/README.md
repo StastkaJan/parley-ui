@@ -4,7 +4,7 @@ Wraps one form control with its label, description and error, and wires their id
 
 ## When to use
 - **Use** around a single control: Input, Textarea, PasswordInput, NativeSelect, and later Select, Combobox, Slider, NumberField.
-- **Don't use** for Checkbox, Switch or a radio: they carry their own label. Group several of them with Fieldset, CheckboxGroup or RadioGroup.
+- **Don't use** for Checkbox, Switch or a radio: they carry their own label. Group several of them with Fieldset, CheckboxGroup or RadioGroup. Don't wrap a CheckboxGroup or RadioGroup in a Field: a Field is for one control, and the groups ignore it; give the group `description` and `error` instead.
 
 ## API
 `<Field.Root invalid? required? disabled? controlId?>` > `<Field.Label messages?>`, the control, `<Field.Description>`, `<Field.Error>`

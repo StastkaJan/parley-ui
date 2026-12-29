@@ -16,7 +16,6 @@ export {
   type ComboboxItemProps,
   type ComboboxRootProps,
 } from "./combobox"
-export { ContextMenu, type ContextMenuRootProps } from "./context-menu"
 export { Dialog, type DialogCloseButtonProps, type DialogContentProps, type DialogRootProps } from "./dialog"
 export { Drawer, type DrawerCloseButtonProps, type DrawerRootProps, type DrawerSide } from "./drawer"
 export { Field, useField, type FieldLabelProps, type FieldRootProps, type UseFieldProps } from "./field"

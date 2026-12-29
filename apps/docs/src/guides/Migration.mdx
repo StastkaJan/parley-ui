@@ -4,6 +4,15 @@ import { Meta } from "@storybook/addon-docs/blocks"
 
 # Migration
 
+## To 2.0
+
+1.0 was never published to npm, so 2.0 removes the old APIs right away instead of deprecating them first.
+
+- **ContextMenu is now `Menu.ContextTrigger`.** Replace `ContextMenu.Root` with `Menu.Root`, `ContextMenu.Trigger` with `Menu.ContextTrigger`, and every other `ContextMenu.*` part with the `Menu.*` part of the same name. `ContextMenuRootProps` is `MenuRootProps`. The trigger class is `parley-menu-context-trigger` (was `parley-context-menu-trigger`), and the CSS lives in `menu.css` (`parley-ui/css/context-menu.css` is gone). One `Menu.Root` takes either `Menu.Trigger` or `Menu.ContextTrigger`.
+- **RadioGroup and CheckboxGroup take `description` and `error` props** and ignore a surrounding `Field.Root`. Move `<Field.Description>` into `description`, `<Field.Error>` into `error`, and `invalid`, `disabled` and `required` from `Field.Root` onto the group. Inside `Form`, a `required` group now shows its own validation error and `ErrorSummary` entry; drop any `invalid` and error text you set by hand for an empty group. CheckboxGroup has a new `required` prop (at least one item checked), in place of `required` on one item.
+- **RadioGroup is `role="radiogroup"`** with `aria-invalid` while invalid (was a plain `group`). Tests that query `getByRole("group")` for it change to `"radiogroup"`.
+- **ToggleGroup is a `toolbar` of `aria-pressed` buttons in both modes.** Single mode no longer has `radiogroup` / `radio` roles or `aria-checked`. Tests and styles that select `[role="radio"]` or `[aria-checked]` on its items change to `button` and `[aria-pressed]`; `[data-state="on"]` is unchanged.
+
 ## To 1.0
 
 1.0 is the first published release, so there is nothing to migrate from. The `0.x` pre-releases built during phases 0–3 were not published to npm.

@@ -4,7 +4,6 @@ import { useState } from "react"
 import { describe, expect, test, vi } from "vitest"
 import { AlertDialog } from "../alert-dialog"
 import { Combobox } from "../combobox"
-import { ContextMenu } from "../context-menu"
 import { Dialog } from "../dialog"
 import { Drawer } from "../drawer"
 import { HoverCard } from "../hover-card"
@@ -264,12 +263,12 @@ describe("ParleyProvider", () => {
             <Menu.Item value="a">A</Menu.Item>
           </Menu.Content>
         </Menu.Root>
-        <ContextMenu.Root defaultOpen>
-          <ContextMenu.Trigger>Area</ContextMenu.Trigger>
-          <ContextMenu.Content>
-            <ContextMenu.Item value="b">B</ContextMenu.Item>
-          </ContextMenu.Content>
-        </ContextMenu.Root>
+        <Menu.Root defaultOpen>
+          <Menu.ContextTrigger>Area</Menu.ContextTrigger>
+          <Menu.Content>
+            <Menu.Item value="b">B</Menu.Item>
+          </Menu.Content>
+        </Menu.Root>
         <Tooltip.Root defaultOpen>
           <Tooltip.Trigger>Tooltip</Tooltip.Trigger>
           <Tooltip.Content>Tip</Tooltip.Content>

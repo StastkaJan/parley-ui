@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 import { expectNoAxeViolations, focused, gotoStory } from "./helpers"
 
-const item = (page: Page, name: string) => page.getByRole("radio", { name })
+const item = (page: Page, name: string) => page.getByRole("toolbar").getByRole("button", { name })
 
 test.describe("ToggleGroup keyboard in a real browser", () => {
   test("one Tab stop, arrows wrap, Home/End, Space/Enter toggle, Tab leaves", async ({ page }) => {
@@ -25,12 +25,12 @@ test.describe("ToggleGroup keyboard in a real browser", () => {
     await expect(item(page, "Right")).toBeFocused()
 
     await page.keyboard.press("Space")
-    await expect(item(page, "Right")).toHaveAttribute("aria-checked", "true")
+    await expect(item(page, "Right")).toHaveAttribute("aria-pressed", "true")
     await page.keyboard.press("ArrowLeft")
     await expect(item(page, "Center")).toBeFocused()
     await page.keyboard.press("Enter")
-    await expect(item(page, "Center")).toHaveAttribute("aria-checked", "true")
-    await expect(item(page, "Right")).toHaveAttribute("aria-checked", "false")
+    await expect(item(page, "Center")).toHaveAttribute("aria-pressed", "true")
+    await expect(item(page, "Right")).toHaveAttribute("aria-pressed", "false")
     await expect(focused(page)).toHaveCSS("outline-style", "solid")
     await expectNoAxeViolations(page)
 

@@ -1,5 +1,5 @@
 import type { Messages } from "@parley-ui/core/messages"
-import { createContext } from "react"
+import { createContext, type RefObject } from "react"
 
 export interface FormError {
   id: string
@@ -12,6 +12,10 @@ export interface FormError {
 export interface FormContextValue {
   /** Native validation messages by control id, set on a failed submit. */
   errors: Record<string, string>
+  /** Native validation messages by group `name` (RadioGroup, CheckboxGroup), set on a failed submit. */
+  groupErrors: Record<string, string>
+  /** A group registers its `name` and fieldset, so its controls report one error for the group. Returns the cleanup. */
+  registerGroup: (name: string, root: RefObject<HTMLFieldSetElement | null>) => () => void
   /** `Field.Error` reports its text here (`undefined` when it has none), so `ErrorSummary` can list it. */
   register: (id: string, error: Omit<FormError, "id"> | undefined) => void
   shown: FormError[]

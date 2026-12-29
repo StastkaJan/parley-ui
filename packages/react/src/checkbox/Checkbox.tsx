@@ -16,7 +16,9 @@ export interface CheckboxGroupContextValue {
   value: string[]
   name: string | undefined
   disabled: boolean
+  required: boolean
   invalid: boolean
+  errorId: string | undefined
   toggle: (value: string, checked: boolean) => void
   register: (value: string, disabled: boolean) => () => void
 }
@@ -125,11 +127,11 @@ export function Checkbox({
         value={value}
         name={inGroup ? (name ?? group.name) : name}
         disabled={isDisabled || undefined}
-        required={field.required}
+        required={(inGroup && group.required) || field.required}
         aria-labelledby={rest["aria-label"] === undefined ? labelId : undefined}
         aria-describedby={
           group
-            ? [ownDescribedBy, descriptionId].filter(Boolean).join(" ") || undefined
+            ? [ownDescribedBy, descriptionId, group.errorId].filter(Boolean).join(" ") || undefined
             : field["aria-describedby"]
         }
         aria-invalid={isInvalid || undefined}
