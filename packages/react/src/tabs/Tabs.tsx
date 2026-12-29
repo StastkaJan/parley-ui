@@ -2,7 +2,8 @@ import { cx } from "@parley-ui/core/utils"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import * as tabs from "@zag-js/tabs"
 import { createContext, use, useId, useState, type ComponentProps } from "react"
-import { useLocale } from "../provider"
+import { useLocale, Styles } from "../provider"
+import tabsCss from "../styles/generated/tabs"
 
 interface TabsContextValue {
   api: ReturnType<typeof tabs.connect>
@@ -58,9 +59,12 @@ function Root({
   })
   const api = tabs.connect(service, normalizeProps)
   return (
-    <TabsContext value={{ api, lazyMount }}>
-      <div {...mergeProps(api.getRootProps(), { className: cx("parley-tabs", className) }, rest)} />
-    </TabsContext>
+    <>
+      <Styles name="tabs" css={tabsCss} />
+      <TabsContext value={{ api, lazyMount }}>
+        <div {...mergeProps(api.getRootProps(), { className: cx("parley-tabs", className) }, rest)} />
+      </TabsContext>
+    </>
   )
 }
 

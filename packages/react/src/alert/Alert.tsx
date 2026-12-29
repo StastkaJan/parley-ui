@@ -2,7 +2,8 @@ import type { ToneOf } from "../utils"
 import { cx } from "@parley-ui/core/utils"
 import type { MessageOverrides } from "@parley-ui/core/messages"
 import type { ComponentProps, ReactNode } from "react"
-import { useMessages } from "../provider"
+import { useMessages, Styles } from "../provider"
+import alertCss from "../styles/generated/alert"
 
 type AlertTone = ToneOf<"info" | "success" | "warning" | "danger">
 
@@ -44,32 +45,35 @@ export interface AlertRootProps extends ComponentProps<"div"> {
 function Root({ tone = "info", messages, className, children, ...rest }: AlertRootProps) {
   const m = useMessages("alert", messages)
   return (
-    <div
-      data-scope="alert"
-      data-part="root"
-      data-tone={tone}
-      className={cx("parley-alert", className)}
-      {...rest}
-    >
-      <svg
+    <>
+      <Styles name="alert" css={alertCss} />
+      <div
         data-scope="alert"
-        data-part="icon"
-        viewBox="0 0 16 16"
-        aria-hidden="true"
-        focusable="false"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        data-part="root"
+        data-tone={tone}
+        className={cx("parley-alert", className)}
+        {...rest}
       >
-        {icons[tone]}
-      </svg>
-      <div data-scope="alert" data-part="content">
-        <span className="parley-visually-hidden">{m[tone]}</span>
-        {children}
+        <svg
+          data-scope="alert"
+          data-part="icon"
+          viewBox="0 0 16 16"
+          aria-hidden="true"
+          focusable="false"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {icons[tone]}
+        </svg>
+        <div data-scope="alert" data-part="content">
+          <span className="parley-visually-hidden">{m[tone]}</span>
+          {children}
+        </div>
       </div>
-    </div>
+    </>
   )
 }
 

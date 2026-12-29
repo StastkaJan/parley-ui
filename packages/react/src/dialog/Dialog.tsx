@@ -4,8 +4,10 @@ import * as dialog from "@zag-js/dialog"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, use, useId, type ComponentProps, type ReactNode } from "react"
 import { Button, type ButtonProps } from "../button"
-import { useLocale, useMessages, useTheme } from "../provider"
+import { useLocale, useMessages, useTheme, Styles } from "../provider"
 import { usePresence } from "../utils/usePresence"
+import buttonCss from "../styles/generated/button"
+import dialogCss from "../styles/generated/dialog"
 
 type DialogApi = ReturnType<typeof dialog.connect>
 const DialogContext = createContext<DialogApi | null>(null)
@@ -65,7 +67,13 @@ function Root({
     ...(finalFocus ? { finalFocusEl: finalFocus } : {}),
     dir,
   })
-  return <DialogContext value={dialog.connect(service, normalizeProps)}>{children}</DialogContext>
+  return (
+    <>
+      <Styles name="button" css={buttonCss} />
+      <Styles name="dialog" css={dialogCss} />
+      <DialogContext value={dialog.connect(service, normalizeProps)}>{children}</DialogContext>
+    </>
+  )
 }
 
 /** Opens the dialog. Takes Button props. */

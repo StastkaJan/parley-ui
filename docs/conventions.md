@@ -20,6 +20,7 @@ packages/
     provider/                   ParleyProvider (messages, locale, dir, theme scope), useMessages
     utils/                      useControllableState (exported), usePresence (exit animations, internal), useFormReset (native form reset in both modes, internal)
     test/                       test helpers (expectNoAxeViolations)
+    styles/generated/           <name>.ts minified CSS strings, written by `scripts/build-css.mjs --modules` (checked in; `pnpm check` fails when stale)
     <name>/                     <Name>.tsx, <Name>.test.tsx, <Name>.stories.tsx, README.md, index.ts
     index.ts                    public exports (snapshot-tested)
 apps/docs/                      Storybook config, MDX docs pages, Theming / i18n / Accessibility pages
@@ -92,6 +93,7 @@ Split these into parts or slots.
 ## 4. Anatomy and styling
 
 - **Root class:** `parley-<name>`.
+- **Style delivery:** the root (flat components: the component itself) renders `<Styles name="<name>" css={<name>Css} />` first, which injects the shared base and its CSS file as React 19 `<style href precedence>`. A component whose CSS file has another name renders that one; one without a CSS file renders `<Styles />` (base only). React inserts styles in render order, not in `index.css` order, so when a part also carries another file's rules (a Dialog close button is a Button, a ToggleGroup item uses `toggle.css`), the root renders that file's `<Styles>` before its own. `StyleOrder.test.tsx` checks this.
 - **Parts and state:**
   - Parts carry `data-scope="<name>"` and `data-part="<part>"`; machines produce these. Spread them before `{...rest}`, so a component built on top can override them.
   - State is shown with `data-state`, `data-disabled`, `data-invalid`… and ARIA attributes.

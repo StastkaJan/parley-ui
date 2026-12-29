@@ -1,6 +1,8 @@
 import { cx } from "@parley-ui/core/utils"
 import { createContext, use, type ComponentProps, type ToggleEvent } from "react"
 import { useControllableState } from "../utils"
+import { Styles } from "../provider"
+import collapsibleCss from "../styles/generated/collapsible"
 
 const CollapsibleContext = createContext<"open" | "closed" | null>(null)
 
@@ -42,17 +44,20 @@ function Root({
   }
   const state = current ? "open" : "closed"
   return (
-    <CollapsibleContext value={state}>
-      <details
-        data-scope="collapsible"
-        data-part="root"
-        data-state={state}
-        className={cx("parley-collapsible", className)}
-        open={current}
-        onToggle={handleToggle}
-        {...rest}
-      />
-    </CollapsibleContext>
+    <>
+      <Styles name="collapsible" css={collapsibleCss} />
+      <CollapsibleContext value={state}>
+        <details
+          data-scope="collapsible"
+          data-part="root"
+          data-state={state}
+          className={cx("parley-collapsible", className)}
+          open={current}
+          onToggle={handleToggle}
+          {...rest}
+        />
+      </CollapsibleContext>
+    </>
   )
 }
 

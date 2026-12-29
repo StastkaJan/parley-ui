@@ -11,6 +11,8 @@ import {
 } from "react"
 import { useField } from "../field"
 import { useControllableState, useFormReset } from "../utils"
+import { Styles } from "../provider"
+import checkboxCss from "../styles/generated/checkbox"
 
 export interface CheckboxGroupContextValue {
   value: string[]
@@ -108,45 +110,48 @@ export function Checkbox({
   const isInvalid = invalid ?? ((inGroup && group.invalid) || !!field["aria-invalid"])
 
   return (
-    <label
-      data-scope="checkbox"
-      data-part="root"
-      data-state={dataState}
-      data-disabled={isDisabled || undefined}
-      data-invalid={isInvalid || undefined}
-      className={cx("parley-checkbox", className)}
-      style={style}
-    >
-      <input
+    <>
+      <Styles name="checkbox" css={checkboxCss} />
+      <label
         data-scope="checkbox"
-        data-part="control"
+        data-part="root"
         data-state={dataState}
-        id={ownId ?? field.id ?? id}
-        type="checkbox"
-        checked={state === true}
-        value={value}
-        name={inGroup ? (name ?? group.name) : name}
-        disabled={isDisabled || undefined}
-        required={(inGroup && group.required) || field.required}
-        aria-labelledby={rest["aria-label"] === undefined ? labelId : undefined}
-        aria-describedby={
-          group
-            ? [ownDescribedBy, descriptionId, group.errorId].filter(Boolean).join(" ") || undefined
-            : field["aria-describedby"]
-        }
-        aria-invalid={isInvalid || undefined}
-        onChange={handleChange}
-        ref={composeRefs(ref, input)}
-        {...rest}
-      />
-      <span data-scope="checkbox" data-part="label" id={labelId}>
-        {label}
-      </span>
-      {description && (
-        <span data-scope="checkbox" data-part="description" id={descriptionId}>
-          {description}
+        data-disabled={isDisabled || undefined}
+        data-invalid={isInvalid || undefined}
+        className={cx("parley-checkbox", className)}
+        style={style}
+      >
+        <input
+          data-scope="checkbox"
+          data-part="control"
+          data-state={dataState}
+          id={ownId ?? field.id ?? id}
+          type="checkbox"
+          checked={state === true}
+          value={value}
+          name={inGroup ? (name ?? group.name) : name}
+          disabled={isDisabled || undefined}
+          required={(inGroup && group.required) || field.required}
+          aria-labelledby={rest["aria-label"] === undefined ? labelId : undefined}
+          aria-describedby={
+            group
+              ? [ownDescribedBy, descriptionId, group.errorId].filter(Boolean).join(" ") || undefined
+              : field["aria-describedby"]
+          }
+          aria-invalid={isInvalid || undefined}
+          onChange={handleChange}
+          ref={composeRefs(ref, input)}
+          {...rest}
+        />
+        <span data-scope="checkbox" data-part="label" id={labelId}>
+          {label}
         </span>
-      )}
-    </label>
+        {description && (
+          <span data-scope="checkbox" data-part="description" id={descriptionId}>
+            {description}
+          </span>
+        )}
+      </label>
+    </>
   )
 }

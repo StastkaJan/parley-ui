@@ -1,3 +1,4 @@
+import "../../packages/styles/src/index.css"
 import { cs } from "@parley-ui/core/messages"
 import { screen } from "@testing-library/dom"
 import { userEvent } from "@testing-library/user-event"

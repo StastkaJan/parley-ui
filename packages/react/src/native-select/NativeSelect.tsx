@@ -1,6 +1,8 @@
 import { cx } from "@parley-ui/core/utils"
 import type { ComponentProps } from "react"
 import { useField } from "../field"
+import { Styles } from "../provider"
+import nativeSelectCss from "../styles/generated/native-select"
 
 export interface NativeSelectProps extends Omit<ComponentProps<"select">, "size"> {
   /** Control height. */
@@ -18,15 +20,18 @@ export function NativeSelect({
 }: NativeSelectProps) {
   const field = useField({ id, "aria-describedby": describedBy, "aria-label": rest["aria-label"] })
   return (
-    <span
-      data-scope="native-select"
-      data-part="root"
-      data-size={size}
-      data-disabled={(rest.disabled ?? field.disabled) || undefined}
-      className={cx("parley-native-select", className)}
-      style={style}
-    >
-      <select data-scope="native-select" data-part="select" {...field} {...rest} />
-    </span>
+    <>
+      <Styles name="native-select" css={nativeSelectCss} />
+      <span
+        data-scope="native-select"
+        data-part="root"
+        data-size={size}
+        data-disabled={(rest.disabled ?? field.disabled) || undefined}
+        className={cx("parley-native-select", className)}
+        style={style}
+      >
+        <select data-scope="native-select" data-part="select" {...field} {...rest} />
+      </span>
+    </>
   )
 }

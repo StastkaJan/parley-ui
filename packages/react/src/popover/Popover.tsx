@@ -12,8 +12,10 @@ import {
   type ReactNode,
 } from "react"
 import { Button, type ButtonProps } from "../button"
-import { useLocale, useMessages, useTheme } from "../provider"
+import { useLocale, useMessages, useTheme, Styles } from "../provider"
 import { usePresence } from "../utils/usePresence"
+import buttonCss from "../styles/generated/button"
+import popoverCss from "../styles/generated/popover"
 
 type PopoverApi = ReturnType<typeof popover.connect>
 const PopoverContext = createContext<PopoverApi | null>(null)
@@ -93,9 +95,13 @@ function Root({
   })
   const [titled, setTitled] = useState(false)
   return (
-    <PopoverContext value={popover.connect(service, normalizeProps)}>
-      <TitleContext value={{ titled, setTitled }}>{children}</TitleContext>
-    </PopoverContext>
+    <>
+      <Styles name="button" css={buttonCss} />
+      <Styles name="popover" css={popoverCss} />
+      <PopoverContext value={popover.connect(service, normalizeProps)}>
+        <TitleContext value={{ titled, setTitled }}>{children}</TitleContext>
+      </PopoverContext>
+    </>
   )
 }
 

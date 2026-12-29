@@ -5,3 +5,4 @@ storybook-static/
 e2e/__screenshots__/
 CHANGELOG.md
 *.md
+packages/react/src/styles/generated/

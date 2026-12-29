@@ -1,4 +1,5 @@
 import { createContext, use, useMemo, type ReactNode } from "react"
+import base from "../styles/generated/base"
 import {
   mergeMessages,
   resolveMessages,
@@ -12,6 +13,8 @@ interface ParleyContextValue {
   locale: string
   dir: "ltr" | "rtl" | undefined
   theme: string | undefined
+  injectStyles: boolean
+  nonce: string | undefined
 }
 
 const ParleyContext = createContext<ParleyContextValue>({
@@ -19,6 +22,8 @@ const ParleyContext = createContext<ParleyContextValue>({
   locale: "en",
   dir: undefined,
   theme: undefined,
+  injectStyles: true,
+  nonce: undefined,
 })
 
 export interface ParleyProviderProps {
@@ -30,11 +35,26 @@ export interface ParleyProviderProps {
   dir?: "ltr" | "rtl" | undefined
   /** Sets `data-parley-theme` on the provider's `display: contents` wrapper and on the portaled overlays inside, so a CSS theme applies only inside. Inherits from an outer provider. Overlays render in the innermost theme only: put shared tokens on `:root` or repeat them in the inner theme. */
   theme?: string | undefined
+  /** Cascade layer order, declared before any parley CSS. With Tailwind CSS v4: `"theme, base, parley, components, utilities"`. Default `"parley.base, parley.components"`. */
+  layerOrder?: string | undefined
+  /** Renders each component's CSS as a React `<style>` in `<head>`. Set `false` when you import `parley-ui/styles.css` yourself. Inherits from an outer provider, default `true`. */
+  injectStyles?: boolean | undefined
+  /** CSP nonce for the injected `<style>` elements. On the server, also pass `nonce: { style }` to React's streaming render. Inherits from an outer provider. */
+  nonce?: string | undefined
   children?: ReactNode | undefined
 }
 
 /** Optional. Supplies translations, locale, direction and a theme scope to every parley component inside. */
-export function ParleyProvider({ messages, locale, dir, theme, children }: ParleyProviderProps) {
+export function ParleyProvider({
+  messages,
+  locale,
+  dir,
+  theme,
+  layerOrder = "parley.base, parley.components",
+  injectStyles,
+  nonce,
+  children,
+}: ParleyProviderProps) {
   const parent = use(ParleyContext)
   const value = useMemo<ParleyContextValue>(
     () => ({
@@ -42,11 +62,19 @@ export function ParleyProvider({ messages, locale, dir, theme, children }: Parle
       locale: locale ?? parent.locale,
       dir: dir ?? parent.dir,
       theme: theme ?? parent.theme,
+      injectStyles: injectStyles ?? parent.injectStyles,
+      nonce: nonce ?? parent.nonce,
     }),
-    [parent, messages, locale, dir, theme],
+    [parent, messages, locale, dir, theme, injectStyles, nonce],
   )
+  const layerStatement = `@layer ${layerOrder};`
   return (
     <div data-parley-theme={theme} dir={dir} style={{ display: "contents" }}>
+      {value.injectStyles && (
+        <style href="parley-layer-order" precedence="parley-order" nonce={value.nonce}>
+          {layerStatement}
+        </style>
+      )}
       <ParleyContext value={value}>{children}</ParleyContext>
     </div>
   )
@@ -70,4 +98,22 @@ export function useLocale(): { locale: string; dir: "ltr" | "rtl" | undefined } 
 /** The provider's theme name, for `data-parley-theme` on content portaled out of the provider's wrapper. */
 export function useTheme(): string | undefined {
   return use(ParleyContext).theme
+}
+
+/** The shared tokens and base CSS, plus one component's CSS, as React 19 hoisted `<style>` elements. */
+export function Styles({ name, css }: { name?: string | undefined; css?: string | undefined }) {
+  const { injectStyles, nonce } = use(ParleyContext)
+  if (!injectStyles) return null
+  return (
+    <>
+      <style href="parley-base" precedence="parley" nonce={nonce}>
+        {base}
+      </style>
+      {name && (
+        <style href={`parley-${name}`} precedence="parley" nonce={nonce}>
+          {css}
+        </style>
+      )}
+    </>
+  )
 }

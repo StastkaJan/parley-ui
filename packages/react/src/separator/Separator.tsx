@@ -1,5 +1,7 @@
 import { cx } from "@parley-ui/core/utils"
 import type { ComponentProps } from "react"
+import { Styles } from "../provider"
+import separatorCss from "../styles/generated/separator"
 
 export interface SeparatorProps extends Omit<ComponentProps<"div">, "children"> {
   /** Direction of the line. */
@@ -21,8 +23,16 @@ export function Separator({
     "data-orientation": orientation,
     className: cx("parley-separator", className),
   }
-  if (decorative) return <div {...props} role="none" {...rest} />
-  if (orientation === "vertical")
-    return <div {...props} role="separator" aria-orientation="vertical" {...rest} />
-  return <hr {...props} {...(rest as ComponentProps<"hr">)} />
+  return (
+    <>
+      <Styles name="separator" css={separatorCss} />
+      {decorative ? (
+        <div {...props} role="none" {...rest} />
+      ) : orientation === "vertical" ? (
+        <div {...props} role="separator" aria-orientation="vertical" {...rest} />
+      ) : (
+        <hr {...props} {...(rest as ComponentProps<"hr">)} />
+      )}
+    </>
+  )
 }

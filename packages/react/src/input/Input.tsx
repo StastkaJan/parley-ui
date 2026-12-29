@@ -1,6 +1,8 @@
 import { cx } from "@parley-ui/core/utils"
 import type { ComponentProps } from "react"
 import { useField } from "../field"
+import { Styles } from "../provider"
+import inputCss from "../styles/generated/input"
 
 export interface InputProps extends Omit<ComponentProps<"input">, "type" | "size"> {
   /** Text-like input types. For numbers use NumberField. */
@@ -20,14 +22,17 @@ export function Input({
 }: InputProps) {
   const field = useField({ id, "aria-describedby": describedBy, "aria-label": rest["aria-label"] })
   return (
-    <input
-      data-scope="input"
-      data-part="root"
-      data-size={size}
-      type={type}
-      {...field}
-      className={cx("parley-input", className)}
-      {...rest}
-    />
+    <>
+      <Styles name="input" css={inputCss} />
+      <input
+        data-scope="input"
+        data-part="root"
+        data-size={size}
+        type={type}
+        {...field}
+        className={cx("parley-input", className)}
+        {...rest}
+      />
+    </>
   )
 }

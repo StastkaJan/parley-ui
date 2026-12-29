@@ -1,4 +1,3 @@
-import "../../../packages/styles/src/index.css"
 import "./preview.css"
 import type { Decorator, Preview } from "@storybook/react-vite"
 import { cs, ParleyProvider } from "parley-ui"

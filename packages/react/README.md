@@ -7,9 +7,10 @@ npm install parley-ui
 ```
 
 ```tsx
-import "parley-ui/styles.css"
 import { Button } from "parley-ui"
 ```
+
+No CSS import: each component brings its own CSS through React 19 `<style>` elements. To load `parley-ui/styles.css` yourself instead, wrap the app in `<ParleyProvider injectStyles={false}>`. Tailwind CSS v4, Content Security Policy: see the Getting started guide.
 
 Docs, accessibility test results and the changelog: https://github.com/StastkaJan/parley-ui
 

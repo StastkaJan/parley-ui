@@ -106,7 +106,13 @@ const files = execFileSync(
   { cwd: root, encoding: "utf8" },
 )
   .split("\n")
-  .filter((f) => f && !unbuiltTierDDrafts.some((draft) => f.startsWith(draft)) && !f.includes("/vendor/"))
+  .filter(
+    (f) =>
+      f &&
+      !unbuiltTierDDrafts.some((draft) => f.startsWith(draft)) &&
+      !f.includes("/vendor/") &&
+      !f.includes("/styles/generated/"),
+  )
 
 const problems = new Set()
 for (const file of files) {

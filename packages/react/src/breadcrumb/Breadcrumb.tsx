@@ -1,7 +1,8 @@
 import { cx, safeUrl } from "@parley-ui/core/utils"
 import type { MessageOverrides } from "@parley-ui/core/messages"
 import { createContext, use, type ComponentProps } from "react"
-import { useMessages } from "../provider"
+import { useMessages, Styles } from "../provider"
+import breadcrumbCss from "../styles/generated/breadcrumb"
 
 const BreadcrumbContext = createContext(false)
 
@@ -18,19 +19,22 @@ export interface BreadcrumbRootProps extends ComponentProps<"nav"> {
 function Root({ messages, className, children, ...rest }: BreadcrumbRootProps) {
   const m = useMessages("breadcrumb", messages)
   return (
-    <BreadcrumbContext value>
-      <nav
-        data-scope="breadcrumb"
-        data-part="root"
-        aria-label={m.label}
-        className={cx("parley-breadcrumb", className)}
-        {...rest}
-      >
-        <ol data-scope="breadcrumb" data-part="list">
-          {children}
-        </ol>
-      </nav>
-    </BreadcrumbContext>
+    <>
+      <Styles name="breadcrumb" css={breadcrumbCss} />
+      <BreadcrumbContext value>
+        <nav
+          data-scope="breadcrumb"
+          data-part="root"
+          aria-label={m.label}
+          className={cx("parley-breadcrumb", className)}
+          {...rest}
+        >
+          <ol data-scope="breadcrumb" data-part="list">
+            {children}
+          </ol>
+        </nav>
+      </BreadcrumbContext>
+    </>
   )
 }
 

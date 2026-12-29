@@ -10,6 +10,8 @@ import {
   type ComponentProps,
   type RefObject,
 } from "react"
+import { Styles } from "../provider"
+import avatarCss from "../styles/generated/avatar"
 
 interface AvatarContextValue {
   api: ReturnType<typeof avatar.connect>
@@ -47,13 +49,16 @@ function Root({ size = "md", shape = "circle", onStatusChange, className, ...res
   })
   const api = avatar.connect(service, normalizeProps)
   return (
-    <AvatarContext value={{ api, imageIdRef }}>
-      <span
-        data-size={size}
-        data-shape={shape}
-        {...mergeProps(api.getRootProps(), { className: cx("parley-avatar", className) }, rest)}
-      />
-    </AvatarContext>
+    <>
+      <Styles name="avatar" css={avatarCss} />
+      <AvatarContext value={{ api, imageIdRef }}>
+        <span
+          data-size={size}
+          data-shape={shape}
+          {...mergeProps(api.getRootProps(), { className: cx("parley-avatar", className) }, rest)}
+        />
+      </AvatarContext>
+    </>
   )
 }
 

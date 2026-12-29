@@ -3,8 +3,9 @@ import * as hoverCard from "@zag-js/hover-card"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, use, useId, type ComponentProps, type ReactNode } from "react"
 import type { Placement } from "../popover"
-import { useLocale, useTheme } from "../provider"
+import { useLocale, useTheme, Styles } from "../provider"
 import { usePresence } from "../utils/usePresence"
+import hoverCardCss from "../styles/generated/hover-card"
 
 type HoverCardApi = ReturnType<typeof hoverCard.connect>
 const HoverCardContext = createContext<HoverCardApi | null>(null)
@@ -52,7 +53,12 @@ function Root({
     positioning: { placement },
     dir,
   })
-  return <HoverCardContext value={hoverCard.connect(service, normalizeProps)}>{children}</HoverCardContext>
+  return (
+    <>
+      <Styles name="hover-card" css={hoverCardCss} />
+      <HoverCardContext value={hoverCard.connect(service, normalizeProps)}>{children}</HoverCardContext>
+    </>
+  )
 }
 
 /** The link the card previews. Takes anchor props; `href` must be http, https, mailto or relative. */

@@ -2,7 +2,8 @@ import { cx } from "@parley-ui/core/utils"
 import * as accordion from "@zag-js/accordion"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import { createContext, use, useId, type ComponentProps } from "react"
-import { useLocale } from "../provider"
+import { useLocale, Styles } from "../provider"
+import accordionCss from "../styles/generated/accordion"
 
 interface AccordionContextValue {
   api: ReturnType<typeof accordion.connect>
@@ -67,9 +68,12 @@ function Root({
   })
   const api = accordion.connect(service, normalizeProps)
   return (
-    <AccordionContext value={{ api, headingLevel, locked: !multiple && !collapsible }}>
-      <div {...mergeProps(api.getRootProps(), { className: cx("parley-accordion", className) }, rest)} />
-    </AccordionContext>
+    <>
+      <Styles name="accordion" css={accordionCss} />
+      <AccordionContext value={{ api, headingLevel, locked: !multiple && !collapsible }}>
+        <div {...mergeProps(api.getRootProps(), { className: cx("parley-accordion", className) }, rest)} />
+      </AccordionContext>
+    </>
   )
 }
 

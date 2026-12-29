@@ -1,5 +1,7 @@
 import { cx } from "@parley-ui/core/utils"
 import type { ComponentProps } from "react"
+import { Styles } from "../provider"
+import cardCss from "../styles/generated/card"
 
 export interface CardRootProps extends ComponentProps<"div"> {
   /** Surface style. */
@@ -9,13 +11,16 @@ export interface CardRootProps extends ComponentProps<"div"> {
 /** A surface that groups content about one subject. Not interactive. */
 function Root({ variant = "outline", className, ...rest }: CardRootProps) {
   return (
-    <div
-      data-scope="card"
-      data-part="root"
-      data-variant={variant}
-      className={cx("parley-card", className)}
-      {...rest}
-    />
+    <>
+      <Styles name="card" css={cardCss} />
+      <div
+        data-scope="card"
+        data-part="root"
+        data-variant={variant}
+        className={cx("parley-card", className)}
+        {...rest}
+      />
+    </>
   )
 }
 
