@@ -101,3 +101,92 @@ export const InDialog: Story = {
     </Dialog.Root>
   ),
 }
+
+const area = {
+  display: "grid",
+  placeItems: "center",
+  inlineSize: "24rem",
+  blockSize: "12rem",
+  margin: "2rem",
+  border: "1px dashed currentColor",
+}
+
+const openAtCenter: Story["play"] = async ({ canvasElement }) => {
+  const el = canvasElement.querySelector<HTMLElement>("[data-part='context-trigger']")!
+  const box = el.getBoundingClientRect()
+  const init = { bubbles: true, cancelable: true, clientX: box.left + 32, clientY: box.top + 32 }
+  el.dispatchEvent(new MouseEvent("contextmenu", init))
+}
+
+const contextRender: Story["render"] = (args) => (
+  <Menu.Root {...args}>
+    <Menu.ContextTrigger style={area} tabIndex={0} role="group" aria-labelledby="context-hint">
+      <p id="context-hint">Right-click here, long-press, or focus and press Shift+F10</p>
+    </Menu.ContextTrigger>
+    <Menu.Content>
+      <Menu.Item value="cut">Cut</Menu.Item>
+      <Menu.Item value="copy">Copy</Menu.Item>
+      <Menu.Item value="paste" disabled>
+        Paste
+      </Menu.Item>
+      <Menu.Separator />
+      <Menu.Root>
+        <Menu.TriggerItem>Arrange</Menu.TriggerItem>
+        <Menu.Content>
+          <Menu.Item value="front">Bring to front</Menu.Item>
+          <Menu.Item value="back">Send to back</Menu.Item>
+        </Menu.Content>
+      </Menu.Root>
+      <Menu.Separator />
+      <Menu.Item value="delete" tone="danger">
+        Delete
+      </Menu.Item>
+    </Menu.Content>
+  </Menu.Root>
+)
+
+export const ContextMenu: Story = { render: contextRender }
+export const ContextMenuOpen: Story = { render: contextRender, play: openAtCenter }
+export const ContextMenuOpenDark: Story = {
+  render: contextRender,
+  play: openAtCenter,
+  globals: { scheme: "dark" },
+}
+export const ContextMenuOpenRightToLeft: Story = {
+  render: contextRender,
+  play: openAtCenter,
+  globals: { dir: "rtl" },
+}
+export const ContextMenuWithSubmenu: Story = {
+  render: contextRender,
+  play: async (context) => {
+    await openAtCenter(context)
+    await new Promise(requestAnimationFrame)
+    const item = document.querySelector<HTMLElement>("[data-part='trigger-item']")!
+    item.click()
+  },
+}
+export const ContextMenuCheckboxAndRadio: Story = {
+  args: { closeOnSelect: false },
+  play: openAtCenter,
+  render: (args) => (
+    <Menu.Root {...args}>
+      <Menu.ContextTrigger style={area} tabIndex={0} role="group" aria-labelledby="context-hint">
+        <p id="context-hint">Right-click here</p>
+      </Menu.ContextTrigger>
+      <Menu.Content>
+        <Menu.CheckboxItem value="rulers" defaultChecked>
+          Rulers
+        </Menu.CheckboxItem>
+        <Menu.CheckboxItem value="guides">Guides</Menu.CheckboxItem>
+        <Menu.Separator />
+        <Menu.RadioGroup defaultValue="100">
+          <Menu.GroupLabel>Zoom</Menu.GroupLabel>
+          <Menu.RadioItem value="50">50%</Menu.RadioItem>
+          <Menu.RadioItem value="100">100%</Menu.RadioItem>
+          <Menu.RadioItem value="200">200%</Menu.RadioItem>
+        </Menu.RadioGroup>
+      </Menu.Content>
+    </Menu.Root>
+  ),
+}

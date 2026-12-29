@@ -1,6 +1,15 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
 import { resolveMessages, type MessageOverrides, type Messages } from "@parley-ui/core/messages"
-import { use, useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from "react"
+import {
+  use,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type RefObject,
+} from "react"
 import { useMessages } from "../provider"
 import { FormContext, type FormContextValue, type FormError } from "./context"
 
@@ -30,10 +39,28 @@ function labelText(control: Control): string {
 const byPosition = (a: FormError, b: FormError) =>
   a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
 
-function validationMessage(control: Control, m: Messages["formValidation"]): string {
-  if (control.validity.customError) return control.validationMessage
-  const label = labelText(control)
-  return control.validity.valueMissing ? m.valueMissing(label) : m.invalid(label)
+function validationKind(control: Control): "custom" | "valueMissing" | "invalid" {
+  const { customError, valueMissing } = control.validity
+  return customError ? "custom" : valueMissing ? "valueMissing" : "invalid"
+}
+
+function validationMessage(
+  control: Control,
+  m: Messages["formValidation"],
+  label = labelText(control),
+): string {
+  const kind = validationKind(control)
+  return kind === "custom" ? control.validationMessage : m[kind](label)
+}
+
+type Groups = Map<string, RefObject<HTMLFieldSetElement | null>>
+
+const legendText = (groups: Groups, name: string) =>
+  visibleText(groups.get(name)?.current?.querySelector(":scope > legend"))
+
+function groupValid(form: HTMLFormElement, name: string): boolean {
+  const controls = [...form.elements].filter((el): el is HTMLInputElement => (el as Control).name === name)
+  return controls.some((c) => c.checked) || controls.every((c) => c.validity.valid)
 }
 
 export interface FormProps extends ComponentProps<"form"> {
@@ -45,6 +72,8 @@ export interface FormProps extends ComponentProps<"form"> {
 export function Form({ messages, onSubmit, onChange, onReset, className, ...rest }: FormProps) {
   const m = useMessages("formValidation", messages)
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [groupFailures, setGroupFailures] = useState<Record<string, { message: string; label: string }>>({})
+  const groups = useRef<Groups>(new Map())
   const [registered, setRegistered] = useState<FormError[]>([])
   const [submitted, setSubmitted] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -72,17 +101,63 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
     [],
   )
 
+  const dropGroup = useCallback(
+    (name: string) =>
+      setGroupFailures((prev) => {
+        if (!(name in prev)) return prev
+        const { [name]: _, ...others } = prev
+        return others
+      }),
+    [],
+  )
+
+  const registerGroup = useCallback<FormContextValue["registerGroup"]>(
+    (name, root) => {
+      groups.current.set(name, root)
+      return () => {
+        if (groups.current.get(name) !== root) return
+        groups.current.delete(name)
+        dropGroup(name)
+      }
+    },
+    [dropGroup],
+  )
+
+  const recheckGroup = useCallback<FormContextValue["recheckGroup"]>(
+    (name) => {
+      const form = groups.current.get(name)?.current?.form
+      if (!form) return
+      if (groupValid(form, name)) return dropGroup(name)
+      const control = [...form.elements].find(
+        (el): el is HTMLInputElement => (el as Control).name === name && !(el as Control).validity.valid,
+      )
+      if (!control) return
+      setGroupFailures((prev) => {
+        const failure = prev[name]
+        if (!failure) return prev
+        const message = validationMessage(control, m, failure.label)
+        return message === failure.message ? prev : { ...prev, [name]: { message, label: failure.label } }
+      })
+    },
+    [m, dropGroup],
+  )
+
   const handleSubmit: FormHandler<"onSubmit"> = (event) => {
     submitter.current = { form: event.currentTarget, button: (event.nativeEvent as SubmitEvent).submitter }
     const found: Record<string, string> = {}
+    const foundGroups: typeof groupFailures = {}
     let first: Control | undefined
     for (const el of event.currentTarget.elements) {
       const control = el as Control
       if (!control.willValidate || control.checkValidity()) continue
       first ??= control
-      if (control.id) found[control.id] = validationMessage(control, m)
+      if (groups.current.has(control.name)) {
+        const label = legendText(groups.current, control.name)
+        foundGroups[control.name] ??= { message: validationMessage(control, m, label), label }
+      } else if (control.id) found[control.id] = validationMessage(control, m)
     }
     setErrors(found)
+    setGroupFailures(foundGroups)
     setSubmitted(true)
     setAttempt((n) => n + 1)
     if (!first) return onSubmit?.(event)
@@ -102,6 +177,7 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
   const handleReset: FormHandler<"onReset"> = (event) => {
     onReset?.(event)
     setErrors({})
+    setGroupFailures({})
     setSubmitted(false)
   }
 
@@ -113,15 +189,40 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
     })
     const named = (error: FormError): FormError => {
       const control = document.getElementById(error.id) as Control | null
-      if (!control?.validity || error.message !== errors[error.id]) return error
-      const { customError, valueMissing: missing } = control.validity
-      const kind = customError ? "custom" : missing ? "valueMissing" : "invalid"
-      return { ...error, native: { kind, label: labelText(control) } }
+      if (!control?.validity) return error
+      const group = groupFailures[control.name]
+      if (error.message !== (group ? group.message : errors[error.id])) return error
+      const label = group ? group.label : labelText(control)
+      return { ...error, native: { kind: validationKind(control), label } }
     }
     const shown = submitted ? [...registered, ...unlisted].sort(byPosition).map(named) : []
     const messages = { custom, valueMissing, invalid }
-    return { errors, register, shown, attempt, returnFocus, messages }
-  }, [errors, register, submitted, registered, attempt, custom, valueMissing, invalid, returnFocus])
+    const groupErrors = Object.fromEntries(Object.entries(groupFailures).map(([n, f]) => [n, f.message]))
+    return {
+      errors,
+      groupErrors,
+      register,
+      registerGroup,
+      recheckGroup,
+      shown,
+      attempt,
+      returnFocus,
+      messages,
+    }
+  }, [
+    errors,
+    groupFailures,
+    register,
+    registerGroup,
+    recheckGroup,
+    submitted,
+    registered,
+    attempt,
+    custom,
+    valueMissing,
+    invalid,
+    returnFocus,
+  ])
 
   return (
     <FormContext value={value}>

@@ -120,7 +120,7 @@ C4Container
 
 **Size budgets.** Gzipped JS for a single named import, including the shared core it pulls in (paid once per page). Measured in phase 0 (2026-12-18, `.size-limit.js` probes on the vendored 1.49.4 code): a native component 0.3 kB, the smallest machine (Avatar) 5.7 kB, Dialog 18.5 kB, Combobox 32.6 kB (it includes `@floating-ui/dom`). The starting caps were 3 / 10 / 20 kB; machines alone exceed the last two, so the caps are set from the measurements plus about 15 % headroom:
 - native or plain-markup component (Button, Switch): ≤ 3 kB
-- simple machine (Avatar, ToggleGroup, Accordion, Pagination): ≤ 8 kB
+- simple machine (Avatar, ToggleGroup, Accordion, Pagination): ≤ 8 kB; ToggleGroup ≤ 8.5 kB since 2.0 (7.99 kB before, 8.03 kB with the toolbar roles that replace Zag's radio roles)
 - machine that tracks the DOM or formats numbers (Tabs, ScrollArea, Slider, NumberField): ≤ 16 kB. Measured in phase 3: Tabs 10.1 kB, ScrollArea 10.9 kB (resize and scroll observers), Slider 14.0 kB (pointer tracking), NumberField 14.8 kB (includes `@internationalized/number`)
 - overlay without positioning (Dialog, AlertDialog, Toast): ≤ 22 kB
 - positioned or swipeable overlay (Popover, Menu, ContextMenu, Tooltip, HoverCard, Drawer): ≤ 36 kB. Measured in phase 2: Popover 31.7 kB (Floating UI, focus trap, scroll lock), Menu 34.3 kB, Drawer 29.9 kB (swipe and snap points), Tooltip 22.1 kB
@@ -151,7 +151,7 @@ Tiers decide the order. Each component starts with its README (API, anatomy, key
 | Tier | Components | Source |
 |---|---|---|
 | **A: actions, form, display** | Button, Toggle, ToggleGroup, Field (Label, Description, Error), Fieldset, Input, Textarea, PasswordInput, Checkbox, CheckboxGroup, RadioGroup, Switch, NativeSelect, Separator, Avatar, Badge, Card, Spinner, Skeleton, Kbd, VisuallyHidden, Alert | Native or plain markup per conventions.md §2; machines for ToggleGroup and Avatar |
-| **B: overlays** | Dialog, AlertDialog, Drawer, Popover, Tooltip, HoverCard, Menu, ContextMenu, Toast | Zag: dialog, popover, tooltip, hover-card, menu, toast, presence, dismissable, focus-trap |
+| **B: overlays** | Dialog, AlertDialog, Drawer, Popover, Tooltip, HoverCard, Menu (ContextMenu folded into `Menu.ContextTrigger` in 2.0), Toast | Zag: dialog, popover, tooltip, hover-card, menu, toast, presence, dismissable, focus-trap |
 | **C: selection, navigation, structure** | Combobox, Select (custom listbox), Slider, NumberField, Tabs, Accordion, Collapsible, Progress, Meter, Pagination, Breadcrumb, ScrollArea, Form + ErrorSummary, Table (styled HTML) | Zag: combobox, select, slider, number-input, tabs, accordion, collapsible, pagination, scroll-area |
 | **D: advanced (1.x)** | DatePicker + Calendar, FileUpload, TagsInput, PinInput, TreeView, NavigationMenu, Menubar, Splitter, Toolbar | Zag; Toolbar has no Zag machine (checked 1.49.4), so it needs an ADR before work starts |
 | **Chat module** | MessageList, Message, Composer, MessageActions, Suggestions, Reasoning, ToolCall, Sources, CodeBlock, Attachments, VoiceButton, AudioVisualizer, Transcript | chat-module.md |

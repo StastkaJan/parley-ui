@@ -36,7 +36,7 @@ e2e/                            Playwright specs
 |---|---|---|
 | **Plain markup** | No interactive behaviour (may wire ids through React context) | Card, Badge, Kbd, Spinner, Skeleton, Alert, VisuallyHidden, Field (Label, Description, Error), Fieldset, Table, Breadcrumb |
 | **Native element** | The platform covers keyboard, focus and semantics | Button, Toggle (`aria-pressed`), Input, Textarea, PasswordInput, Checkbox, CheckboxGroup (`<fieldset>`), RadioGroup (native radios), Switch (`<input type="checkbox" role="switch">`), NativeSelect (`<select>`), Collapsible (`<details>`), Progress, Meter, Separator |
-| **Zag machine** | Exactly these | Avatar, ToggleGroup, Dialog, AlertDialog, Drawer, Popover, Tooltip, HoverCard, Menu, ContextMenu, Toast, Combobox, Select (custom listbox), Slider, NumberField, Tabs, Accordion, Pagination, ScrollArea; Tier D per plan §6 |
+| **Zag machine** | Exactly these | Avatar, ToggleGroup, Dialog, AlertDialog, Drawer, Popover, Tooltip, HoverCard, Menu (with `ContextTrigger`), Toast, Combobox, Select (custom listbox), Slider, NumberField, Tabs, Accordion, Pagination, ScrollArea; Tier D per plan §6 |
 
 A component not in this table needs its row added (owner OK) before work starts. `NativeSelect` and `Select` are two separate components on purpose: use `NativeSelect` for plain forms and mobile, `Select` when options need custom rendering.
 
@@ -54,6 +54,9 @@ A component not in this table needs its row added (owner OK) before work starts.
 - **Description order:** one order everywhere: the control's own `aria-describedby` ids first, then the Field's description and error (`useField` joins them and drops duplicates). A visible `Field.Label` names the control over a root `aria-label`.
 - State the rule in the component README ("Wrapper rule").
 - **Groups:** RadioGroup is compound (`RadioGroup.Root` + `RadioGroup.Item`) and CheckboxGroup is flat (`CheckboxGroup` around plain `Checkbox`es) on purpose: a Checkbox stands alone and is reused inside the group, while a radio only exists inside a group.
+  - Both take `description` and `error` props next to `legend`; the fieldset's `aria-describedby` lists own ids, then description, then error, and the error renders only while `invalid`. `invalid`, `disabled` and `required` are group props: groups don't read a surrounding `Field`, which is for one control. Fieldset keeps its parts for mixed controls.
+  - `aria-invalid` goes where ARIA allows it: on the `role="radiogroup"` fieldset of RadioGroup, and on every checkbox of CheckboxGroup (not on role `group`), with the error id.
+  - Inside `Form`, groups register by `name`: a required group that fails on submit gets the validation message as its error and one `ErrorSummary` entry, linked to its first enabled control.
 - **Stateful props** come as a trio: `value` / `defaultValue` / `onValueChange`, or `open` / `defaultOpen` / `onOpenChange`, `checked` / …. `undefined` means uncontrolled.
 - **Events:**
   - Change handlers are named `on<Thing>Change` and receive the new value only (Select and Combobox also pass the picked items). A details argument may be added later; that is not a breaking change.
@@ -73,7 +76,7 @@ A component not in this table needs its row added (owner OK) before work starts.
     | Meter (computed from `low` / `high` / `optimum`, not a prop) | `success`, `warning`, `danger` | none |
 
   - `tone` is a colour role and says `danger` (Alert, Badge, Button, Menu). A toast's `type` says what happened (`info | success | warning | error | loading`, as in the toast APIs people know), so `toaster.error()` and `data-type="error"` stay, and an `error` toast renders in the danger tone. The split is deliberate: a kind of event is not renamed to match a colour.
-- **`invalid`** on a form control defaults to the surrounding `Field`; an explicit prop wins. `invalid={false}` suppresses the invalid marks (`aria-invalid`, `data-invalid`); native validity still blocks submit and the message stays described.
+- **`invalid`** on a form control defaults to the surrounding `Field` (groups: to `Form`); an explicit prop wins. `invalid={false}` suppresses the invalid marks (`aria-invalid`, `data-invalid`); native validity still blocks submit and the message stays described.
 - **Ids** come from `useId()` and can be overridden with an `id` prop. Exception: `Toaster` takes no `id`, because the toast machine finds its region by its own id (Alt+T).
 - **JSDoc:** every exported component and prop gets one line of JSDoc (Storybook shows it).
 - **Source of truth for the API:** the README is the design until the code exists. After that, the TypeScript types + JSDoc are the truth, the MDX page renders them (`<ArgTypes>`), and the README keeps behaviour, keyboard and anatomy only.

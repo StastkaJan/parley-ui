@@ -19,7 +19,7 @@ const RadioContext = createContext<{ value: string | null; setValue: (value: str
 
 function useMenuContext(part: string): MenuContextValue {
   const ctx = use(MenuContext)
-  if (!ctx) throw new Error(`Menu.${part} must be used inside Menu.Root or ContextMenu.Root`)
+  if (!ctx) throw new Error(`Menu.${part} must be used inside Menu.Root`)
   return ctx
 }
 
@@ -309,24 +309,25 @@ function Separator({ className, ...rest }: ComponentProps<"div">) {
   )
 }
 
-/** Opens the menu from a right-click, a long press or Shift+F10 inside this area. */
+/** Opens the menu from a right-click, a long press or Shift+F10 inside this area. Use it instead of `Menu.Trigger`, one trigger kind per `Menu.Root`. */
 function ContextTrigger({ className, ...rest }: ComponentProps<"div">) {
-  const ctx = use(MenuContext)
-  if (!ctx) throw new Error("ContextMenu.Trigger must be used inside ContextMenu.Root")
+  const { api } = useMenuContext("ContextTrigger")
   return (
     <div
       {...mergeProps(
-        ctx.api.getContextTriggerProps(),
-        { className: cx("parley-context-menu-trigger", className) },
+        api.getContextTriggerProps(),
+        { className: cx("parley-menu-context-trigger", className) },
         rest,
       )}
     />
   )
 }
 
-/** Parts shared by `Menu` and `ContextMenu`. */
-export const menuParts = {
+/** A menu of actions (APG menu button), opened from a button (`Trigger`) or by right-click on an area (`ContextTrigger`): `Root`, `Trigger`, `ContextTrigger`, `Content`, `Item`, `TriggerItem`, `CheckboxItem`, `RadioGroup`, `RadioItem`, `Group`, `GroupLabel`, `Separator`. */
+export const Menu = {
   Root,
+  Trigger,
+  ContextTrigger,
   Content,
   Item,
   TriggerItem,
@@ -337,8 +338,3 @@ export const menuParts = {
   GroupLabel,
   Separator,
 }
-
-export { ContextTrigger }
-
-/** A menu button with a list of actions (APG menu button): `Root`, `Trigger`, `Content`, `Item`, `TriggerItem`, `CheckboxItem`, `RadioGroup`, `RadioItem`, `Group`, `GroupLabel`, `Separator`. */
-export const Menu = { ...menuParts, Trigger }

@@ -140,4 +140,13 @@
       scale: 0.96;
     }
   }
+
+  .parley-menu-context-trigger {
+    border-radius: var(--parley-radius-md);
+
+    &:focus-visible {
+      outline: var(--parley-ring-width) solid var(--parley-color-ring);
+      outline-offset: var(--parley-ring-offset);
+    }
+  }
 }

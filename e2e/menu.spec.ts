@@ -128,9 +128,9 @@ test.describe("Menu", () => {
   })
 })
 
-test.describe("ContextMenu", () => {
+test.describe("Menu.ContextTrigger", () => {
   test("right-click opens at the pointer; Escape returns focus; axe open", async ({ page }) => {
-    await gotoStory(page, "components-contextmenu--default")
+    await gotoStory(page, "components-menu--context-menu")
     const area = page.getByRole("group")
     const box = (await area.boundingBox())!
     await area.focus()
@@ -154,7 +154,7 @@ test.describe("ContextMenu", () => {
       browserName !== "chromium",
       "Playwright does not fire contextmenu from the keyboard in Firefox or WebKit",
     )
-    await gotoStory(page, "components-contextmenu--default")
+    await gotoStory(page, "components-menu--context-menu")
     const area = page.getByRole("group")
     await area.focus()
     await page.keyboard.press("Shift+F10")

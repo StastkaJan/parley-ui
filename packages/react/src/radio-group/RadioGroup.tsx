@@ -1,6 +1,6 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
 import { createContext, use, useId, useMemo, useRef, type ComponentProps, type ReactNode } from "react"
-import { useField } from "../field"
+import { useFormGroup } from "../form/group"
 import { useControllableState, useFormReset } from "../utils"
 
 interface RadioGroupContextValue {
@@ -23,6 +23,10 @@ function useRadioGroupContext(part: string): RadioGroupContextValue {
 export interface RadioGroupRootProps extends Omit<ComponentProps<"fieldset">, "defaultValue" | "onChange"> {
   /** Visible group name, rendered as the `<legend>`. */
   legend: ReactNode
+  /** Hint for the whole group, under the legend, linked with `aria-describedby`. */
+  description?: ReactNode | undefined
+  /** Error text for the whole group, linked with `aria-describedby`. Rendered only while the group is invalid. Inside `Form`, it replaces the native validation message. */
+  error?: ReactNode | undefined
   /** Controlled selected value. `null` means nothing is selected. */
   value?: string | null | undefined
   /** Starting value when uncontrolled. */
@@ -33,24 +37,26 @@ export interface RadioGroupRootProps extends Omit<ComponentProps<"fieldset">, "d
   name?: string | undefined
   /** Layout direction. Arrow keys work in both directions either way. */
   orientation?: "vertical" | "horizontal" | undefined
-  /** Disables every option. Defaults to the surrounding `Field`. */
+  /** Disables every option. */
   disabled?: boolean | undefined
-  /** One option must be chosen before the form submits (native validation). Defaults to the surrounding `Field`. */
+  /** One option must be chosen before the form submits (native validation). */
   required?: boolean | undefined
-  /** Shows the invalid style. Defaults to the surrounding `Field`. Outside a `Field`, link the error text with `aria-describedby` on the Root so it is announced. */
+  /** Marks the group `aria-invalid`, shows the invalid style and the `error`. Inside `Form`, a failed submit sets it until an option is chosen; an explicit value wins. */
   invalid?: boolean | undefined
 }
 
 /** Pick exactly one of a few visible options: native radios in a `<fieldset>`. */
 function Root({
   legend,
+  description,
+  error,
   value,
   defaultValue = null,
   onValueChange,
   name,
   orientation = "vertical",
-  disabled,
-  required,
+  disabled = false,
+  required = false,
   invalid,
   className,
   children,
@@ -58,45 +64,67 @@ function Root({
   "aria-describedby": ownDescribedBy,
   ...rest
 }: RadioGroupRootProps) {
-  const field = useField({ "aria-describedby": ownDescribedBy })
-  const isInvalid = invalid ?? !!field["aria-invalid"]
-  const isDisabled = disabled ?? !!field.disabled
-  const isRequired = required ?? !!field.required
-  const generatedName = useId()
+  const id = useId()
+  const errorNode = useRef<HTMLParagraphElement>(null)
+  const root = useRef<HTMLFieldSetElement>(null)
   const [current, setValue] = useControllableState<string | null>({
     value,
     defaultValue,
     onChange: onValueChange,
   })
-  const root = useRef<HTMLFieldSetElement>(null)
+  const formError = useFormGroup(name ?? id, root, errorNode, current)
+  const isInvalid = invalid ?? formError !== undefined
+  const errorText = isInvalid ? (error ?? formError) : undefined
+  const describedBy = [
+    ...new Set(
+      [
+        ...(ownDescribedBy?.split(/\s+/) ?? []),
+        description ? `${id}-description` : undefined,
+        errorText ? `${id}-error` : undefined,
+      ].filter(Boolean),
+    ),
+  ].join(" ")
   useFormReset(root, current, setValue)
   const context = useMemo<RadioGroupContextValue>(
     () => ({
-      name: name ?? generatedName,
+      name: name ?? id,
       value: current,
       setValue,
-      disabled: isDisabled,
-      required: isRequired,
+      disabled,
+      required,
       invalid: isInvalid,
     }),
-    [name, generatedName, current, setValue, isDisabled, isRequired, isInvalid],
+    [name, id, current, setValue, disabled, required, isInvalid],
   )
   return (
     <fieldset
       data-scope="radio-group"
       data-part="root"
       data-orientation={orientation}
-      data-disabled={isDisabled || undefined}
+      data-disabled={disabled || undefined}
       data-invalid={isInvalid || undefined}
-      disabled={isDisabled || undefined}
-      aria-describedby={field["aria-describedby"]}
+      disabled={disabled || undefined}
+      role="radiogroup"
+      aria-labelledby={`${id}-legend`}
+      aria-invalid={isInvalid || undefined}
+      aria-describedby={describedBy || undefined}
       className={cx("parley-radio-group", className)}
       ref={composeRefs(ref, root)}
       {...rest}
     >
-      <legend data-scope="radio-group" data-part="legend">
+      <legend data-scope="radio-group" data-part="legend" id={`${id}-legend`}>
         {legend}
       </legend>
+      {description && (
+        <p data-scope="radio-group" data-part="group-description" id={`${id}-description`}>
+          {description}
+        </p>
+      )}
+      {errorText && (
+        <p data-scope="radio-group" data-part="group-error" id={`${id}-error`} ref={errorNode}>
+          {errorText}
+        </p>
+      )}
       <div data-scope="radio-group" data-part="items">
         <RadioGroupContext value={context}>{children}</RadioGroupContext>
       </div>
@@ -153,6 +181,7 @@ function Item({
         data-scope="radio-group"
         data-part="control"
         data-state={state}
+        id={`${id}-control`}
         type="radio"
         name={ctx.name}
         value={value}

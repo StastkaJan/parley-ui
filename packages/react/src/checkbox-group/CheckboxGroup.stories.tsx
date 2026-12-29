@@ -25,5 +25,14 @@ export const AllSelected: Story = {
   args: { selectAll: "Everything", defaultValue: ["mentions", "dms", "digest"] },
 }
 export const Disabled: Story = { args: { disabled: true } }
+export const WithDescription: Story = { args: { description: "We send at most one email a day." } }
+export const Invalid: Story = {
+  args: {
+    invalid: true,
+    defaultValue: [],
+    description: "We send at most one email a day.",
+    error: "Choose at least one.",
+  },
+}
 export const Dark: Story = { args: { selectAll: "Everything" }, globals: { scheme: "dark" } }
 export const RightToLeft: Story = { args: { selectAll: "Everything" }, globals: { dir: "rtl" } }

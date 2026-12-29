@@ -29,10 +29,11 @@ function Style(props: Partial<RadioGroupRootProps>) {
 const radio = (name: string) => screen.getByRole("radio", { name })
 
 describe("RadioGroup", () => {
-  test("a group named by its legend; radios share a generated name", () => {
+  test("a radiogroup named by its legend; radios share a generated name", () => {
     render(<Style />)
-    const group = screen.getByRole("group", { name: "Response style" })
+    const group = screen.getByRole("radiogroup", { name: "Response style" })
     expect(group.tagName).toBe("FIELDSET")
+    expect(group.hasAttribute("aria-invalid")).toBe(false)
     const names = screen.getAllByRole("radio").map((r) => r.getAttribute("name"))
     expect(names[0]).toBeTruthy()
     expect(new Set(names).size).toBe(1)
@@ -106,73 +107,54 @@ describe("RadioGroup", () => {
     expect(radio("Short")).toBeRequired()
     expect((radio("Short") as HTMLInputElement).checkValidity()).toBe(false)
     rerender(<Style invalid disabled aria-describedby="err" />)
-    const group = screen.getByRole("group")
+    const group = screen.getByRole("radiogroup")
     expect(group.dataset.invalid).toBe("true")
     expect(group.getAttribute("aria-describedby")).toBe("err")
     expect(screen.getByRole("radio", { name: "Short" }).closest("label")?.dataset.invalid).toBe("true")
     for (const r of screen.getAllByRole("radio")) expect(r).toBeDisabled()
   })
 
-  test("inside Field.Root: the legend names the group, the field's description and error describe it; radios take no field id", () => {
-    const { container } = render(
-      <Field.Root invalid>
-        <Field.Description>Pick one.</Field.Description>
-        <Options />
-        <Field.Error>Choose a style.</Field.Error>
-      </Field.Root>,
-    )
-    const group = screen.getByRole("group", { name: "Response style" })
-    expect(group).toHaveAccessibleDescription("Pick one. Choose a style.")
-    expect(group.dataset.invalid).toBe("true")
-    const ids = [...container.querySelectorAll("[id]")].map((el) => el.id)
-    expect(new Set(ids).size).toBe(ids.length)
-    expect(radio("Short").getAttribute("aria-describedby")).toBeNull()
-    expect(radio("Short").closest("label")?.dataset.invalid).toBe("true")
-    expect(radio("Balanced")).toHaveAccessibleDescription("The default.")
-  })
-
-  test("inside Field.Root: own aria-describedby ids come first, then the field's, without duplicates; invalid={false} wins", () => {
-    function Described({ describedBy }: { describedBy: string }) {
+  test("description and error props: described in order own ids, description, error; error only while invalid; aria-invalid on the radiogroup", () => {
+    function Described(props: Partial<RadioGroupRootProps>) {
       return (
         <>
           <p id="extra">Applies to new chats.</p>
-          <Field.Root invalid>
-            <Options aria-describedby={describedBy} invalid={false} />
-            <Field.Description>Pick one.</Field.Description>
-            <Field.Error>Choose a style.</Field.Error>
-          </Field.Root>
+          <Options description="Pick one." error="Choose a style." aria-describedby="extra" {...props} />
         </>
       )
     }
-    const { rerender } = render(<Described describedBy="extra" />)
-    const group = screen.getByRole("group", { name: "Response style" })
+    const { container, rerender } = render(<Described />)
+    const group = screen.getByRole("radiogroup", { name: "Response style" })
     const descriptionId = screen.getByText("Pick one.").id
+    expect(screen.queryByText("Choose a style.")).toBeNull()
+    expect(group.getAttribute("aria-describedby")).toBe(`extra ${descriptionId}`)
+    expect(group.hasAttribute("aria-invalid")).toBe(false)
+    rerender(<Described invalid />)
     const errorId = screen.getByText("Choose a style.").id
     expect(group.getAttribute("aria-describedby")).toBe(`extra ${descriptionId} ${errorId}`)
     expect(group).toHaveAccessibleDescription("Applies to new chats. Pick one. Choose a style.")
-    expect(group.hasAttribute("data-invalid")).toBe(false)
-    rerender(<Described describedBy={`${descriptionId} extra`} />)
+    expect(group.getAttribute("aria-invalid")).toBe("true")
+    expect(group.dataset.invalid).toBe("true")
+    expect(radio("Short").getAttribute("aria-describedby")).toBeNull()
+    expect(radio("Balanced")).toHaveAccessibleDescription("The default.")
+    const ids = [...container.querySelectorAll("[id]")].map((el) => el.id)
+    expect(new Set(ids).size).toBe(ids.length)
+    rerender(<Described invalid aria-describedby={`${descriptionId} extra`} />)
     expect(group.getAttribute("aria-describedby")).toBe(`${descriptionId} extra ${errorId}`)
   })
 
-  test("inside Field.Root: disabled and required fall back to the field; explicit props win", () => {
-    const { rerender } = render(
-      <Field.Root disabled required>
+  test("a surrounding Field is ignored: disabled, required, invalid and description come only from the group's props", () => {
+    render(
+      <Field.Root disabled required invalid>
+        <Field.Description>Field text.</Field.Description>
         <Options />
       </Field.Root>,
     )
-    const group = screen.getByRole("group", { name: "Response style" })
-    expect(group.dataset.disabled).toBe("true")
-    for (const r of screen.getAllByRole("radio")) {
-      expect(r).toBeDisabled()
-      expect(r).toBeRequired()
-    }
-    rerender(
-      <Field.Root disabled required>
-        <Options disabled={false} required={false} />
-      </Field.Root>,
-    )
+    const group = screen.getByRole("radiogroup", { name: "Response style" })
     expect(group.hasAttribute("data-disabled")).toBe(false)
+    expect(group.hasAttribute("data-invalid")).toBe(false)
+    expect(group.hasAttribute("aria-invalid")).toBe(false)
+    expect(group.hasAttribute("aria-describedby")).toBe(false)
     for (const r of screen.getAllByRole("radio")) {
       expect(r).toBeEnabled()
       expect(r).not.toBeRequired()
@@ -301,7 +283,7 @@ describe("RadioGroup", () => {
       <div>
         <Options />
         <Options legend="Two" defaultValue="short" orientation="horizontal" />
-        <Options legend="Three" invalid required />
+        <Options legend="Three" invalid required description="Pick one." error="Choose a style." />
         <Options legend="Four" disabled defaultValue="detailed" />
       </div>,
     )

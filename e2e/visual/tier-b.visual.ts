@@ -15,7 +15,7 @@ const stories = [
   "hovercard--open",
   "menu--open",
   "menu--open-dark",
-  "contextmenu--open",
+  "menu--context-menu-open",
 ]
 
 for (const story of stories) {

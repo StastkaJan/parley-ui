@@ -44,4 +44,29 @@ test.describe("Form + ErrorSummary in a real browser", () => {
       await expectNoAxeViolations(page)
     }
   })
+
+  test("required groups submitted empty: errors on the groups, summary links focus each group's first control, fixing clears", async ({
+    page,
+  }) => {
+    await gotoStory(page, "components-form--with-groups")
+    await page.getByRole("button", { name: "Order" }).click()
+    const summary = page.locator(".parley-error-summary")
+    await expect(summary).toBeFocused()
+    await expect(summary.getByRole("link")).toHaveText(["Size is required", "Toppings is required"])
+    const size = page.getByRole("radiogroup", { name: "Size" })
+    await expect(size).toHaveAttribute("aria-invalid", "true")
+    await expect(size).toHaveAccessibleDescription("All sizes cost the same. Size is required")
+    await expect(page.getByRole("checkbox", { name: "Ham" })).toHaveAccessibleDescription(
+      "Toppings is required",
+    )
+    await expectNoAxeViolations(page)
+    await summary.getByRole("link", { name: "Size is required" }).click()
+    await expect(page.getByRole("radio", { name: "Small" })).toBeFocused()
+    await summary.getByRole("link", { name: "Toppings is required" }).press("Enter")
+    await expect(page.getByRole("checkbox", { name: "Cheese" })).toBeFocused()
+    await page.getByRole("radio", { name: "Medium" }).check()
+    await expect(summary.getByRole("link")).toHaveText(["Toppings is required"])
+    await page.getByRole("checkbox", { name: "Olives" }).check()
+    await expect(summary).toHaveCount(0)
+  })
 })
