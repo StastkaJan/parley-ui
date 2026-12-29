@@ -1,3 +1,4 @@
+import { render } from "@testing-library/react"
 import type { ReactElement } from "react"
 import { renderToString } from "react-dom/server"
 import { describe, expect, test } from "vitest"
@@ -6,6 +7,7 @@ import { Dialog } from "../dialog"
 import { Drawer } from "../drawer"
 import { Menu } from "../menu"
 import { Popover } from "../popover"
+import { createToaster, Toaster } from "../toast"
 import { ToggleGroup } from "../toggle-group"
 import { Tooltip } from "../tooltip"
 import index from "../../../styles/src/index.css?raw"
@@ -76,4 +78,12 @@ describe("injected styles keep the cascade order of styles.css", () => {
       expect(chunks).toEqual(fileOrder.filter((href) => chunks.includes(href)))
     },
   )
+
+  test("Toaster (portaled, so rendered in the browser) injects parley-button before its own CSS", () => {
+    render(<Toaster toaster={createToaster()} />)
+    const head = [...document.head.querySelectorAll<HTMLStyleElement>('style[data-precedence="parley"]')]
+      .map((s) => s.dataset.href!)
+      .filter((href) => href !== "parley-base")
+    expect(head).toEqual(["parley-button", "parley-toast"])
+  })
 })

@@ -36,6 +36,8 @@ Tailwind puts its own CSS in layers too, so parley needs a place in the layer or
 
 The first `@layer` list on a page fixes the order, and which one comes first depends on the framework. In Vite, React inserts parley's styles at the top of `<head>`, so `layerOrder` decides; without it Tailwind's reset removes the button backgrounds and borders. In Next.js, the app's CSS file comes first, so the line in the CSS file decides; without it Tailwind's utilities lose to parley. Both are covered by e2e tests.
 
+Put the whole app inside the provider, and render nothing from parley above it. A component outside the provider declares the default order when it renders, and if it comes first, `layerOrder` is ignored for the whole page: in Vite, Tailwind's reset then wins over every parley component, not only that one. Only the outermost provider's `layerOrder` counts; a nested provider's is ignored.
+
 ### Importing the CSS yourself
 
 `<ParleyProvider injectStyles={false}>` turns injection off for everything inside it. Then load the stylesheet as before:

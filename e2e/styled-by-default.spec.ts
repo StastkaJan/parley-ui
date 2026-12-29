@@ -51,6 +51,21 @@ test.describe("Vite app", () => {
     expect(border).toBe("0px")
   })
 
+  test("component outside the provider before it: its default order wins and preflight resets Button", async ({
+    page,
+  }) => {
+    await page.goto(`${vite}/outside.html`)
+    const { bg, border } = await buttonStyle(page)
+    expect(await injected(page)).toEqual([
+      "parley-base",
+      "parley-badge",
+      "parley-button",
+      "parley-layer-order",
+    ])
+    expect(bg).toBe("rgba(0, 0, 0, 0)")
+    expect(border).toBe("0px")
+  })
+
   test("injectStyles={false} renders no style elements; parley-ui/styles.css still styles", async ({
     page,
   }) => {

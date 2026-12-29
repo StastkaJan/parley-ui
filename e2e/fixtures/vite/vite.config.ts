@@ -6,7 +6,14 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     rollupOptions: {
-      input: ["plain.html", "tailwind.html", "tailwind-no-order.html", "off.html", "src/hydrate.js"],
+      input: [
+        "plain.html",
+        "tailwind.html",
+        "tailwind-no-order.html",
+        "off.html",
+        "outside.html",
+        "src/hydrate.js",
+      ],
       output: { entryFileNames: "assets/[name].js" },
     },
   },

@@ -35,7 +35,7 @@ export interface ParleyProviderProps {
   dir?: "ltr" | "rtl" | undefined
   /** Sets `data-parley-theme` on the provider's `display: contents` wrapper and on the portaled overlays inside, so a CSS theme applies only inside. Inherits from an outer provider. Overlays render in the innermost theme only: put shared tokens on `:root` or repeat them in the inner theme. */
   theme?: string | undefined
-  /** Cascade layer order, declared before any parley CSS. With Tailwind CSS v4: `"theme, base, parley, components, utilities"`. Default `"parley.base, parley.components"`. */
+  /** Cascade layer order, declared before any parley CSS. With Tailwind CSS v4: `"theme, base, parley, components, utilities"`. Default `"parley.base, parley.components"`. Only the first provider on the page counts: a nested provider's value is ignored, and a parley component rendered before the provider fixes the default order. */
   layerOrder?: string | undefined
   /** Renders each component's CSS as a React `<style>` in `<head>`. Set `false` when you import `parley-ui/styles.css` yourself. Inherits from an outer provider, default `true`. */
   injectStyles?: boolean | undefined
