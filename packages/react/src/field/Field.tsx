@@ -12,7 +12,8 @@ import {
   type ComponentProps,
 } from "react"
 import { FormContext } from "../form/context"
-import { useMessages } from "../provider"
+import { useMessages, Styles } from "../provider"
+import fieldCss from "../styles/generated/field"
 
 interface FieldContextValue {
   controlId: string
@@ -137,17 +138,20 @@ function Root({
     [base, id, parts, isInvalid, formError, required, disabled, register],
   )
   return (
-    <FieldContext value={value}>
-      <div
-        data-scope="field"
-        data-part="root"
-        data-invalid={isInvalid || undefined}
-        data-required={required || undefined}
-        data-disabled={disabled || undefined}
-        className={cx("parley-field", className)}
-        {...rest}
-      />
-    </FieldContext>
+    <>
+      <Styles name="field" css={fieldCss} />
+      <FieldContext value={value}>
+        <div
+          data-scope="field"
+          data-part="root"
+          data-invalid={isInvalid || undefined}
+          data-required={required || undefined}
+          data-disabled={disabled || undefined}
+          className={cx("parley-field", className)}
+          {...rest}
+        />
+      </FieldContext>
+    </>
   )
 }
 

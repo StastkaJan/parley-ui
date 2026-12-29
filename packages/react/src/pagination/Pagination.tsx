@@ -3,7 +3,8 @@ import type { MessageOverrides } from "@parley-ui/core/messages"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import * as pagination from "@zag-js/pagination"
 import { useId, type ComponentProps } from "react"
-import { useLocale, useMessages } from "../provider"
+import { useLocale, useMessages, Styles } from "../provider"
+import paginationCss from "../styles/generated/pagination"
 
 export interface PaginationProps extends Omit<ComponentProps<"nav">, "children"> {
   /** Total number of items across all pages. */
@@ -75,26 +76,29 @@ export function Pagination({
     "href" in props ? { ...props, href: safeUrl(props.href as string) } : props
 
   return (
-    <nav {...mergeProps(api.getRootProps(), { className: cx("parley-pagination", className) }, rest)}>
-      <ul data-scope="pagination" data-part="list">
-        <li>
-          <Tag {...safe(api.getPrevTriggerProps())}>{chevron}</Tag>
-        </li>
-        {api.pages.map((item, index) =>
-          item.type === "page" ? (
-            <li key={item.value}>
-              <Tag {...safe(api.getItemProps(item))}>{item.value}</Tag>
-            </li>
-          ) : (
-            <li key={`ellipsis-${index}`} aria-hidden="true">
-              <span {...api.getEllipsisProps({ index })} />
-            </li>
-          ),
-        )}
-        <li>
-          <Tag {...safe(api.getNextTriggerProps())}>{chevron}</Tag>
-        </li>
-      </ul>
-    </nav>
+    <>
+      <Styles name="pagination" css={paginationCss} />
+      <nav {...mergeProps(api.getRootProps(), { className: cx("parley-pagination", className) }, rest)}>
+        <ul data-scope="pagination" data-part="list">
+          <li>
+            <Tag {...safe(api.getPrevTriggerProps())}>{chevron}</Tag>
+          </li>
+          {api.pages.map((item, index) =>
+            item.type === "page" ? (
+              <li key={item.value}>
+                <Tag {...safe(api.getItemProps(item))}>{item.value}</Tag>
+              </li>
+            ) : (
+              <li key={`ellipsis-${index}`} aria-hidden="true">
+                <span {...api.getEllipsisProps({ index })} />
+              </li>
+            ),
+          )}
+          <li>
+            <Tag {...safe(api.getNextTriggerProps())}>{chevron}</Tag>
+          </li>
+        </ul>
+      </nav>
+    </>
   )
 }

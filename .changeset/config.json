@@ -12,7 +12,7 @@
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["docs"],
+  "ignore": ["docs", "fixture-vite", "fixture-next"],
   "privatePackages": {
     "version": true,
     "tag": false

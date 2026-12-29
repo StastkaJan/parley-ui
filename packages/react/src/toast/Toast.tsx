@@ -4,7 +4,9 @@ import * as toast from "@zag-js/toast"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { useId, type ComponentProps, type ReactNode } from "react"
 import { Button } from "../button"
-import { useLocale, useMessages, useTheme } from "../provider"
+import { useLocale, useMessages, useTheme, Styles } from "../provider"
+import buttonCss from "../styles/generated/button"
+import toastCss from "../styles/generated/toast"
 
 /** Kind of toast; sets `data-type`. `loading` stays until updated. */
 export type ToastType = "info" | "success" | "warning" | "error" | "loading"
@@ -86,25 +88,36 @@ export function Toaster({ toaster, messages, className, ref, ...rest }: ToasterP
     .map((key) => key[0]!.toUpperCase() + key.slice(1))
     .join("+")
   return (
-    <Portal>
-      <div
-        {...mergeProps(
-          group,
-          {
-            "aria-label": `${m.region} (${hotkey})`,
-            className: cx("parley-toaster", className),
-          },
-          rest,
-        )}
-        id={group.id}
-        data-parley-theme={theme}
-        ref={ref}
-      >
-        {api.getToasts().map((actor, index) => (
-          <ToastItem key={actor.id} actor={actor} index={index} parent={service} close={m.close} dir={dir} />
-        ))}
-      </div>
-    </Portal>
+    <>
+      <Styles name="button" css={buttonCss} />
+      <Styles name="toast" css={toastCss} />
+      <Portal>
+        <div
+          {...mergeProps(
+            group,
+            {
+              "aria-label": `${m.region} (${hotkey})`,
+              className: cx("parley-toaster", className),
+            },
+            rest,
+          )}
+          id={group.id}
+          data-parley-theme={theme}
+          ref={ref}
+        >
+          {api.getToasts().map((actor, index) => (
+            <ToastItem
+              key={actor.id}
+              actor={actor}
+              index={index}
+              parent={service}
+              close={m.close}
+              dir={dir}
+            />
+          ))}
+        </div>
+      </Portal>
+    </>
   )
 }
 

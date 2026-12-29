@@ -2,7 +2,8 @@ import { cx } from "@parley-ui/core/utils"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import * as scrollArea from "@zag-js/scroll-area"
 import { useId, type ComponentProps } from "react"
-import { useLocale } from "../provider"
+import { useLocale, Styles } from "../provider"
+import scrollAreaCss from "../styles/generated/scroll-area"
 
 interface ScrollAreaBaseProps extends Omit<ComponentProps<"div">, "dir" | "aria-label" | "aria-labelledby"> {
   /** Names the scrollable region for screen readers when its content overflows. */
@@ -27,26 +28,29 @@ export function ScrollArea({
   const api = scrollArea.connect(service, normalizeProps)
   const overflow = api.hasOverflowX || api.hasOverflowY
   return (
-    <div {...mergeProps(api.getRootProps(), { className: cx("parley-scroll-area", className) }, rest)}>
-      <div
-        {...mergeProps(api.getViewportProps(), {
-          role: overflow ? "region" : undefined,
-          tabIndex: overflow ? 0 : undefined,
-          "aria-label": overflow ? label : undefined,
-          "aria-labelledby": overflow ? labelledBy : undefined,
-        })}
-      >
-        <div {...api.getContentProps()}>{children}</div>
+    <>
+      <Styles name="scroll-area" css={scrollAreaCss} />
+      <div {...mergeProps(api.getRootProps(), { className: cx("parley-scroll-area", className) }, rest)}>
+        <div
+          {...mergeProps(api.getViewportProps(), {
+            role: overflow ? "region" : undefined,
+            tabIndex: overflow ? 0 : undefined,
+            "aria-label": overflow ? label : undefined,
+            "aria-labelledby": overflow ? labelledBy : undefined,
+          })}
+        >
+          <div {...api.getContentProps()}>{children}</div>
+        </div>
+        {(["vertical", "horizontal"] as const).map(
+          (orientation) =>
+            (orientation === "vertical" ? api.hasOverflowY : api.hasOverflowX) && (
+              <div key={orientation} {...api.getScrollbarProps({ orientation })}>
+                <div {...api.getThumbProps({ orientation })} />
+              </div>
+            ),
+        )}
+        {api.hasOverflowX && api.hasOverflowY && <div {...api.getCornerProps()} />}
       </div>
-      {(["vertical", "horizontal"] as const).map(
-        (orientation) =>
-          (orientation === "vertical" ? api.hasOverflowY : api.hasOverflowX) && (
-            <div key={orientation} {...api.getScrollbarProps({ orientation })}>
-              <div {...api.getThumbProps({ orientation })} />
-            </div>
-          ),
-      )}
-      {api.hasOverflowX && api.hasOverflowY && <div {...api.getCornerProps()} />}
-    </div>
+    </>
   )
 }

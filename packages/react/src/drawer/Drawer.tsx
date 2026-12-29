@@ -4,8 +4,10 @@ import * as drawer from "@zag-js/drawer"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, use, useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react"
 import { Button, type ButtonProps } from "../button"
-import { useLocale, useMessages, useTheme } from "../provider"
+import { useLocale, useMessages, useTheme, Styles } from "../provider"
 import { usePresence } from "../utils/usePresence"
+import buttonCss from "../styles/generated/button"
+import drawerCss from "../styles/generated/drawer"
 
 type DrawerApi = ReturnType<typeof drawer.connect>
 const DrawerContext = createContext<{ api: DrawerApi; side: DrawerSide } | null>(null)
@@ -79,7 +81,13 @@ function Root({
   useEffect(() => {
     shown.current = api.open
   })
-  return <DrawerContext value={{ api, side }}>{children}</DrawerContext>
+  return (
+    <>
+      <Styles name="button" css={buttonCss} />
+      <Styles name="drawer" css={drawerCss} />
+      <DrawerContext value={{ api, side }}>{children}</DrawerContext>
+    </>
+  )
 }
 
 /** Opens the drawer. Takes Button props. */

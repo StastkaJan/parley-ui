@@ -15,9 +15,10 @@ import {
   type ReactNode,
 } from "react"
 import { useField, useFieldLabelId } from "../field"
-import { useLocale, useMessages, useTheme } from "../provider"
+import { useLocale, useMessages, useTheme, Styles } from "../provider"
 import { useFormReset } from "../utils"
 import { usePresence } from "../utils/usePresence"
+import comboboxCss from "../styles/generated/combobox"
 
 /** The item shape read when no `itemToString` / `itemToValue` / `isItemDisabled` is given. */
 export interface ComboboxItem {
@@ -197,24 +198,27 @@ function Root<T = ComboboxItem>({
   }
 
   return (
-    <ComboboxContext
-      value={{
-        api,
-        messages: m,
-        required: required ?? !!field.required,
-        reset,
-        label: {
-          "aria-label": labelId ? undefined : ariaLabel,
-          ...(ariaLabelledBy && { "aria-labelledby": ariaLabelledBy }),
-        },
-        describedBy: field["aria-describedby"],
-      }}
-    >
-      <div {...mergeProps(api.getRootProps(), { className: cx("parley-combobox", className) }, rest)}>
-        {children}
-        {name && api.value.map((v) => <input key={v} type="hidden" name={name} value={v} />)}
-      </div>
-    </ComboboxContext>
+    <>
+      <Styles name="combobox" css={comboboxCss} />
+      <ComboboxContext
+        value={{
+          api,
+          messages: m,
+          required: required ?? !!field.required,
+          reset,
+          label: {
+            "aria-label": labelId ? undefined : ariaLabel,
+            ...(ariaLabelledBy && { "aria-labelledby": ariaLabelledBy }),
+          },
+          describedBy: field["aria-describedby"],
+        }}
+      >
+        <div {...mergeProps(api.getRootProps(), { className: cx("parley-combobox", className) }, rest)}>
+          {children}
+          {name && api.value.map((v) => <input key={v} type="hidden" name={name} value={v} />)}
+        </div>
+      </ComboboxContext>
+    </>
   )
 }
 

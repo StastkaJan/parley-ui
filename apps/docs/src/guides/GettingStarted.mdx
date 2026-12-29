@@ -12,40 +12,55 @@ pnpm add parley-ui
 
 React 19 is a peer dependency. TypeScript users need 5.9 or newer.
 
-## Load the CSS once
+## Styles come with the components
 
-```ts
-import "parley-ui/styles.css"
-```
-
-That file holds the tokens, the base layer and every component. To ship less CSS, import the pieces you use instead:
-
-```ts
-import "parley-ui/css/tokens.css"
-import "parley-ui/css/base.css"
-import "parley-ui/css/button.css"
-import "parley-ui/css/dialog.css"
-```
+There is no CSS file to import. Each component renders its own CSS as a React 19 `<style>`, which React moves into `<head>` once per page, also during server rendering. A page pays only for the CSS of the components it renders, plus the shared tokens and base styles.
 
 All parley CSS sits in the cascade layers `parley.base` and `parley.components`. Your own unlayered CSS always wins over it, so overrides need no `!important` and no extra specificity.
 
 ### With Tailwind CSS v4
 
-Tailwind puts its own CSS in layers too, so without an order its utilities lose to parley. Declare the order once, before the imports, so utilities win:
+Tailwind puts its own CSS in layers too, so parley needs a place in the layer order: after Tailwind's reset (`base`), before its utilities. Do both of these:
+
+```tsx
+<ParleyProvider layerOrder="theme, base, parley, components, utilities">
+  <App />
+</ParleyProvider>
+```
 
 ```css
+/* your main CSS file */
 @layer theme, base, parley, components, utilities;
 @import "tailwindcss";
-@import "parley-ui/styles.css";
 ```
 
-### TypeScript without Vite
+The first `@layer` list on a page fixes the order, and which one comes first depends on the framework. In Vite, React inserts parley's styles at the top of `<head>`, so `layerOrder` decides; without it Tailwind's reset removes the button backgrounds and borders. In Next.js, the app's CSS file comes first, so the line in the CSS file decides; without it Tailwind's utilities lose to parley. Both are covered by e2e tests.
 
-The CSS import needs a type declaration. Vite and Next.js provide one. In a plain `tsc` setup, `import "parley-ui/styles.css"` fails with TS2882; add a declaration file such as `src/css.d.ts`:
+Put the whole app inside the provider, and render nothing from parley above it. A component outside the provider declares the default order when it renders, and if it comes first, `layerOrder` is ignored for the whole page: in Vite, Tailwind's reset then wins over every parley component, not only that one. Only the outermost provider's `layerOrder` counts; a nested provider's is ignored.
+
+### Importing the CSS yourself
+
+`<ParleyProvider injectStyles={false}>` turns injection off for everything inside it. Then load the stylesheet as before:
 
 ```ts
-declare module "*.css"
+import "parley-ui/styles.css"
 ```
+
+That file holds the tokens, the base layer and every component. To ship less CSS, import the pieces you use instead (`parley-ui/css/tokens.css`, `parley-ui/css/base.css`, `parley-ui/css/button.css` …). With Tailwind, put the `@layer theme, base, parley, components, utilities;` line before the imports.
+
+In a plain `tsc` setup the CSS import needs a type declaration (Vite and Next.js provide one), otherwise it fails with TS2882. Add a file such as `src/css.d.ts` with `declare module "*.css"`.
+
+### Content Security Policy
+
+With a nonce-based `style-src`, give the provider the nonce: `<ParleyProvider nonce={nonce}>`. Every `<style>` it creates in the browser gets that nonce. Components rendered outside the provider get none, so under a strict policy put the whole app inside it.
+
+On the server, React adds the nonce to the styles it writes only when it is passed to the render call:
+
+- **React streaming render** (`renderToPipeableStream`, `renderToReadableStream`, and frameworks that let you pass their options): pass `nonce: { script: nonce, style: nonce }`. Tested with `style-src 'nonce-…'`.
+- **`renderToString`** has no nonce option. Use a streaming render, or `injectStyles={false}` with the CSS file.
+- **Next.js App Router** (16.5) passes React only a script nonce, so server-rendered styles carry none. Use `injectStyles={false}` and import `parley-ui/styles.css`, which `style-src 'self'` allows. This comes from reading Next's source, not from a test.
+
+React and the components also write `style` attributes (positions of popovers, progress widths, the provider's wrapper). A nonce cannot cover attributes, so a strict policy also needs `style-src-attr 'unsafe-inline'`.
 
 ## Use a component
 
@@ -83,7 +98,7 @@ import { ParleyProvider, cs } from "parley-ui"
 </ParleyProvider>
 ```
 
-Without a provider, components use English and left-to-right. See **Guides/Internationalisation**.
+Without a provider, components use English and left-to-right. See **Guides/Internationalisation**. The provider also sets the cascade layer order and the style nonce (see above).
 
 ## Server rendering
 
@@ -122,4 +137,4 @@ export default function Page() {
 
 ## Bundle size
 
-Each component is its own module, and the package is marked side-effect free except for CSS. Importing `Button` does not pull in the overlay code. The budgets per kind of component are in `docs/plan.md` §5 and are checked in CI.
+Each component is its own module, and the package is marked side-effect free except for CSS. Importing `Button` does not pull in the overlay code. A component's import includes its CSS (Button: 1 kB of JS, 1 kB of CSS and 1.1 kB of tokens and base shared by all components). The budgets per kind of component are in `docs/plan.md` §5 and are checked in CI.

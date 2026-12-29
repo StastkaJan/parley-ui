@@ -1,0 +1,1 @@
+export default "@layer parley.base,parley.components;@layer parley.components{.parley-toggle-group{gap:var(--parley-toggle-group-gap,var(--parley-space-1));flex-wrap:wrap;align-items:center;display:inline-flex;&[data-orientation=vertical]{flex-direction:column;align-items:stretch}}}"

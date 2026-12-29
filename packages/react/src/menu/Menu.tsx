@@ -4,9 +4,11 @@ import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, use, useEffect, useId, type ComponentProps, type ReactNode } from "react"
 import { Button, type ButtonProps } from "../button"
 import type { Placement } from "../popover"
-import { useLocale, useTheme } from "../provider"
+import { useLocale, useTheme, Styles } from "../provider"
 import { useControllableState, type ToneOf } from "../utils"
 import { usePresence } from "../utils/usePresence"
+import buttonCss from "../styles/generated/button"
+import menuCss from "../styles/generated/menu"
 
 interface MenuContextValue {
   api: menu.Api
@@ -72,7 +74,13 @@ function Root({
     api.setParent(parent.service)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- linked once on mount, as in Zag's nested-menu pattern
   }, [])
-  return <MenuContext value={{ api, service, parent }}>{children}</MenuContext>
+  return (
+    <>
+      <Styles name="button" css={buttonCss} />
+      <Styles name="menu" css={menuCss} />
+      <MenuContext value={{ api, service, parent }}>{children}</MenuContext>
+    </>
+  )
 }
 
 /** Opens the menu. Takes Button props. */

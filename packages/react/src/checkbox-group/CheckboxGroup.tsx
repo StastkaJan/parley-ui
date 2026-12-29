@@ -3,6 +3,8 @@ import { useCallback, useId, useMemo, useRef, useState, type ComponentProps, typ
 import { Checkbox, CheckboxGroupContext, type CheckboxGroupContextValue } from "../checkbox/Checkbox"
 import { useFormGroup } from "../form/group"
 import { useControllableState, useFormReset } from "../utils"
+import { Styles } from "../provider"
+import checkboxGroupCss from "../styles/generated/checkbox-group"
 
 export interface CheckboxGroupProps extends Omit<ComponentProps<"fieldset">, "defaultValue" | "onChange"> {
   /** Visible group name, rendered as the `<legend>`. */
@@ -103,45 +105,48 @@ export function CheckboxGroup({
     )
 
   return (
-    <fieldset
-      data-scope="checkbox-group"
-      data-part="root"
-      data-disabled={disabled || undefined}
-      data-invalid={isInvalid || undefined}
-      data-select-all={selectAll !== undefined || undefined}
-      disabled={disabled || undefined}
-      aria-describedby={describedBy || undefined}
-      className={cx("parley-checkbox-group", className)}
-      ref={composeRefs(ref, root)}
-      {...rest}
-    >
-      <legend data-scope="checkbox-group" data-part="legend">
-        {legend}
-      </legend>
-      {description && (
-        <p data-scope="checkbox-group" data-part="group-description" id={`${id}-description`}>
-          {description}
-        </p>
-      )}
-      {errorText && (
-        <p data-scope="checkbox-group" data-part="group-error" id={errorId} ref={errorNode}>
-          {errorText}
-        </p>
-      )}
-      <CheckboxGroupContext value={context}>
-        {selectAll !== undefined && (
-          <Checkbox
-            label={selectAll}
-            checked={parentState}
-            onCheckedChange={toggleAll}
-            disabled={disabled || enabled.length === 0}
-            invalid={isInvalid}
-          />
+    <>
+      <Styles name="checkbox-group" css={checkboxGroupCss} />
+      <fieldset
+        data-scope="checkbox-group"
+        data-part="root"
+        data-disabled={disabled || undefined}
+        data-invalid={isInvalid || undefined}
+        data-select-all={selectAll !== undefined || undefined}
+        disabled={disabled || undefined}
+        aria-describedby={describedBy || undefined}
+        className={cx("parley-checkbox-group", className)}
+        ref={composeRefs(ref, root)}
+        {...rest}
+      >
+        <legend data-scope="checkbox-group" data-part="legend">
+          {legend}
+        </legend>
+        {description && (
+          <p data-scope="checkbox-group" data-part="group-description" id={`${id}-description`}>
+            {description}
+          </p>
         )}
-        <div data-scope="checkbox-group" data-part="items">
-          {children}
-        </div>
-      </CheckboxGroupContext>
-    </fieldset>
+        {errorText && (
+          <p data-scope="checkbox-group" data-part="group-error" id={errorId} ref={errorNode}>
+            {errorText}
+          </p>
+        )}
+        <CheckboxGroupContext value={context}>
+          {selectAll !== undefined && (
+            <Checkbox
+              label={selectAll}
+              checked={parentState}
+              onCheckedChange={toggleAll}
+              disabled={disabled || enabled.length === 0}
+              invalid={isInvalid}
+            />
+          )}
+          <div data-scope="checkbox-group" data-part="items">
+            {children}
+          </div>
+        </CheckboxGroupContext>
+      </fieldset>
+    </>
   )
 }

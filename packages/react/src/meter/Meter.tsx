@@ -2,7 +2,8 @@ import type { ToneOf } from "../utils"
 import { composeRefs, cx } from "@parley-ui/core/utils"
 import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react"
 import { useField } from "../field"
-import { useLocale } from "../provider"
+import { useLocale, Styles } from "../provider"
+import meterCss from "../styles/generated/meter"
 
 export interface MeterProps extends Omit<ComponentProps<"meter">, "value" | "min" | "max" | "children"> {
   /** The measured value. */
@@ -91,39 +92,42 @@ export function Meter({
     formatValue?.(value, min, max) ??
     new Intl.NumberFormat(locale, { style: "percent" }).format(clamp((value - min) / (max - min || 1), 0, 1))
   return (
-    <div
-      data-scope="meter"
-      data-part="root"
-      data-tone={tone}
-      className={cx("parley-meter", className)}
-      style={style}
-    >
-      {label != null && (
-        <label data-scope="meter" data-part="label" htmlFor={controlId}>
-          {label}
-        </label>
-      )}
-      {showValue && (
-        <span data-scope="meter" data-part="value-text">
-          {text}
-        </span>
-      )}
-      <meter
+    <>
+      <Styles name="meter" css={meterCss} />
+      <div
         data-scope="meter"
-        data-part="track"
+        data-part="root"
         data-tone={tone}
-        id={controlId}
-        value={value}
-        min={min}
-        max={max}
-        low={low}
-        high={high}
-        optimum={optimum}
-        aria-valuetext={formatValue ? text : undefined}
-        aria-describedby={field["aria-describedby"]}
-        ref={composeRefs(ref, track)}
-        {...rest}
-      />
-    </div>
+        className={cx("parley-meter", className)}
+        style={style}
+      >
+        {label != null && (
+          <label data-scope="meter" data-part="label" htmlFor={controlId}>
+            {label}
+          </label>
+        )}
+        {showValue && (
+          <span data-scope="meter" data-part="value-text">
+            {text}
+          </span>
+        )}
+        <meter
+          data-scope="meter"
+          data-part="track"
+          data-tone={tone}
+          id={controlId}
+          value={value}
+          min={min}
+          max={max}
+          low={low}
+          high={high}
+          optimum={optimum}
+          aria-valuetext={formatValue ? text : undefined}
+          aria-describedby={field["aria-describedby"]}
+          ref={composeRefs(ref, track)}
+          {...rest}
+        />
+      </div>
+    </>
   )
 }

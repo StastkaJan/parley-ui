@@ -9,6 +9,8 @@ import {
   useState,
   type ComponentProps,
 } from "react"
+import { Styles } from "../provider"
+import tableCss from "../styles/generated/table"
 
 interface TableContextValue {
   captionId: string
@@ -68,28 +70,31 @@ function Root({
   }, [overflowing, named])
 
   return (
-    <TableContext value={{ captionId, setHasCaption }}>
-      <div
-        data-scope="table"
-        data-part="root"
-        data-density={density}
-        data-striped={striped || undefined}
-        data-sticky-header={stickyHeader || undefined}
-        data-overflowing={overflowing || undefined}
-        className={cx("parley-table", className)}
-        {...(overflowing && {
-          role: "region",
-          tabIndex: 0,
-          ...(hasCaption ? { "aria-labelledby": captionId } : label && { "aria-label": label }),
-        })}
-        {...rest}
-        ref={composeRefs(own, ref)}
-      >
-        <table data-scope="table" data-part="table">
-          {children}
-        </table>
-      </div>
-    </TableContext>
+    <>
+      <Styles name="table" css={tableCss} />
+      <TableContext value={{ captionId, setHasCaption }}>
+        <div
+          data-scope="table"
+          data-part="root"
+          data-density={density}
+          data-striped={striped || undefined}
+          data-sticky-header={stickyHeader || undefined}
+          data-overflowing={overflowing || undefined}
+          className={cx("parley-table", className)}
+          {...(overflowing && {
+            role: "region",
+            tabIndex: 0,
+            ...(hasCaption ? { "aria-labelledby": captionId } : label && { "aria-label": label }),
+          })}
+          {...rest}
+          ref={composeRefs(own, ref)}
+        >
+          <table data-scope="table" data-part="table">
+            {children}
+          </table>
+        </div>
+      </TableContext>
+    </>
   )
 }
 

@@ -9,6 +9,8 @@ import {
   useState,
   type ComponentProps,
 } from "react"
+import { Styles } from "../provider"
+import fieldsetCss from "../styles/generated/fieldset"
 
 interface FieldsetContextValue {
   descriptionId: string
@@ -49,18 +51,21 @@ function Root({ invalid = false, disabled = false, className, ...rest }: Fieldse
     .filter(Boolean)
     .join(" ")
   return (
-    <FieldsetContext value={value}>
-      <fieldset
-        data-scope="fieldset"
-        data-part="root"
-        data-invalid={invalid || undefined}
-        data-disabled={disabled || undefined}
-        disabled={disabled}
-        aria-describedby={describedBy || undefined}
-        className={cx("parley-fieldset", className)}
-        {...rest}
-      />
-    </FieldsetContext>
+    <>
+      <Styles name="fieldset" css={fieldsetCss} />
+      <FieldsetContext value={value}>
+        <fieldset
+          data-scope="fieldset"
+          data-part="root"
+          data-invalid={invalid || undefined}
+          data-disabled={disabled || undefined}
+          disabled={disabled}
+          aria-describedby={describedBy || undefined}
+          className={cx("parley-fieldset", className)}
+          {...rest}
+        />
+      </FieldsetContext>
+    </>
   )
 }
 

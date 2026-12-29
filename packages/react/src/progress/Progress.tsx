@@ -1,7 +1,8 @@
 import { composeRefs, cx } from "@parley-ui/core/utils"
 import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react"
 import { useField } from "../field"
-import { useLocale } from "../provider"
+import { useLocale, Styles } from "../provider"
+import progressCss from "../styles/generated/progress"
 
 export interface ProgressProps extends Omit<ComponentProps<"progress">, "value" | "max" | "children"> {
   /** Current value. `null` or `undefined` shows an indeterminate bar. */
@@ -58,35 +59,38 @@ export function Progress({
         max > 0 ? Math.min(Math.max(value / max, 0), 1) : 0,
       ))
   return (
-    <div
-      data-scope="progress"
-      data-part="root"
-      data-state={state}
-      className={cx("parley-progress", className)}
-      style={style}
-    >
-      {label != null && (
-        <label data-scope="progress" data-part="label" htmlFor={controlId}>
-          {label}
-        </label>
-      )}
-      {showValue && text !== undefined && (
-        <span data-scope="progress" data-part="value-text">
-          {text}
-        </span>
-      )}
-      <progress
+    <>
+      <Styles name="progress" css={progressCss} />
+      <div
         data-scope="progress"
-        data-part="track"
+        data-part="root"
         data-state={state}
-        id={controlId}
-        max={max}
-        value={indeterminate ? undefined : max > 0 ? value : 0}
-        aria-valuetext={formatValue ? text : undefined}
-        aria-describedby={field["aria-describedby"]}
-        ref={composeRefs(ref, track)}
-        {...rest}
-      />
-    </div>
+        className={cx("parley-progress", className)}
+        style={style}
+      >
+        {label != null && (
+          <label data-scope="progress" data-part="label" htmlFor={controlId}>
+            {label}
+          </label>
+        )}
+        {showValue && text !== undefined && (
+          <span data-scope="progress" data-part="value-text">
+            {text}
+          </span>
+        )}
+        <progress
+          data-scope="progress"
+          data-part="track"
+          data-state={state}
+          id={controlId}
+          max={max}
+          value={indeterminate ? undefined : max > 0 ? value : 0}
+          aria-valuetext={formatValue ? text : undefined}
+          aria-describedby={field["aria-describedby"]}
+          ref={composeRefs(ref, track)}
+          {...rest}
+        />
+      </div>
+    </>
   )
 }

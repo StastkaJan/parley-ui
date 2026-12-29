@@ -1,6 +1,8 @@
 import { cx } from "@parley-ui/core/utils"
 import type { ComponentProps } from "react"
 import { useControllableState } from "../utils"
+import { Styles } from "../provider"
+import toggleCss from "../styles/generated/toggle"
 
 export interface ToggleProps extends Omit<ComponentProps<"button">, "type"> {
   /** Controlled pressed state. `undefined` means uncontrolled. */
@@ -32,20 +34,23 @@ export function Toggle({
     onChange: onPressedChange,
   })
   return (
-    <button
-      data-scope="toggle"
-      data-part="root"
-      data-state={pressed ? "on" : "off"}
-      data-variant={variant}
-      data-size={size}
-      type="button"
-      aria-pressed={pressed}
-      className={cx("parley-toggle", className)}
-      onClick={(event) => {
-        onClick?.(event)
-        if (!event.defaultPrevented) setPressed(!pressed)
-      }}
-      {...rest}
-    />
+    <>
+      <Styles name="toggle" css={toggleCss} />
+      <button
+        data-scope="toggle"
+        data-part="root"
+        data-state={pressed ? "on" : "off"}
+        data-variant={variant}
+        data-size={size}
+        type="button"
+        aria-pressed={pressed}
+        className={cx("parley-toggle", className)}
+        onClick={(event) => {
+          onClick?.(event)
+          if (!event.defaultPrevented) setPressed(!pressed)
+        }}
+        {...rest}
+      />
+    </>
   )
 }

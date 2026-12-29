@@ -3,6 +3,7 @@ import * as dialog from "@zag-js/dialog"
 import { normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { useId } from "react"
 import { usePresence } from "../../../packages/react/src/utils/usePresence"
+import "../../../packages/styles/src/tokens.css"
 import "./motion-proof.css"
 
 function ProofDialog() {

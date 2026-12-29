@@ -1,6 +1,8 @@
 import { cx } from "@parley-ui/core/utils"
 import type { ComponentProps } from "react"
 import { useField } from "../field"
+import { Styles } from "../provider"
+import textareaCss from "../styles/generated/textarea"
 
 export interface TextareaProps extends ComponentProps<"textarea"> {
   /** Text size and padding. */
@@ -20,14 +22,17 @@ export function Textarea({
 }: TextareaProps) {
   const field = useField({ id, "aria-describedby": describedBy, "aria-label": rest["aria-label"] })
   return (
-    <textarea
-      data-scope="textarea"
-      data-part="root"
-      data-size={size}
-      data-resize={resize}
-      {...field}
-      className={cx("parley-textarea", className)}
-      {...rest}
-    />
+    <>
+      <Styles name="textarea" css={textareaCss} />
+      <textarea
+        data-scope="textarea"
+        data-part="root"
+        data-size={size}
+        data-resize={resize}
+        {...field}
+        className={cx("parley-textarea", className)}
+        {...rest}
+      />
+    </>
   )
 }

@@ -4,8 +4,10 @@ import * as tooltip from "@zag-js/tooltip"
 import { createContext, use, useEffect, useId, type ComponentProps, type ReactNode } from "react"
 import { Button, type ButtonProps } from "../button"
 import type { Placement } from "../popover"
-import { useLocale, useTheme } from "../provider"
+import { useLocale, useTheme, Styles } from "../provider"
 import { usePresence } from "../utils/usePresence"
+import buttonCss from "../styles/generated/button"
+import tooltipCss from "../styles/generated/tooltip"
 
 type TooltipApi = ReturnType<typeof tooltip.connect>
 const TooltipContext = createContext<TooltipApi | null>(null)
@@ -70,7 +72,13 @@ function Root({
     window.addEventListener("keydown", onKeyDown, true)
     return () => window.removeEventListener("keydown", onKeyDown, true)
   }, [isOpen, setOpen])
-  return <TooltipContext value={api}>{children}</TooltipContext>
+  return (
+    <>
+      <Styles name="button" css={buttonCss} />
+      <Styles name="tooltip" css={tooltipCss} />
+      <TooltipContext value={api}>{children}</TooltipContext>
+    </>
+  )
 }
 
 /** The control the tooltip describes. Takes Button props; an icon-only trigger still needs `aria-label`. */

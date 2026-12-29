@@ -5,7 +5,8 @@ import * as numberInput from "@zag-js/number-input"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import { useId, useLayoutEffect, useRef, type ComponentProps, type KeyboardEvent } from "react"
 import { useField } from "../field"
-import { useLocale, useMessages } from "../provider"
+import { useLocale, useMessages, Styles } from "../provider"
+import numberFieldCss from "../styles/generated/number-field"
 
 export interface NumberFieldProps extends Omit<
   ComponentProps<"input">,
@@ -111,50 +112,53 @@ export function NumberField({
     service.send({ type, step: step * 10 })
   }
   return (
-    <div
-      {...mergeProps(api.getRootProps(), { className: cx("parley-number-field", className), style })}
-      data-invalid={marks["data-invalid"]}
-      data-size={size}
-    >
-      <div {...api.getControlProps()} {...marks}>
-        <button {...api.getDecrementTriggerProps()}>
-          <svg
-            viewBox="0 0 16 16"
-            aria-hidden="true"
-            focusable="false"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          >
-            <path d="M3 8h10" />
-          </svg>
-        </button>
-        <input
-          {...mergeProps(api.getInputProps(), marks, { onKeyDown: pageKeys }, rest)}
-          aria-describedby={describedBy}
-          ref={composeRefs(input, ref)}
-        />
-        <button {...api.getIncrementTriggerProps()}>
-          <svg
-            viewBox="0 0 16 16"
-            aria-hidden="true"
-            focusable="false"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          >
-            <path d="M3 8h10M8 3v10" />
-          </svg>
-        </button>
+    <>
+      <Styles name="number-field" css={numberFieldCss} />
+      <div
+        {...mergeProps(api.getRootProps(), { className: cx("parley-number-field", className), style })}
+        data-invalid={marks["data-invalid"]}
+        data-size={size}
+      >
+        <div {...api.getControlProps()} {...marks}>
+          <button {...api.getDecrementTriggerProps()}>
+            <svg
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              focusable="false"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            >
+              <path d="M3 8h10" />
+            </svg>
+          </button>
+          <input
+            {...mergeProps(api.getInputProps(), marks, { onKeyDown: pageKeys }, rest)}
+            aria-describedby={describedBy}
+            ref={composeRefs(input, ref)}
+          />
+          <button {...api.getIncrementTriggerProps()}>
+            <svg
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+              focusable="false"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            >
+              <path d="M3 8h10M8 3v10" />
+            </svg>
+          </button>
+        </div>
+        {name !== undefined && (
+          <input
+            type="hidden"
+            name={name}
+            form={rest.form}
+            value={Number.isNaN(api.valueAsNumber) ? "" : String(api.valueAsNumber)}
+          />
+        )}
       </div>
-      {name !== undefined && (
-        <input
-          type="hidden"
-          name={name}
-          form={rest.form}
-          value={Number.isNaN(api.valueAsNumber) ? "" : String(api.valueAsNumber)}
-        />
-      )}
-    </div>
+    </>
   )
 }

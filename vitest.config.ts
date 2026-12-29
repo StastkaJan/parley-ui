@@ -26,7 +26,6 @@ export default defineConfig({
           globals: true,
           include: ["packages/*/src/**/*.test.{ts,tsx}"],
           exclude: [`${vendor}/**`],
-          setupFiles: ["./vitest.setup.ts"],
           browser: {
             enabled: true,
             headless: true,
@@ -42,7 +41,6 @@ export default defineConfig({
           name: "vue-spike",
           globals: true,
           include: ["spikes/vue/**/*.test.ts"],
-          setupFiles: ["./vitest.setup.ts"],
           browser: {
             enabled: true,
             headless: true,

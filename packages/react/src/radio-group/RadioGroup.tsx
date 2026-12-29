@@ -2,6 +2,8 @@ import { composeRefs, cx } from "@parley-ui/core/utils"
 import { createContext, use, useId, useMemo, useRef, type ComponentProps, type ReactNode } from "react"
 import { useFormGroup } from "../form/group"
 import { useControllableState, useFormReset } from "../utils"
+import { Styles } from "../provider"
+import radioGroupCss from "../styles/generated/radio-group"
 
 interface RadioGroupContextValue {
   name: string
@@ -97,38 +99,41 @@ function Root({
     [name, id, current, setValue, disabled, required, isInvalid],
   )
   return (
-    <fieldset
-      data-scope="radio-group"
-      data-part="root"
-      data-orientation={orientation}
-      data-disabled={disabled || undefined}
-      data-invalid={isInvalid || undefined}
-      disabled={disabled || undefined}
-      role="radiogroup"
-      aria-labelledby={`${id}-legend`}
-      aria-invalid={isInvalid || undefined}
-      aria-describedby={describedBy || undefined}
-      className={cx("parley-radio-group", className)}
-      ref={composeRefs(ref, root)}
-      {...rest}
-    >
-      <legend data-scope="radio-group" data-part="legend" id={`${id}-legend`}>
-        {legend}
-      </legend>
-      {description && (
-        <p data-scope="radio-group" data-part="group-description" id={`${id}-description`}>
-          {description}
-        </p>
-      )}
-      {errorText && (
-        <p data-scope="radio-group" data-part="group-error" id={`${id}-error`} ref={errorNode}>
-          {errorText}
-        </p>
-      )}
-      <div data-scope="radio-group" data-part="items">
-        <RadioGroupContext value={context}>{children}</RadioGroupContext>
-      </div>
-    </fieldset>
+    <>
+      <Styles name="radio-group" css={radioGroupCss} />
+      <fieldset
+        data-scope="radio-group"
+        data-part="root"
+        data-orientation={orientation}
+        data-disabled={disabled || undefined}
+        data-invalid={isInvalid || undefined}
+        disabled={disabled || undefined}
+        role="radiogroup"
+        aria-labelledby={`${id}-legend`}
+        aria-invalid={isInvalid || undefined}
+        aria-describedby={describedBy || undefined}
+        className={cx("parley-radio-group", className)}
+        ref={composeRefs(ref, root)}
+        {...rest}
+      >
+        <legend data-scope="radio-group" data-part="legend" id={`${id}-legend`}>
+          {legend}
+        </legend>
+        {description && (
+          <p data-scope="radio-group" data-part="group-description" id={`${id}-description`}>
+            {description}
+          </p>
+        )}
+        {errorText && (
+          <p data-scope="radio-group" data-part="group-error" id={`${id}-error`} ref={errorNode}>
+            {errorText}
+          </p>
+        )}
+        <div data-scope="radio-group" data-part="items">
+          <RadioGroupContext value={context}>{children}</RadioGroupContext>
+        </div>
+      </fieldset>
+    </>
   )
 }
 

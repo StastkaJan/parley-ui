@@ -7,7 +7,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "check": "pnpm typecheck && pnpm lint && pnpm vendor:check && pnpm test",
+    "check": "pnpm styles:check && pnpm typecheck && pnpm lint && pnpm vendor:check && pnpm test",
+    "styles:check": "node scripts/build-css.mjs --modules && git diff --exit-code --stat -- packages/react/src/styles/generated && ! git ls-files --others --exclude-standard packages/react/src/styles/generated | grep .",
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p spikes/vue",
     "lint": "eslint . && stylelint \"packages/styles/src/**/*.css\" && node scripts/css-names.mjs && prettier --check .",
     "format": "prettier --write . && eslint --fix .",

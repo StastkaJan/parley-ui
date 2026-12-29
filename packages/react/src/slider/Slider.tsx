@@ -5,7 +5,8 @@ import * as slider from "@zag-js/slider"
 import { useId, type ComponentProps, type KeyboardEvent, type ReactNode } from "react"
 import { useField } from "../field"
 import { useFieldLabelId } from "../field/Field"
-import { useLocale, useMessages } from "../provider"
+import { useLocale, useMessages, Styles } from "../provider"
+import sliderCss from "../styles/generated/slider"
 
 export interface SliderMark {
   /** Where the mark sits. */
@@ -115,34 +116,37 @@ export function Slider({
       ? { ArrowUp: api.increment, ArrowDown: api.decrement }
       : { ArrowRight: api.increment, ArrowLeft: api.decrement }
   return (
-    <div {...mergeProps(api.getRootProps(), { className: cx("parley-slider", className) }, rest)}>
-      {label != null && <label {...api.getLabelProps()}>{label}</label>}
-      <div {...api.getControlProps()}>
-        <div {...api.getTrackProps()}>
-          <div {...api.getRangeProps()} />
-        </div>
-        {api.value.map((_, index) => (
-          <div
-            key={index}
-            {...mergeProps(api.getThumbProps({ index }), {
-              "aria-describedby": field["aria-describedby"],
-              "aria-invalid": isInvalid || undefined,
-              onKeyDown: (event: KeyboardEvent) => crossAxis[event.key]?.(index),
-            })}
-          >
-            <input {...api.getHiddenInputProps({ index })} />
+    <>
+      <Styles name="slider" css={sliderCss} />
+      <div {...mergeProps(api.getRootProps(), { className: cx("parley-slider", className) }, rest)}>
+        {label != null && <label {...api.getLabelProps()}>{label}</label>}
+        <div {...api.getControlProps()}>
+          <div {...api.getTrackProps()}>
+            <div {...api.getRangeProps()} />
           </div>
-        ))}
-      </div>
-      {marks && (
-        <div {...api.getMarkerGroupProps()}>
-          {marks.map((mark) => (
-            <span key={mark.value} {...api.getMarkerProps({ value: mark.value })}>
-              {mark.label}
-            </span>
+          {api.value.map((_, index) => (
+            <div
+              key={index}
+              {...mergeProps(api.getThumbProps({ index }), {
+                "aria-describedby": field["aria-describedby"],
+                "aria-invalid": isInvalid || undefined,
+                onKeyDown: (event: KeyboardEvent) => crossAxis[event.key]?.(index),
+              })}
+            >
+              <input {...api.getHiddenInputProps({ index })} />
+            </div>
           ))}
         </div>
-      )}
-    </div>
+        {marks && (
+          <div {...api.getMarkerGroupProps()}>
+            {marks.map((mark) => (
+              <span key={mark.value} {...api.getMarkerProps({ value: mark.value })}>
+                {mark.label}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
   )
 }

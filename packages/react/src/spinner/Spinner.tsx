@@ -1,7 +1,8 @@
 import { cx } from "@parley-ui/core/utils"
 import type { MessageOverrides } from "@parley-ui/core/messages"
 import type { ComponentProps, ReactNode } from "react"
-import { useMessages } from "../provider"
+import { useMessages, Styles } from "../provider"
+import spinnerCss from "../styles/generated/spinner"
 
 export interface SpinnerProps extends Omit<ComponentProps<"span">, "children"> {
   /** Diameter, from `--parley-size-icon-*`. */
@@ -16,15 +17,18 @@ export interface SpinnerProps extends Omit<ComponentProps<"span">, "children"> {
 export function Spinner({ size = "md", label, messages, className, ...rest }: SpinnerProps) {
   const m = useMessages("spinner", messages)
   return (
-    <span
-      data-scope="spinner"
-      data-part="root"
-      data-size={size}
-      role="status"
-      className={cx("parley-spinner", className)}
-      {...rest}
-    >
-      <span className="parley-visually-hidden">{label ?? m.loading}</span>
-    </span>
+    <>
+      <Styles name="spinner" css={spinnerCss} />
+      <span
+        data-scope="spinner"
+        data-part="root"
+        data-size={size}
+        role="status"
+        className={cx("parley-spinner", className)}
+        {...rest}
+      >
+        <span className="parley-visually-hidden">{label ?? m.loading}</span>
+      </span>
+    </>
   )
 }

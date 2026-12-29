@@ -10,8 +10,9 @@ import {
   type ComponentProps,
   type RefObject,
 } from "react"
-import { useMessages } from "../provider"
+import { useMessages, Styles } from "../provider"
 import { FormContext, type FormContextValue, type FormError } from "./context"
+import formCss from "../styles/generated/form"
 
 type FormHandler<K extends "onSubmit" | "onChange" | "onReset"> = NonNullable<ComponentProps<"form">[K]>
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
@@ -225,18 +226,21 @@ export function Form({ messages, onSubmit, onChange, onReset, className, ...rest
   ])
 
   return (
-    <FormContext value={value}>
-      <form
-        data-scope="form"
-        data-part="root"
-        noValidate
-        className={cx("parley-form", className)}
-        onSubmit={handleSubmit}
-        onChange={handleChange}
-        onReset={handleReset}
-        {...rest}
-      />
-    </FormContext>
+    <>
+      <Styles name="form" css={formCss} />
+      <FormContext value={value}>
+        <form
+          data-scope="form"
+          data-part="root"
+          noValidate
+          className={cx("parley-form", className)}
+          onSubmit={handleSubmit}
+          onChange={handleChange}
+          onReset={handleReset}
+          {...rest}
+        />
+      </FormContext>
+    </>
   )
 }
 
@@ -289,36 +293,39 @@ export function ErrorSummary({ messages, headingLevel = 2, className, ref, ...re
 
   if (!visible) return null
   return (
-    <div
-      data-scope="error-summary"
-      data-part="root"
-      tabIndex={-1}
-      className={cx("parley-error-summary", className)}
-      ref={composeRefs(node, ref)}
-      {...rest}
-    >
-      <div role="alert">
-        <Heading data-scope="error-summary" data-part="title" className="parley-error-summary-title">
-          {m.summaryTitle}
-        </Heading>
-        <ul data-scope="error-summary" data-part="list">
-          {shown.map((error) => (
-            <li key={error.id}>
-              <a
-                data-scope="error-summary"
-                data-part="link"
-                href={`#${error.id}`}
-                onClick={(event) => {
-                  event.preventDefault()
-                  focusControl(error.id)
-                }}
-              >
-                {text(error)}
-              </a>
-            </li>
-          ))}
-        </ul>
+    <>
+      <Styles name="form" css={formCss} />
+      <div
+        data-scope="error-summary"
+        data-part="root"
+        tabIndex={-1}
+        className={cx("parley-error-summary", className)}
+        ref={composeRefs(node, ref)}
+        {...rest}
+      >
+        <div role="alert">
+          <Heading data-scope="error-summary" data-part="title" className="parley-error-summary-title">
+            {m.summaryTitle}
+          </Heading>
+          <ul data-scope="error-summary" data-part="list">
+            {shown.map((error) => (
+              <li key={error.id}>
+                <a
+                  data-scope="error-summary"
+                  data-part="link"
+                  href={`#${error.id}`}
+                  onClick={(event) => {
+                    event.preventDefault()
+                    focusControl(error.id)
+                  }}
+                >
+                  {text(error)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
-    </div>
+    </>
   )
 }

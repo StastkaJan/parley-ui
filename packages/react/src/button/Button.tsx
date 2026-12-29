@@ -2,7 +2,8 @@ import type { ToneOf } from "../utils"
 import { cx } from "@parley-ui/core/utils"
 import type { MessageOverrides } from "@parley-ui/core/messages"
 import type { ComponentProps, MouseEvent } from "react"
-import { useMessages } from "../provider"
+import { useMessages, Styles } from "../provider"
+import buttonCss from "../styles/generated/button"
 
 interface ButtonBaseProps extends Omit<ComponentProps<"button">, "type"> {
   /** Visual weight. */
@@ -50,29 +51,32 @@ export function Button({
     onClick?.(event)
   }
   return (
-    <button
-      data-scope="button"
-      data-part="root"
-      data-variant={variant}
-      data-tone={tone}
-      data-size={size}
-      data-icon-only={iconOnly || undefined}
-      data-loading={loading || undefined}
-      type={type}
-      aria-busy={loading || undefined}
-      aria-disabled={loading || rest["aria-disabled"] || undefined}
-      className={cx("parley-button", className)}
-      onClick={handleClick}
-      {...rest}
-    >
-      <span data-scope="button" data-part="label">
-        {children}
-      </span>
-      {loading && (
-        <span data-scope="button" data-part="spinner">
-          <span className="parley-visually-hidden">{m.loading}</span>
+    <>
+      <Styles name="button" css={buttonCss} />
+      <button
+        data-scope="button"
+        data-part="root"
+        data-variant={variant}
+        data-tone={tone}
+        data-size={size}
+        data-icon-only={iconOnly || undefined}
+        data-loading={loading || undefined}
+        type={type}
+        aria-busy={loading || undefined}
+        aria-disabled={loading || rest["aria-disabled"] || undefined}
+        className={cx("parley-button", className)}
+        onClick={handleClick}
+        {...rest}
+      >
+        <span data-scope="button" data-part="label">
+          {children}
         </span>
-      )}
-    </button>
+        {loading && (
+          <span data-scope="button" data-part="spinner">
+            <span className="parley-visually-hidden">{m.loading}</span>
+          </span>
+        )}
+      </button>
+    </>
   )
 }

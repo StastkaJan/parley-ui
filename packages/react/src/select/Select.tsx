@@ -4,8 +4,9 @@ import * as select from "@zag-js/select"
 import { mergeProps, normalizeProps, Portal, useMachine } from "@zag-js/react"
 import { createContext, Fragment, use, useId, useMemo, type ComponentProps, type ReactNode } from "react"
 import { useField, useFieldLabelId } from "../field"
-import { useLocale, useMessages, useTheme } from "../provider"
+import { useLocale, useMessages, useTheme, Styles } from "../provider"
 import { usePresence } from "../utils/usePresence"
+import selectCss from "../styles/generated/select"
 
 /** The item shape read when no `itemToString` / `itemToValue` / `isItemDisabled` is given. */
 export interface SelectItem {
@@ -137,30 +138,33 @@ function Root<T = SelectItem>({
   const api = select.connect(service, normalizeProps) as select.Api
 
   return (
-    <SelectContext
-      value={{
-        api,
-        messages: m,
-        readOnly,
-        label: { "aria-label": ariaLabel, ...(ariaLabelledBy && { "aria-labelledby": ariaLabelledBy }) },
-        describedBy: field["aria-describedby"],
-      }}
-    >
-      <div {...mergeProps(api.getRootProps(), { className: cx("parley-select", className) }, rest)}>
-        {children}
-        <select {...api.getHiddenSelectProps()}>
-          {api.empty && <option value="" />}
-          {api.collection.items.map((item) => {
-            const v = api.collection.getItemValue(item) ?? ""
-            return (
-              <option key={v} value={v} disabled={api.collection.getItemDisabled(item)}>
-                {api.collection.stringifyItem(item)}
-              </option>
-            )
-          })}
-        </select>
-      </div>
-    </SelectContext>
+    <>
+      <Styles name="select" css={selectCss} />
+      <SelectContext
+        value={{
+          api,
+          messages: m,
+          readOnly,
+          label: { "aria-label": ariaLabel, ...(ariaLabelledBy && { "aria-labelledby": ariaLabelledBy }) },
+          describedBy: field["aria-describedby"],
+        }}
+      >
+        <div {...mergeProps(api.getRootProps(), { className: cx("parley-select", className) }, rest)}>
+          {children}
+          <select {...api.getHiddenSelectProps()}>
+            {api.empty && <option value="" />}
+            {api.collection.items.map((item) => {
+              const v = api.collection.getItemValue(item) ?? ""
+              return (
+                <option key={v} value={v} disabled={api.collection.getItemDisabled(item)}>
+                  {api.collection.stringifyItem(item)}
+                </option>
+              )
+            })}
+          </select>
+        </div>
+      </SelectContext>
+    </>
   )
 }
 

@@ -2,6 +2,8 @@ import { composeRefs, cx } from "@parley-ui/core/utils"
 import { useId, useRef, type ChangeEvent, type ComponentProps, type ReactNode } from "react"
 import { useField } from "../field"
 import { useControllableState, useFormReset } from "../utils"
+import { Styles } from "../provider"
+import switchCss from "../styles/generated/switch"
 
 export interface SwitchProps extends Omit<
   ComponentProps<"input">,
@@ -64,41 +66,44 @@ export function Switch({
   const isInvalid = invalid ?? !!field["aria-invalid"]
   const state = on ? "checked" : "unchecked"
   return (
-    <label
-      data-scope="switch"
-      data-part="root"
-      data-state={state}
-      data-size={size}
-      data-disabled={isDisabled || undefined}
-      data-invalid={isInvalid || undefined}
-      className={cx("parley-switch", className)}
-      style={style}
-    >
-      <input
+    <>
+      <Styles name="switch" css={switchCss} />
+      <label
         data-scope="switch"
-        data-part="control"
+        data-part="root"
         data-state={state}
-        type="checkbox"
-        role="switch"
-        id={field.id ?? id}
-        checked={on}
-        disabled={isDisabled}
-        required={field.required}
-        aria-labelledby={rest["aria-label"] === undefined ? labelId : undefined}
-        aria-describedby={field["aria-describedby"]}
-        aria-invalid={isInvalid || undefined}
-        onChange={handleChange}
-        ref={composeRefs(ref, input)}
-        {...rest}
-      />
-      <span data-scope="switch" data-part="label" id={labelId}>
-        {label}
-      </span>
-      {description && (
-        <span data-scope="switch" data-part="description" id={descriptionId}>
-          {description}
+        data-size={size}
+        data-disabled={isDisabled || undefined}
+        data-invalid={isInvalid || undefined}
+        className={cx("parley-switch", className)}
+        style={style}
+      >
+        <input
+          data-scope="switch"
+          data-part="control"
+          data-state={state}
+          type="checkbox"
+          role="switch"
+          id={field.id ?? id}
+          checked={on}
+          disabled={isDisabled}
+          required={field.required}
+          aria-labelledby={rest["aria-label"] === undefined ? labelId : undefined}
+          aria-describedby={field["aria-describedby"]}
+          aria-invalid={isInvalid || undefined}
+          onChange={handleChange}
+          ref={composeRefs(ref, input)}
+          {...rest}
+        />
+        <span data-scope="switch" data-part="label" id={labelId}>
+          {label}
         </span>
-      )}
-    </label>
+        {description && (
+          <span data-scope="switch" data-part="description" id={descriptionId}>
+            {description}
+          </span>
+        )}
+      </label>
+    </>
   )
 }

@@ -2,7 +2,9 @@ import { cx } from "@parley-ui/core/utils"
 import { mergeProps, normalizeProps, useMachine } from "@zag-js/react"
 import * as toggleGroup from "@zag-js/toggle-group"
 import { createContext, use, useId, useLayoutEffect, useState, type ComponentProps } from "react"
-import { useLocale } from "../provider"
+import { useLocale, Styles } from "../provider"
+import toggleCss from "../styles/generated/toggle"
+import toggleGroupCss from "../styles/generated/toggle-group"
 
 interface ToggleGroupContextValue {
   api: ReturnType<typeof toggleGroup.connect>
@@ -77,17 +79,21 @@ function Root({
   })
   const api = toggleGroup.connect(service, normalizeProps)
   return (
-    <ToggleGroupContext value={{ api, itemIds, variant, size }}>
-      <div
-        {...mergeProps(
-          api.getRootProps(),
-          { role: "toolbar", "aria-orientation": orientation },
-          disabled ? { tabIndex: -1 } : undefined,
-          { className: cx("parley-toggle-group", className) },
-          rest,
-        )}
-      />
-    </ToggleGroupContext>
+    <>
+      <Styles name="toggle" css={toggleCss} />
+      <Styles name="toggle-group" css={toggleGroupCss} />
+      <ToggleGroupContext value={{ api, itemIds, variant, size }}>
+        <div
+          {...mergeProps(
+            api.getRootProps(),
+            { role: "toolbar", "aria-orientation": orientation },
+            disabled ? { tabIndex: -1 } : undefined,
+            { className: cx("parley-toggle-group", className) },
+            rest,
+          )}
+        />
+      </ToggleGroupContext>
+    </>
   )
 }
 
