@@ -128,7 +128,7 @@ C4Container
 - complex component (Combobox, Select, DatePicker): ≤ 38 kB
 - full CSS: ≤ 30 kB
 
-From 2.0 each component injects its own CSS plus the shared tokens and base (docs/specs/styled-by-default-and-api-cleanup.md §3), so a component's budget includes its CSS. Re-measured 2026-12-29: Button 1.0 → 3.0 kB (base 1.1 kB, shared, plus button 1.0 kB). The caps above became: native or plain-markup 4.5 kB, simple machine 11 kB, DOM-tracking machine 19 kB, overlay without positioning 26 kB, positioned overlay 40 kB, complex component 41 kB, whole package 160 kB (148.6 kB measured). The phase 0 probes measure the core without CSS and keep their caps.
+From 2.0 each component injects its own CSS plus the shared tokens and base (docs/specs/styled-by-default-and-api-cleanup.md §3), so a component's budget includes its CSS. Re-measured 2026-12-29: Button 1.0 → 3.0 kB (base 1.1 kB, shared, plus button 1.0 kB). The caps above became: native or plain-markup 5 kB (Form 4.4 kB and CheckboxGroup 4.4 kB after the 2.0 group errors), simple machine 11 kB (ToggleGroup 9.9 kB, so its own 8.5 kB cap folds back into the tier), DOM-tracking machine 19 kB, overlay without positioning 26 kB, positioned overlay 40 kB, complex component 41 kB, whole package 160 kB (149.2 kB measured). The phase 0 probes measure the core without CSS and keep their caps.
 
 ### Decisions (ADRs)
 
