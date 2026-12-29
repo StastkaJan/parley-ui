@@ -1,8 +1,7 @@
-import type { ToneOf } from "../utils"
 import { composeRefs, cx } from "@parley-ui/core/utils"
-import { useEffect, useId, useRef, type ComponentProps, type ReactNode } from "react"
-import { useField } from "../field"
-import { useLocale, Styles } from "../provider"
+import { type ComponentProps, type ReactNode } from "react"
+import { Styles } from "../provider"
+import { RangeLayout, useRangeField, type ToneOf } from "../utils"
 import meterCss from "../styles/generated/meter"
 
 export interface MeterProps extends Omit<ComponentProps<"meter">, "value" | "min" | "max" | "children"> {
@@ -68,49 +67,27 @@ export function Meter({
   "aria-describedby": ownDescribedBy,
   ...rest
 }: MeterProps) {
-  const field = useField({ id, "aria-describedby": ownDescribedBy })
-  const { locale } = useLocale()
-  const ownId = useId()
-  const controlId = field.id ?? ownId
-  const track = useRef<HTMLMeterElement>(null)
-  const ariaLabel = rest["aria-label"]
-  const ariaLabelledBy = rest["aria-labelledby"]
-  const title = rest.title?.trim()
-  useEffect(() => {
-    if (
-      process.env.NODE_ENV !== "production" &&
-      !ariaLabel &&
-      !ariaLabelledBy &&
-      !title &&
-      !track.current?.labels?.length
-    ) {
-      console.warn("parley-ui: Meter has no accessible name. Add a label, a Field.Label or an aria-label.")
-    }
-  }, [label, ariaLabel, ariaLabelledBy, title, controlId])
+  const { controlId, describedBy, track, percent } = useRangeField<HTMLMeterElement>(
+    "Meter",
+    label,
+    id,
+    ownDescribedBy,
+    rest,
+  )
   const tone = meterTone(value, min, max, low, high, optimum)
-  const text =
-    formatValue?.(value, min, max) ??
-    new Intl.NumberFormat(locale, { style: "percent" }).format(clamp((value - min) / (max - min || 1), 0, 1))
+  const text = formatValue?.(value, min, max) ?? percent((value - min) / (max - min || 1))
   return (
     <>
       <Styles name="meter" css={meterCss} />
-      <div
-        data-scope="meter"
-        data-part="root"
-        data-tone={tone}
+      <RangeLayout
+        scope="meter"
+        tone={tone}
         className={cx("parley-meter", className)}
         style={style}
+        label={label}
+        controlId={controlId}
+        valueText={showValue ? text : undefined}
       >
-        {label != null && (
-          <label data-scope="meter" data-part="label" htmlFor={controlId}>
-            {label}
-          </label>
-        )}
-        {showValue && (
-          <span data-scope="meter" data-part="value-text">
-            {text}
-          </span>
-        )}
         <meter
           data-scope="meter"
           data-part="track"
@@ -123,11 +100,11 @@ export function Meter({
           high={high}
           optimum={optimum}
           aria-valuetext={formatValue ? text : undefined}
-          aria-describedby={field["aria-describedby"]}
+          aria-describedby={describedBy}
           ref={composeRefs(ref, track)}
           {...rest}
         />
-      </div>
+      </RangeLayout>
     </>
   )
 }

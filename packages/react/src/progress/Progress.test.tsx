@@ -49,6 +49,11 @@ describe("Progress", () => {
     expect(document.querySelector('[data-part="value-text"]')).toBeNull()
   })
 
+  test("showValue: a negative value shows 0 %", () => {
+    render(<Progress label="Upload" value={-5} showValue />)
+    expect(screen.getByText("0%")).toBeTruthy()
+  })
+
   test("max 0 shows 0 %, not NaN, is not complete, and the native bar is empty", () => {
     const { rerender } = render(<Progress label="Upload" value={0} max={0} showValue />)
     expect(screen.getByText("0%")).toBeTruthy()
